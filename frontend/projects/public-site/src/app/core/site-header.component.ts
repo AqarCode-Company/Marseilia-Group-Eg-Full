@@ -124,7 +124,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
               <bdi class="numeric">{{ phoneLabel() }}</bdi>
             </a>
           }
-          <a routerLink="/request-property" class="btn-primary">اطلب عقار</a>
+          <a routerLink="/request-property" class="btn-primary hidden shrink-0 whitespace-nowrap px-3 text-sm sm:inline-flex sm:px-5 sm:text-base">اطلب عقار</a>
           <button
             type="button"
             class="btn-ghost md:hidden"
@@ -150,6 +150,14 @@ import { formatEgyptianPhone } from '@marseilia/util';
                 }}</a>
               </li>
             }
+            <li class="mt-2 flex flex-col gap-2 px-3 pb-3">
+              <a routerLink="/request-property" class="btn-primary w-full" (click)="close()">اطلب عقار</a>
+              @if (phone()) {
+                <a [href]="'tel:' + phone()" class="btn-secondary w-full">
+                  <bdi class="numeric">{{ phoneLabel() }}</bdi>
+                </a>
+              }
+            </li>
           </ul>
         </nav>
       }
