@@ -2,7 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
-import { AgentOption, LeadListItem, PagedResult, STAGE_LABELS } from '@marseilia/models';
+import {
+  AdminPropertyListItem,
+  AgentOption,
+  LeadListItem,
+  PagedResult,
+  STAGE_LABELS,
+} from '@marseilia/models';
 import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@marseilia/util';
 
 /**
@@ -63,6 +69,38 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
             @if (newLead.controls.phone.touched && newLead.controls.phone.invalid) {
               <p class="mt-1 text-sm text-danger-700">اكتب رقم موبايل صحيح.</p>
             }
+          </div>
+          <div>
+            <label class="label" for="email">الإيميل (اختياري)</label>
+            <input
+              id="email"
+              class="field"
+              type="email"
+              formControlName="email"
+              dir="ltr"
+              autocomplete="off"
+            />
+          </div>
+          <div>
+            <label class="label" for="propertyId">العقار اللي بيسأل عليه (اختياري)</label>
+            <select id="propertyId" class="field" formControlName="propertyId">
+              <option [ngValue]="0">بدون عقار محدد</option>
+              @for (property of properties(); track property.id) {
+                <option [ngValue]="property.id">
+                  {{ property.referenceCode }} · {{ property.titleAr }}
+                </option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="label" for="sourceDetail">تفاصيل المصدر (اختياري)</label>
+            <input
+              id="sourceDetail"
+              class="field"
+              formControlName="sourceDetail"
+              placeholder="مثال: معرض العقارات"
+              autocomplete="off"
+            />
           </div>
           <div>
             <label class="label" for="intent">الطلب</label>
@@ -340,6 +378,8 @@ export class LeadsListPage {
   readonly saving = signal(false);
   readonly newLeadError = signal<string | null>(null);
   readonly agents = signal<AgentOption[]>([]);
+  /** The listings a call can be about. The same list the lead screen picks from. */
+  readonly properties = signal<AdminPropertyListItem[]>([]);
 
   readonly query = signal('');
   readonly stage = signal('');
@@ -373,6 +413,9 @@ export class LeadsListPage {
     bedroomsWanted: [null as number | null],
     assignedAgentId: [0],
     requirements: [''],
+    email: [''],
+    sourceDetail: [''],
+    propertyId: [0],
   });
 
   readonly stages = Object.keys(STAGE_LABELS) as (keyof typeof STAGE_LABELS)[];
@@ -404,6 +447,12 @@ export class LeadsListPage {
 
   constructor() {
     this.load();
+    this.api.listProperties({ page: 1, pageSize: 100, sort: 'updated' }).subscribe({
+      next: (page) => this.properties.set(page.items),
+      // Without the list the form still works: the property can be attached on the lead screen.
+      error: () => this.properties.set([]),
+    });
+
     this.api.agents().subscribe({
       next: (agents) => this.agents.set(agents),
       error: () => this.newLeadError.set('قائمة المسؤولين مش متاحة، الحفظ هيتم بدون إسناد.'),
@@ -435,11 +484,14 @@ export class LeadsListPage {
         bedroomsWanted: value.bedroomsWanted === null ? null : Number(value.bedroomsWanted),
         assignedAgentId: Number(value.assignedAgentId) || null,
         requirements: value.requirements || null,
+        email: value.email || null,
+        sourceDetail: value.sourceDetail || null,
+        propertyId: Number(value.propertyId) || null,
       })
       .subscribe({
         next: (lead) => {
           this.saving.set(false);
-          this.newLead.reset({ intent: 'buy', assignedAgentId: 0 });
+          this.newLead.reset({ intent: 'buy', assignedAgentId: 0, propertyId: 0 });
           this.showNew.set(false);
           void this.router.navigate(['/crm', lead.id]);
         },

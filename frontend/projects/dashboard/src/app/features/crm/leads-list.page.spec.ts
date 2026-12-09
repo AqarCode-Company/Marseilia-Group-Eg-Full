@@ -13,6 +13,15 @@ function setup(options: { leads?: unknown[]; rejectWith?: { message: string } } 
       of({ items: leads, page: 1, pageSize: 25, totalCount: leads.length, totalPages: 1 }),
     ),
     agents: vi.fn(() => of([])),
+    listProperties: vi.fn(() =>
+      of({
+        items: [{ id: 12, referenceCode: 'MLH-000142', titleAr: 'شقة ١٢٠ متر' }],
+        page: 1,
+        pageSize: 100,
+        totalCount: 1,
+        totalPages: 1,
+      }),
+    ),
     createLead: vi.fn((payload: Record<string, unknown>) => {
       created.push(payload);
       return options.rejectWith ? throwError(() => options.rejectWith) : of({ id: 42 });
@@ -21,7 +30,11 @@ function setup(options: { leads?: unknown[]; rejectWith?: { message: string } } 
 
   TestBed.configureTestingModule({
     imports: [LeadsListPage],
-    providers: [{ provide: AdminApiService, useValue: api }, provideRouter([])],
+    providers: [
+      { provide: AdminApiService, useValue: api }, // The create path navigates to the new lead's screen; the route exists so the test leaves no
+      // unmatched navigation behind.
+      provideRouter([{ path: 'crm/:id', children: [] }]),
+    ],
   });
 
   const fixture = TestBed.createComponent(LeadsListPage);
@@ -77,5 +90,33 @@ describe('creating a lead', () => {
     // The form stays open with what was typed, so nothing has to be re-entered.
     expect((fixture.nativeElement as HTMLElement).querySelector('form')).not.toBeNull();
     expect(page.newLead.value.fullName).toBe('أحمد محمود');
+  });
+
+  it('sends the email, the source detail and the property the call was about', () => {
+    const { fixture, created } = setup();
+
+    const page = fixture.componentInstance;
+    page.toggleNew();
+    page.newLead.patchValue({
+      fullName: 'أحمد محمود',
+      phone: '01000000999',
+      email: 'ahmed@example.com',
+      sourceDetail: 'معرض العقارات',
+      propertyId: 12,
+    });
+    fixture.detectChanges();
+
+    const submit = (fixture.nativeElement as HTMLElement).querySelector(
+      'form button[type="submit"]',
+    ) as HTMLButtonElement;
+    submit.click();
+    fixture.detectChanges();
+
+    expect(created).toHaveLength(1);
+    expect(created[0]).toMatchObject({
+      email: 'ahmed@example.com',
+      sourceDetail: 'معرض العقارات',
+      propertyId: 12,
+    });
   });
 });
