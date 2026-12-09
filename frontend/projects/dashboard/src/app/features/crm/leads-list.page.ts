@@ -37,7 +37,12 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
       </header>
 
       @if (showNew()) {
-        <form class="card grid gap-3 p-4 sm:grid-cols-2 sm:p-5" [formGroup]="newLead" (ngSubmit)="createLead()" novalidate>
+        <form
+          class="card grid gap-3 p-4 sm:grid-cols-2 sm:p-5"
+          [formGroup]="newLead"
+          (ngSubmit)="createLead()"
+          novalidate
+        >
           <div>
             <label class="label" for="fullName">الاسم</label>
             <input id="fullName" class="field" formControlName="fullName" autocomplete="off" />
@@ -47,7 +52,14 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
           </div>
           <div>
             <label class="label" for="phone">الموبايل</label>
-            <input id="phone" class="field" formControlName="phone" placeholder="01xxxxxxxxx" dir="ltr" inputmode="tel" />
+            <input
+              id="phone"
+              class="field"
+              formControlName="phone"
+              placeholder="01xxxxxxxxx"
+              dir="ltr"
+              inputmode="tel"
+            />
             @if (newLead.controls.phone.touched && newLead.controls.phone.invalid) {
               <p class="mt-1 text-sm text-danger-700">اكتب رقم موبايل صحيح.</p>
             }
@@ -73,15 +85,36 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
           </div>
           <div>
             <label class="label" for="budgetMin">الميزانية من</label>
-            <input id="budgetMin" class="field" type="number" min="0" formControlName="budgetMin" inputmode="numeric" />
+            <input
+              id="budgetMin"
+              class="field"
+              type="number"
+              min="0"
+              formControlName="budgetMin"
+              inputmode="numeric"
+            />
           </div>
           <div>
             <label class="label" for="budgetMax">الميزانية إلى</label>
-            <input id="budgetMax" class="field" type="number" min="0" formControlName="budgetMax" inputmode="numeric" />
+            <input
+              id="budgetMax"
+              class="field"
+              type="number"
+              min="0"
+              formControlName="budgetMax"
+              inputmode="numeric"
+            />
           </div>
           <div>
             <label class="label" for="bedroomsWanted">عدد الغرف</label>
-            <input id="bedroomsWanted" class="field" type="number" min="0" formControlName="bedroomsWanted" inputmode="numeric" />
+            <input
+              id="bedroomsWanted"
+              class="field"
+              type="number"
+              min="0"
+              formControlName="bedroomsWanted"
+              inputmode="numeric"
+            />
           </div>
           <div>
             <label class="label" for="newLeadAgent">المسؤول</label>
@@ -94,7 +127,12 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
           </div>
           <div class="sm:col-span-2">
             <label class="label" for="requirements">الطلبات</label>
-            <input id="requirements" class="field" formControlName="requirements" placeholder="مثال: ٣ غرف، الدور الثالث، قريب من المدارس" />
+            <input
+              id="requirements"
+              class="field"
+              formControlName="requirements"
+              placeholder="مثال: ٣ غرف، الدور الثالث، قريب من المدارس"
+            />
           </div>
           @if (newLeadError()) {
             <p class="text-sm text-danger-700 sm:col-span-2">{{ newLeadError() }}</p>
@@ -110,7 +148,14 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
       <div class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label class="label" for="q">بحث</label>
-          <input id="q" class="field" type="search" placeholder="اسم، رقم، مرجع" [value]="query()" (input)="onQuery($event)" />
+          <input
+            id="q"
+            class="field"
+            type="search"
+            placeholder="اسم، رقم، مرجع"
+            [value]="query()"
+            (input)="onQuery($event)"
+          />
         </div>
         <div>
           <label class="label" for="stage">المرحلة</label>
@@ -139,13 +184,20 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
           </select>
         </div>
         <label class="flex items-center gap-2 text-sm text-ink-700 sm:col-span-2 lg:col-span-4">
-          <input type="checkbox" class="size-4 accent-[var(--color-accent-600)]" [checked]="onlyOpen()" (change)="onOnlyOpen($event)" />
+          <input
+            type="checkbox"
+            class="size-4 accent-[var(--color-accent-600)]"
+            [checked]="onlyOpen()"
+            (change)="onOnlyOpen($event)"
+          />
           الطلبات المفتوحة بس (من غير المكسوبة والمغلقة)
         </label>
       </div>
 
       @if (error()) {
-        <div class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3">
+        <div
+          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
+        >
           <p class="text-sm text-danger-700">{{ error() }}</p>
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
         </div>
@@ -161,9 +213,15 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
         <div class="card p-8 text-center">
           <p class="font-display text-lg font-bold text-ink-900">مفيش عملاء مطابقين</p>
           <p class="mt-1 text-sm text-ink-600">
-            {{ query() || stage() || source() ? 'جرّب تمسح الفلاتر أو تغيّر كلمة البحث.' : 'أضف عميل يدوي، أو استقبل طلب من الموقع.' }}
+            {{
+              query() || stage() || source()
+                ? 'جرّب تمسح الفلاتر أو تغيّر كلمة البحث.'
+                : 'أضف عميل يدوي، أو استقبل طلب من الموقع.'
+            }}
           </p>
-          <button type="button" class="btn-primary mt-4" (click)="toggleNew()">أضف عميل</button>
+          @if (!showNew()) {
+            <button type="button" class="btn-primary mt-4" (click)="toggleNew()">أضف عميل</button>
+          }
         </div>
       } @else {
         <div class="card hidden overflow-x-auto md:block">
@@ -185,10 +243,20 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
                 <tr>
                   <td class="font-mono text-xs" dir="ltr">{{ lead.reference }}</td>
                   <td>
-                    <a [routerLink]="['/crm', lead.id]" class="font-medium text-brand-800 hover:underline">{{ lead.contactName }}</a>
+                    <a
+                      [routerLink]="['/crm', lead.id]"
+                      class="font-medium text-brand-800 hover:underline"
+                      >{{ lead.contactName }}</a
+                    >
                   </td>
-                  <td><bdi class="numeric" dir="ltr">{{ phone(lead.phone) }}</bdi></td>
-                  <td><span class="badge" [class]="stageClass(lead.stage)">{{ label(lead.stage) }}</span></td>
+                  <td>
+                    <bdi class="numeric" dir="ltr">{{ phone(lead.phone) }}</bdi>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="stageClass(lead.stage)">{{
+                      label(lead.stage)
+                    }}</span>
+                  </td>
                   <td class="text-xs">{{ intentLabel(lead.intent) }}</td>
                   <td class="font-mono text-xs" dir="ltr">{{ lead.propertyReference ?? '-' }}</td>
                   <td class="text-xs" [class.text-danger-700]="isOverdue(lead.nextActionAtUtc)">
@@ -206,9 +274,14 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
             <li class="card p-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <a [routerLink]="['/crm', lead.id]" class="block truncate font-semibold text-brand-800">{{ lead.contactName }}</a>
+                  <a
+                    [routerLink]="['/crm', lead.id]"
+                    class="block truncate font-semibold text-brand-800"
+                    >{{ lead.contactName }}</a
+                  >
                   <p class="text-xs text-ink-500">
-                    <bdi class="numeric" dir="ltr">{{ lead.reference }}</bdi> · <bdi class="numeric" dir="ltr">{{ phone(lead.phone) }}</bdi>
+                    <bdi class="numeric" dir="ltr">{{ lead.reference }}</bdi> ·
+                    <bdi class="numeric" dir="ltr">{{ phone(lead.phone) }}</bdi>
                   </p>
                 </div>
                 <span class="badge" [class]="stageClass(lead.stage)">{{ label(lead.stage) }}</span>
@@ -229,11 +302,26 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
 
         @if ((page()?.totalPages ?? 0) > 1) {
           <nav class="flex flex-wrap items-center justify-center gap-2" aria-label="ترقيم الصفحات">
-            <button type="button" class="btn-secondary" [disabled]="page()!.page <= 1 || loading()" (click)="goTo(page()!.page - 1)">السابق</button>
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="page()!.page <= 1 || loading()"
+              (click)="goTo(page()!.page - 1)"
+            >
+              السابق
+            </button>
             <span class="text-sm text-ink-700">
-              صفحة <bdi class="numeric">{{ n(page()!.page) }}</bdi> من <bdi class="numeric">{{ n(page()!.totalPages) }}</bdi>
+              صفحة <bdi class="numeric">{{ n(page()!.page) }}</bdi> من
+              <bdi class="numeric">{{ n(page()!.totalPages) }}</bdi>
             </span>
-            <button type="button" class="btn-secondary" [disabled]="page()!.page >= page()!.totalPages || loading()" (click)="goTo(page()!.page + 1)">التالي</button>
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="page()!.page >= page()!.totalPages || loading()"
+              (click)="goTo(page()!.page + 1)"
+            >
+              التالي
+            </button>
           </nav>
         }
       }
@@ -295,7 +383,8 @@ export class LeadsListPage {
   readonly isOverdue = (value: string | null) => !!value && new Date(value).getTime() < Date.now();
 
   readonly intentLabel = (code: string) =>
-    ({ buy: 'شراء', rent: 'إيجار', sell: 'بيع وحدة', invest: 'استثمار', other: 'أخرى' })[code] ?? code;
+    ({ buy: 'شراء', rent: 'إيجار', sell: 'بيع وحدة', invest: 'استثمار', other: 'أخرى' })[code] ??
+    code;
 
   readonly stageClass = (code: string) => {
     switch (code) {
@@ -356,7 +445,9 @@ export class LeadsListPage {
         },
         error: (error: { message?: string }) => {
           this.saving.set(false);
-          this.newLeadError.set(error.message ?? 'تعذر حفظ العميل.');
+          this.newLeadError.set(
+            `مفيش عميل اتحفظ. ${error.message ?? 'جرّب تاني، ولو المشكلة فضلت قول للمسؤول.'}`,
+          );
         },
       });
   }
