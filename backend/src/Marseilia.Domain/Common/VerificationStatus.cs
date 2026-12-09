@@ -1,4 +1,4 @@
-namespace Marseilia.Domain.Common;
+﻿namespace Marseilia.Domain.Common;
 
 /// <summary>
 /// How much the research (or the owner) actually established. The website hides or
@@ -25,6 +25,18 @@ public static class VerificationStatusCodes
         VerificationStatus.NotPublished => "NotPublished",
         _ => "Unverified",
     };
+
+    /// <summary>
+    /// The codes the column holds. Reading a stored row may fall back to Unverified, but a request
+    /// may not: a mistyped code would be stored as "not confirmed" and read as a decision nobody made.
+    /// </summary>
+    public static readonly string[] AllCodes =
+        ["Confirmed", "Probable", "Possible", "Observed", "NotPublished", "Unverified"];
+
+    /// <summary>Whether a request's code is one the column holds. An empty value means "not given".</summary>
+    public static bool IsKnown(string? code) =>
+        string.IsNullOrWhiteSpace(code) ||
+        AllCodes.Contains(code.Trim(), StringComparer.OrdinalIgnoreCase);
 
     public static VerificationStatus FromCode(string? code) => code switch
     {

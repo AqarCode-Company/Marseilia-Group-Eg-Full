@@ -1,4 +1,4 @@
-using Marseilia.Application.Common;
+﻿using Marseilia.Application.Common;
 using Marseilia.Application.Common.Ports;
 using Marseilia.Domain.Common;
 using Marseilia.Domain.Identity;
@@ -91,6 +91,12 @@ public sealed class CreateProjectHandler(
                 Error.Duplicate($"المشروع {slug} موجود بالفعل"));
         }
 
+        var codeRefusal = VerificationCodeCheck.Check(request.VerificationStatus);
+        if (codeRefusal is not null)
+        {
+            return Result<ProjectAdminResponse>.Failure(codeRefusal);
+        }
+
         var locations = await projects.ListLocationOptionsAsync(cancellationToken);
         var developers = await projects.ListDeveloperOptionsAsync(cancellationToken);
         if (Unknown(request.LocationId, locations) || Unknown(request.DeveloperId, developers))
@@ -163,6 +169,12 @@ public sealed class UpdateProjectHandler(
         {
             return Result<ProjectAdminResponse>.Failure(
                 Error.Validation("locationId", "المنطقة أو المطور المختار مش موجود"));
+        }
+
+        var codeRefusal = VerificationCodeCheck.Check(request.VerificationStatus);
+        if (codeRefusal is not null)
+        {
+            return Result<ProjectAdminResponse>.Failure(codeRefusal);
         }
 
         row.NameAr = request.NameAr.Trim();

@@ -1,4 +1,4 @@
-using Marseilia.Application.Common;
+﻿using Marseilia.Application.Common;
 using Marseilia.Application.Common.Ports;
 using Marseilia.Domain.Common;
 using Marseilia.Domain.Content;
@@ -56,6 +56,12 @@ public sealed class UpdateSettingsHandler(
             {
                 return Result<IReadOnlyList<SettingResponse>>.Failure(
                     Error.Validation("key", $"الإعداد {item.Key} غير معروف"));
+            }
+
+            var codeRefusal = VerificationCodeCheck.Check(item.VerificationStatus);
+            if (codeRefusal is not null)
+            {
+                return Result<IReadOnlyList<SettingResponse>>.Failure(codeRefusal);
             }
 
             row.ValueText = item.Value;
