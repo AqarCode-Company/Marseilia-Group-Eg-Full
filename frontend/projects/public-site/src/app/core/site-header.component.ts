@@ -92,9 +92,12 @@ import { formatEgyptianPhone } from '@marseilia/util';
             class="btn-ghost md:hidden"
             [attr.aria-expanded]="menuOpen()"
             aria-controls="mobile-nav"
+            aria-label="القائمة"
             (click)="toggle()"
           >
-            القائمة
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
           </button>
         </div>
       </div>

@@ -3,12 +3,13 @@ import { TimeoutError, catchError, throwError, timeout } from 'rxjs';
 import { ApiError } from '@marseilia/models';
 
 /**
- * A render must never wait on a slow API. After 5 seconds the page shows its retry state;
- * the server-rendered shell is worth more than a complete page that never arrives.
+ * A shared host can take several seconds to wake an idle app pool, so a request gets fifteen
+ * seconds before it is treated as failed. The shell never waits that long: the store stops
+ * blocking the first paint after a couple of seconds and keeps retrying in the background.
  */
 export const timeoutInterceptor: HttpInterceptorFn = (req, next) =>
   next(req).pipe(
-    timeout(5000),
+    timeout(15000),
     catchError((error: unknown) =>
       throwError(() =>
         error instanceof TimeoutError

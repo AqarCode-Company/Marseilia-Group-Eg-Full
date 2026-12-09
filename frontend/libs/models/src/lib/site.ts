@@ -10,6 +10,9 @@ export interface SiteIdentity {
   categoryAr: string | null;
   linkedProjectAr: string | null;
   groupSloganAltAr: string | null;
+  groupExperienceAr: string | null;
+  groupFamiliesAr: string | null;
+  groupProjectsCountAr: string | null;
   groupTaglineAr: string | null;
   branchNameAr: string | null;
   cityAr: string;

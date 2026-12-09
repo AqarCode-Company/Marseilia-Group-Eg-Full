@@ -8,7 +8,7 @@ public interface ISiteSettingsRepository
 
     Task<IReadOnlyList<SiteSetting>> GetGroupAsync(string group, CancellationToken cancellationToken);
 
-    Task<SiteSetting?> GetAsync(string key, CancellationToken cancellationToken);
+    Task<SiteSetting?> GetAsync(string key, CancellationToken cancellationToken, string? locale = null);
 
     Task UpsertAsync(IEnumerable<SiteSetting> settings, CancellationToken cancellationToken);
 }

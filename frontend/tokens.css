@@ -173,6 +173,20 @@
   --radius-3xl: 1.25rem;
   --radius-pill: 999px;
 
+  /* ---- Motion vocabulary ----
+     Every animation in both apps draws from these five durations, three easings and two
+     distances, so a hover, a reveal and a drawer all feel like the same hand made them.
+     Change them here and the whole product changes with them. */
+  --motion-fast: 140ms;
+  --motion-base: 240ms;
+  --motion-slow: 420ms;
+  --motion-slower: 640ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-entrance: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-rise: 14px;
+  --motion-rise-sm: 6px;
+
   /* ---------- shadows ---------- */
   --shadow-xs: 0 1px 2px rgba(41,40,40,.06);
   --shadow-sm: 0 1px 3px rgba(41,40,40,.08), 0 1px 2px rgba(41,40,40,.04);
@@ -297,12 +311,104 @@
   .field { @apply w-full rounded-sm bg-white px-4 py-3 text-base text-ink-900 ring-1 ring-inset ring-line-strong placeholder:text-ink-500 focus:ring-2 focus:ring-accent-600 focus:outline-none; }
   .label { @apply mb-2 block text-sm font-medium text-ink-700; }
   .card { @apply rounded-lg bg-white shadow-sm ring-1 ring-line; }
-  .card-hover { @apply transition-shadow duration-200 hover:shadow-lg; }
+  /* A card lifts a hair and deepens its shadow; the picture inside eases in slightly. */
+  .card-hover {
+    transition:
+      box-shadow var(--motion-base) var(--ease-standard),
+      transform var(--motion-base) var(--ease-standard),
+      border-color var(--motion-base) var(--ease-standard);
+  }
+  .card-hover:hover { transform: translateY(-2px); @apply shadow-lg; }
+  .card-media img { transition: transform var(--motion-slow) var(--ease-standard); }
+  .card-hover:hover .card-media img { transform: scale(1.03); }
   .chip { @apply inline-flex items-center gap-1.5 rounded-pill bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700; }
   .chip-active { @apply bg-brand-900 text-white; }
   .badge { @apply inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-semibold; }
   .eyebrow { @apply text-xs font-semibold tracking-[0.18em] text-accent-700; }
   .container-page { @apply mx-auto w-full max-w-[78rem] px-4 sm:px-6 lg:px-8; }
+
+  /* One vertical rhythm for every page. Section padding grows with the viewport, so the
+     gaps stop reading tight on a phone and hard on a large screen. */
+  .section { @apply py-14 sm:py-20 lg:py-28; }
+  .section-tight { @apply py-10 sm:py-14 lg:py-16; }
+  /* The rhythm inside a section: heading to body, and block to block. */
+  .section-head { @apply mb-8 sm:mb-10 lg:mb-12; }
+  .block-gap { @apply space-y-6 sm:space-y-8; }
+  .grid-gap { @apply gap-5 sm:gap-6 lg:gap-8; }
+}
+
+/* ---------- motion ----------
+   Short, purposeful, and built on the platform: a CSS transition for reveals, one keyframe
+   for the hero film. Nothing here blocks first paint, and nothing moves for a visitor who
+   asked their system not to animate. */
+.reveal {
+  opacity: 0;
+  transform: translateY(var(--motion-rise));
+  transition:
+    opacity var(--motion-slower) var(--ease-entrance),
+    transform var(--motion-slower) var(--ease-entrance);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* The hero film drifts very slowly; a still poster when motion is reduced. */
+.hero-film { animation: hero-drift 28s ease-in-out infinite alternate; }
+@keyframes hero-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+/* Theme and language switches cross-fade the surfaces instead of snapping. */
+body { transition: background-color var(--motion-base) var(--ease-standard), color var(--motion-base) var(--ease-standard); }
+
+/* ---------- the same vocabulary, applied to the pieces every page shares ---------- */
+
+/* Buttons, links and fields answer immediately, never with a spring. */
+.btn, .field, a, button { transition-timing-function: var(--ease-standard); }
+.field { transition: box-shadow var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard); }
+
+/* Overlays: the backdrop fades, the panel rises a few pixels and settles. */
+.modal-backdrop { animation: fade-in var(--motion-base) var(--ease-standard) both; }
+.modal-panel { animation: rise-in var(--motion-slow) var(--ease-entrance) both; }
+.drawer-panel { animation: slide-in var(--motion-slow) var(--ease-entrance) both; }
+.drawer-panel[data-side="start"] { animation-name: slide-in-start; }
+.drawer-panel[data-side="end"] { animation-name: slide-in-end; }
+
+/* A toast arrives from the bottom edge and leaves the same way. */
+.toast { animation: rise-in var(--motion-base) var(--ease-entrance) both; }
+
+/* Accordions open on their own height without a jump. */
+.accordion-panel { overflow: hidden; transition: height var(--motion-base) var(--ease-standard), opacity var(--motion-fast) var(--ease-standard); }
+
+/* Loading skeletons breathe instead of pulsing hard. */
+.skeleton { background: linear-gradient(90deg, var(--color-ink-100) 25%, var(--color-ink-200) 37%, var(--color-ink-100) 63%); background-size: 400% 100%; animation: skeleton-sweep 1.4s ease-in-out infinite; }
+
+/* Numbers that count up must not jitter the line as they change. */
+.counter { font-variant-numeric: tabular-nums; }
+
+/* Carousels scroll on the same easing and stop on their own slides. */
+.carousel-track { scroll-behavior: smooth; scroll-snap-type: x mandatory; }
+.carousel-track > * { scroll-snap-align: start; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(var(--motion-rise)); } to { opacity: 1; transform: none; } }
+@keyframes slide-in { from { opacity: 0; transform: translateY(var(--motion-rise)); } to { opacity: 1; transform: none; } }
+@keyframes slide-in-start { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes slide-in-end { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .hero-film { animation: none; }
+  body { transition: none; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ---------- dark theme adjustments for utilities that name a fixed colour ----------

@@ -5,21 +5,22 @@ import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { PropertiesApiService } from '@marseilia/data-access';
 import { SiteBootstrapStore } from '@marseilia/content';
-import { PropertyCardComponent, SkeletonComponent, WhatsAppButtonComponent } from '@marseilia/ui';
+import { CountUpDirective, PropertyCardComponent, RevealDirective, SkeletonComponent, WhatsAppButtonComponent } from '@marseilia/ui';
 import { EMPTY_FILTERS, PropertySummary } from '@marseilia/models';
 import { formatEgyptianPhone } from '@marseilia/util';
+import { GROUP_PROJECT_SHOTS } from '../../shared/group-projects';
 import { SeoService } from '../../shared/seo.service';
 
 @Component({
   selector: 'marseilia-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PropertyCardComponent, SkeletonComponent, WhatsAppButtonComponent],
+  imports: [RouterLink, PropertyCardComponent, SkeletonComponent, WhatsAppButtonComponent, RevealDirective, CountUpDirective],
   template: `
     <!-- Hero: the dark branded surface until a real photograph is supplied. -->
     <section class="relative isolate overflow-hidden brand-pattern">
       @if (heroVideo() && !reduceMotion()) {
         <video
-          class="absolute inset-0 -z-10 h-full w-full object-cover"
+          class="hero-film absolute inset-0 -z-10 h-full w-full object-cover"
           autoplay
           muted
           loop
@@ -32,20 +33,17 @@ import { SeoService } from '../../shared/seo.service';
           <source [src]="heroVideoMobile()!" media="(max-width: 640px)" type="video/mp4" />
           <source [src]="heroVideo()!" type="video/mp4" />
         </video>
-        <div class="absolute inset-0 -z-10 bg-brand-950/75"></div>
+        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/85 via-brand-950/30 to-brand-950/20"></div>
       } @else if (heroImage()) {
         <img [src]="heroImage()!" [alt]="heroAlt()" class="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div class="absolute inset-0 -z-10 bg-brand-950/75"></div>
       }
-      <div class="container-page py-12 lg:py-20">
-        <div class="frame-gold px-6 py-10 sm:px-12 sm:py-14">
-          <p class="eyebrow text-accent-300">{{ category() ?? siteName() }}</p>
-          <h1 class="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight text-white sm:text-5xl">
-            {{ heroTitle() }}
-          </h1>
-          <div class="mt-5 max-w-2xl text-lg text-white/85 [&_p]:m-0" [innerHTML]="heroBody()"></div>
-
-          <form class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" (submit)="search($event)">
+      <div class="container-page flex min-h-[clamp(30rem,68svh,46rem)] flex-col justify-end pb-14 pt-24 sm:min-h-[clamp(34rem,74svh,50rem)] sm:pb-20 lg:pb-24">
+        <form
+          class="mx-auto w-full max-w-2xl rounded-lg bg-brand-950/45 p-2.5 shadow-lg ring-1 ring-white/15 backdrop-blur-sm sm:p-3"
+          (submit)="search($event)"
+        >
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
             <label class="sr-only" for="home-q">بتدور على إيه؟</label>
             <input
               id="home-q"
@@ -56,33 +54,13 @@ import { SeoService } from '../../shared/seo.service';
               (input)="onQuery($event)"
             />
             <button type="submit" class="btn-accent">ابحث</button>
-          </form>
-
-          <div class="mt-5 flex flex-wrap gap-2 text-sm">
-            <a
-              routerLink="/properties"
-              [queryParams]="{ listingType: 'sale' }"
-              class="rounded-pill border border-white/40 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
-              >عقارات للبيع</a
-            >
-            <a
-              routerLink="/properties"
-              [queryParams]="{ listingType: 'rent' }"
-              class="rounded-pill border border-white/40 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
-              >عقارات للإيجار</a
-            >
-            <a
-              routerLink="/sell-or-rent"
-              class="rounded-pill border border-white/40 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
-              >اعرض عقارك</a
-            >
           </div>
-        </div>
+        </form>
       </div>
     </section>
 
     <!-- The verified facts, straight from the research package. -->
-    <section class="container-page grid gap-4 pt-8 sm:grid-cols-2 lg:grid-cols-3">
+    <section appReveal class="container-page grid grid-gap section-tight sm:grid-cols-2 lg:grid-cols-3">
       <article class="card space-y-2 p-5">
         <p class="eyebrow">المكتب</p>
         @if (addressFull()) {
@@ -172,6 +150,59 @@ import { SeoService } from '../../shared/seo.service';
       </div>
     </section>
 
+    <!-- The group's own projects, as a snapping carousel: the same six photographs the group page
+         shows, one card each, with a way through to the full gallery. -->
+    <section appReveal class="section border-t border-ink-200 bg-ink-0">
+      <div class="container-page">
+        <div class="section-head flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="eyebrow">من مشروعات المجموعة</p>
+            <h2 class="mt-3 font-display text-2xl font-bold text-ink-900 sm:text-3xl">مشروعات المجموعة</h2>
+          </div>
+          <a routerLink="/projects" class="btn-secondary">كل المشروعات</a>
+        </div>
+        <ul class="carousel-track -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-6 sm:px-0">
+          @for (shot of projectShots; track shot.src; let i = $index) {
+            <li appReveal [appReveal]="i" class="w-[80%] shrink-0 sm:w-[46%] lg:w-[32%]">
+              <figure class="card card-hover h-full overflow-hidden">
+                <div class="card-media aspect-[4/3] overflow-hidden">
+                  <img
+                    [src]="shot.src"
+                    [srcset]="shot.srcset"
+                    sizes="(min-width: 1024px) 32vw, (min-width: 640px) 46vw, 80vw"
+                    [alt]="shot.alt"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                </div>
+                <figcaption class="px-4 py-3 text-sm font-semibold text-ink-900">{{ shot.caption }}</figcaption>
+              </figure>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- The group's own figures. Each number is taken out of the sentence the owner edits, so the
+         counter and the wording can never disagree. -->
+    @if (stats().length) {
+      <section appReveal class="section border-y border-ink-200 bg-ink-100">
+        <div class="container-page">
+          <div class="grid grid-gap text-center sm:grid-cols-3">
+            @for (stat of stats(); track stat.label; let i = $index) {
+              <div appReveal [appReveal]="i">
+                <p class="font-display text-4xl font-bold text-ink-900 sm:text-5xl">
+                  <span [appCountUp]="stat.value" [appCountUpDuration]="1400">0</span>{{ stat.suffix }}
+                </p>
+                <p class="mx-auto mt-3 max-w-[22ch] text-sm leading-relaxed text-ink-600">{{ stat.label }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
     <section class="container-page py-12">
       <div class="mb-6 flex items-end justify-between gap-4">
         <div>
@@ -224,6 +255,28 @@ export class HomePage {
   private currentQuery = '';
 
   readonly siteName = this.store.siteName;
+  /** The group's own project photographs, shared with the group page. */
+  readonly projectShots = GROUP_PROJECT_SHOTS;
+  /** The group's three figures, read out of the sentences the owner edits in the dashboard. */
+  readonly stats = computed(() => {
+    const rows = [
+      { phrase: this.store.groupExperience(), suffix: '+' },
+      { phrase: this.store.groupFamilies(), suffix: '' },
+      { phrase: this.store.groupProjectsCount(), suffix: '+' },
+    ];
+    return rows
+      .map((row) => {
+        const value = figureIn(row.phrase);
+        if (!value) return null;
+        const thousands = /آلاف|ألف/.test(row.phrase ?? '');
+        return {
+          value,
+          suffix: thousands ? ' آلاف' : row.suffix,
+          label: row.phrase!.replace(/[٠-٩0-9]+\s*/, '').trim(),
+        };
+      })
+      .filter((row): row is { value: number; suffix: string; label: string } => row !== null);
+  });
   readonly category = computed(() => this.store.identity()?.categoryAr ?? null);
   readonly phone = this.store.phone;
   readonly whatsapp = () => this.store.contact()?.whatsApp ?? null;
@@ -288,4 +341,14 @@ export class HomePage {
   search(event: Event): void {
     event.preventDefault();
   }
+}
+
+/** Arabic-Indic digits as Latin ones, so a figure can be read out of an Arabic sentence. */
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+function figureIn(phrase: string | null): number {
+  if (!phrase) return 0;
+  const latin = phrase.replace(/[٠-٩]/g, (digit) => String(ARABIC_DIGITS.indexOf(digit)));
+  const match = latin.match(/[0-9]+/);
+  return match ? Number(match[0]) : 0;
 }

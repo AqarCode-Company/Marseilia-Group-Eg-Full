@@ -180,6 +180,11 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                     b.Property<string>("SettingKey")
                         .HasColumnType("varchar(100)");
 
+                    b.Property<string>("Locale")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("varchar(8)")
+                        .HasDefaultValue("ar");
+
                     b.Property<string>("DescriptionAr")
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");
@@ -194,9 +199,7 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(true);
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2(3)")
-                        .HasDefaultValueSql("SYSUTCDATETIME()");
+                        .HasColumnType("datetime2(3)");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
@@ -215,7 +218,7 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(16)");
 
-                    b.HasKey("SettingKey");
+                    b.HasKey("SettingKey", "Locale");
 
                     b.ToTable("SiteSettings", null, t =>
                         {

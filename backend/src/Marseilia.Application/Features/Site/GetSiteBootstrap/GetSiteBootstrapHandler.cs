@@ -15,6 +15,9 @@ public sealed record SiteIdentityResponse(
     string? CategoryAr,
     string? LinkedProjectAr,
     string? GroupSloganAltAr,
+    string? GroupExperienceAr,
+    string? GroupFamiliesAr,
+    string? GroupProjectsCountAr,
     string? GroupTaglineAr,
     string? BranchNameAr,
     string CityAr,
@@ -74,7 +77,11 @@ public sealed record SiteBootstrapResponse(
     SiteMediaResponse Media,
     IReadOnlyList<SiteContentBlockResponse> Content);
 
-public sealed record GetSiteBootstrapQuery;
+/// <summary>
+/// The language the shell is being rendered in. Arabic when nothing is asked for, and the
+/// handler falls back to Arabic for any single value the other language has not been given.
+/// </summary>
+public sealed record GetSiteBootstrapQuery(string Locale = Locales.Arabic);
 
 public sealed class GetSiteBootstrapHandler(
     ISiteSettingsRepository settings,
@@ -87,8 +94,11 @@ public sealed class GetSiteBootstrapHandler(
         GetSiteBootstrapQuery request,
         CancellationToken cancellationToken)
     {
+        var locale = Locales.Normalize(request.Locale);
         var rows = await settings.GetAsync(publicOnly: true, cancellationToken);
-        var map = rows.ToDictionary(r => r.SettingKey, r => r, StringComparer.OrdinalIgnoreCase);
+        var map = rows
+            .GroupBy(r => r.SettingKey, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => Resolve(g, locale), StringComparer.OrdinalIgnoreCase);
 
         string? Value(string key) =>
             map.TryGetValue(key, out var row) ? row.ValueText : null;
@@ -96,19 +106,28 @@ public sealed class GetSiteBootstrapHandler(
         string Status(string key) =>
             map.TryGetValue(key, out var row) ? row.VerificationStatus.ToCode() : "Unverified";
 
-        var blocks = await content.GetPublishedAsync(cancellationToken);
+        // One entry per block key in the language asked for, falling back to the Arabic block so a
+        // page never renders a heading with nothing under it.
+        var blocks = (await content.GetPublishedAsync(cancellationToken))
+            .GroupBy(b => b.BlockKey, StringComparer.OrdinalIgnoreCase)
+            .Select(g => ResolveBlock(g, locale))
+            .OrderBy(b => b.BlockKey, StringComparer.Ordinal)
+            .ToList();
 
         var response = new SiteBootstrapResponse(
             new SiteIdentityResponse(
                 Value(SiteSetting.Keys.TradingNameAr),
                 Value(SiteSetting.Keys.TradingNameEn),
                 Value(SiteSetting.Keys.GroupNameAr),
-                Value(SiteSetting.Keys.GroupWebsite),
+                Value(SiteSetting.Keys.GroupWebsiteLive) ?? Value(SiteSetting.Keys.GroupWebsite),
                 Value(SiteSetting.Keys.RelationAr),
                 Value(SiteSetting.Keys.ServicesAr),
                 Value(SiteSetting.Keys.CategoryAr),
                 Value(SiteSetting.Keys.LinkedProjectAr),
                 Value(SiteSetting.Keys.GroupSloganAltAr),
+                Value(SiteSetting.Keys.GroupExperienceAr),
+                Value(SiteSetting.Keys.GroupFamiliesAr),
+                Value(SiteSetting.Keys.GroupProjectsCountAr),
                 Value(SiteSetting.Keys.GroupTaglineAr),
                 Value(SiteSetting.Keys.BranchNameAr),
                 CityAr,
@@ -141,7 +160,7 @@ public sealed class GetSiteBootstrapHandler(
                 ShowProjects: IsTrue(Value(SiteSetting.Keys.ShowProjects))),
             new SiteSeoResponse(
                 Value(SiteSetting.Keys.SiteName),
-                Value(SiteSetting.Keys.SiteTitleSuffix) ?? "| مرسيليا المحلة الكبرى"),
+                Value(SiteSetting.Keys.SiteTitleSuffix) ?? "| مرسيليا"),
             new SiteMediaResponse(
                 Empty(Value(SiteSetting.Keys.HeroImageUrl)),
                 Empty(Value(SiteSetting.Keys.HeroImageAlt)),
@@ -151,6 +170,21 @@ public sealed class GetSiteBootstrapHandler(
 
         return Result<SiteBootstrapResponse>.Success(response);
     }
+
+    /// <summary>
+    /// The row for this key in the requested language, or the Arabic one when that language has no
+    /// row, and the Arabic row itself when it is blank.
+    /// </summary>
+    private static SiteSetting Resolve(IEnumerable<SiteSetting> rows, string locale) =>
+        rows.FirstOrDefault(r => r.Locale == locale && !string.IsNullOrWhiteSpace(r.ValueText))
+        ?? rows.FirstOrDefault(r => r.Locale == Locales.Arabic)
+        ?? rows.First();
+
+    private static ContentBlock ResolveBlock(IEnumerable<ContentBlock> rows, string locale) =>
+        rows.FirstOrDefault(r => r.Locale == locale
+                                 && (!string.IsNullOrWhiteSpace(r.Title) || !string.IsNullOrWhiteSpace(r.BodyHtml)))
+        ?? rows.FirstOrDefault(r => r.Locale == Locales.Arabic)
+        ?? rows.First();
 
     private static bool IsTrue(string? value) =>
         bool.TryParse(value, out var parsed) && parsed;

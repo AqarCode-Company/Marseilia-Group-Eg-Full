@@ -11,6 +11,13 @@ public sealed class SiteSetting
 {
     public string SettingKey { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The language this value is written in. The key stays language-neutral and the locale is
+    /// the second half of the row's identity, so an English value sits beside its Arabic
+    /// original instead of replacing it.
+    /// </summary>
+    public string Locale { get; set; } = Locales.Arabic;
+
     public string GroupName { get; set; } = string.Empty;
 
     public string? ValueText { get; set; }
@@ -48,12 +55,19 @@ public sealed class SiteSetting
         // Group and branch facts taken from the research package (company_master_data.csv).
         public const string GroupNameAr = "identity.groupNameAr";
         public const string GroupWebsite = "identity.groupWebsite";
+
+        /// <summary>The address the group actually publishes today; the older key is kept for the
+        /// rows that still point at the retired domain.</summary>
+        public const string GroupWebsiteLive = "identity.groupWebsiteLive";
         public const string RelationAr = "identity.marseiliaRelation";
         public const string ServicesAr = "identity.servicesAr";
         public const string CategoryAr = "identity.categoryAr";
         public const string LinkedProjectAr = "identity.linkedProjectAr";
         public const string GroupSloganAltAr = "identity.groupSloganAltAr";
         public const string GroupTaglineAr = "identity.groupTaglineAr";
+        public const string GroupExperienceAr = "identity.groupExperienceAr";
+        public const string GroupFamiliesAr = "identity.groupFamiliesAr";
+        public const string GroupProjectsCountAr = "identity.groupProjectsCountAr";
         // The only place the branch qualifier lives. Empty means the brand renders as the
         // trading name alone; the street address stays in contact.addressAr / addressFull.
         public const string BranchNameAr = "identity.branchNameAr";

@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteBootstrapStore } from '@marseilia/content';
+import { GROUP_PROJECT_SHOTS } from '../../shared/group-projects';
 import { SeoService } from '../../shared/seo.service';
 
 /**
@@ -94,44 +95,7 @@ export class GroupPage {
   readonly groupName = computed(() => this.store.identity()?.groupNameAr ?? null);
 
   /** Photographs the group publishes, grouped by the project each one belongs to. */
-  readonly projectShots = signal([
-    {
-      src: '/img/projects/beach5-01-800.webp',
-      srcset: '/img/projects/beach5-01-800.webp 800w, /img/projects/beach5-01-1402.webp 1402w',
-      alt: 'مرسيليا بيتش ٥، من صور المجموعة',
-      caption: 'مرسيليا بيتش ٥',
-    },
-    {
-      src: '/img/projects/beach5-gusto-1-800.webp',
-      srcset: '/img/projects/beach5-gusto-1-800.webp 800w, /img/projects/beach5-gusto-1-1402.webp 1402w',
-      alt: 'مرسيليا بيتش ٥، من صور المجموعة',
-      caption: 'مرسيليا بيتش ٥',
-    },
-    {
-      src: '/img/projects/beach5-vista-1-800.webp',
-      srcset: '/img/projects/beach5-vista-1-800.webp 800w, /img/projects/beach5-vista-1-1402.webp 1402w',
-      alt: 'مرسيليا بيتش ٥، من صور المجموعة',
-      caption: 'مرسيليا بيتش ٥',
-    },
-    {
-      src: '/img/projects/hayat01-800.webp',
-      srcset: '/img/projects/hayat01-800.webp 800w, /img/projects/hayat01-1200.webp 1200w',
-      alt: 'حياة مرسيليا، من صور المجموعة',
-      caption: 'حياة مرسيليا',
-    },
-    {
-      src: '/img/projects/hayat02-800.webp',
-      srcset: '/img/projects/hayat02-800.webp 800w, /img/projects/hayat02-1200.webp 1200w',
-      alt: 'حياة مرسيليا، من صور المجموعة',
-      caption: 'حياة مرسيليا',
-    },
-    {
-      src: '/img/projects/hayat03-800.webp',
-      srcset: '/img/projects/hayat03-800.webp 800w, /img/projects/hayat03-1200.webp 1200w',
-      alt: 'حياة مرسيليا، من صور المجموعة',
-      caption: 'حياة مرسيليا',
-    },
-  ]);
+  readonly projectShots = () => GROUP_PROJECT_SHOTS;
   readonly tagline = computed(() => this.store.identity()?.groupTaglineAr ?? null);
   readonly slogan = computed(() => this.store.identity()?.groupSloganAltAr ?? null);
   readonly relation = this.store.relation;

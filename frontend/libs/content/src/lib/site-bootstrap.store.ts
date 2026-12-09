@@ -55,6 +55,11 @@ export class SiteBootstrapStore {
   });
   readonly relation = computed(() => this._site()?.identity.relationAr ?? null);
   readonly services = computed(() => this._site()?.identity.servicesAr ?? null);
+  /** The three figures the counters read. The owner edits the sentence; the number inside it is
+   *  what counts up, so the figures can never drift away from the wording. */
+  readonly groupExperience = computed(() => this._site()?.identity.groupExperienceAr ?? null);
+  readonly groupFamilies = computed(() => this._site()?.identity.groupFamiliesAr ?? null);
+  readonly groupProjectsCount = computed(() => this._site()?.identity.groupProjectsCountAr ?? null);
   readonly linkedProject = computed(() => this._site()?.identity.linkedProjectAr ?? null);
   readonly heroImage = computed(() => this._site()?.media.heroImageUrl ?? null);
   readonly showPrices = computed(() => this.flags().showPrices);
@@ -70,15 +75,50 @@ export class SiteBootstrapStore {
     return this.content().find((b) => b.key === key)?.title ?? null;
   }
 
+  /**
+   * The shell asks for the data once, waits at most a moment for it, and then lets the page paint.
+   * Retries continue in the background with a widening gap, so a host that was asleep for the first
+   * request still ends up with the real phone number a second or two later. Any success clears the
+   * error, so a page that recovered never claims it failed.
+   */
   async load(): Promise<void> {
     if (this._site()) return;
-    try {
-      const site = await firstValueFrom(this.api.bootstrap());
-      this._site.set(site);
-    } catch {
-      // A dead API must not break the shell: the page renders with the phone hidden
-      // and a retry affordance, instead of hanging the SSR request.
-      this._error.set('تعذر تحميل بيانات الموقع.');
+
+    await Promise.race([this.attempt(), pause(2500)]);
+    if (!this._site()) {
+      void this.retryLoop();
     }
   }
+
+  private inFlight?: Promise<void>;
+
+  private attempt(): Promise<void> {
+    this.inFlight ??= (async () => {
+      try {
+        const site = await firstValueFrom(this.api.bootstrap());
+        this._site.set(site);
+        this._error.set(null);
+      } catch {
+        // Swallowed on purpose: the retry loop decides when to give up, and nothing is shown.
+      } finally {
+        this.inFlight = undefined;
+      }
+    })();
+    return this.inFlight;
+  }
+
+  private async retryLoop(): Promise<void> {
+    for (const wait of [900, 2400, 5000]) {
+      await pause(wait);
+      if (this._site()) return;
+      await this.attempt();
+      if (this._site()) return;
+    }
+    // Every attempt failed. The flag is for diagnostics only; the visitor sees nothing.
+    this._error.set('site-bootstrap-unavailable');
+  }
+}
+
+function pause(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }

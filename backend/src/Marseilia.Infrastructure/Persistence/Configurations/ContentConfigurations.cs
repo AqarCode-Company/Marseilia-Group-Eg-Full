@@ -18,8 +18,9 @@ public sealed class SiteSettingConfiguration : IEntityTypeConfiguration<SiteSett
                 "[VerificationStatus] IN ('Confirmed','Probable','Unverified','NotPublished')");
         });
 
-        builder.HasKey(s => s.SettingKey);
+        builder.HasKey(s => new { s.SettingKey, s.Locale });
         builder.Property(s => s.SettingKey).HasColumnType("varchar(100)");
+        builder.Property(s => s.Locale).HasColumnType("varchar(8)").IsRequired().HasDefaultValue("ar");
         builder.Property(s => s.GroupName).HasColumnType("varchar(40)").IsRequired();
         builder.Property(s => s.ValueText).HasMaxLength(2000);
         builder.Property(s => s.ValueType).HasColumnType("varchar(16)").IsRequired().HasDefaultValue("string");

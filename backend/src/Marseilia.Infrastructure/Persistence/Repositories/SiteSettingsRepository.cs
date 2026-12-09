@@ -25,17 +25,26 @@ public sealed class SiteSettingsRepository(MarseiliaDbContext db, IMemoryCache c
         return all.Where(s => string.Equals(s.GroupName, group, StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
-    public async Task<SiteSetting?> GetAsync(string key, CancellationToken cancellationToken)
+    /// <summary>
+    /// One key in the language asked for, falling back to the Arabic source when that language
+    /// has no row or the row is blank.
+    /// </summary>
+    public async Task<SiteSetting?> GetAsync(string key, CancellationToken cancellationToken, string? locale = null)
     {
         var all = await GetAllCachedAsync(cancellationToken);
-        return all.FirstOrDefault(s => string.Equals(s.SettingKey, key, StringComparison.OrdinalIgnoreCase));
+        var wanted = Locales.Normalize(locale);
+        var rows = all.Where(s => string.Equals(s.SettingKey, key, StringComparison.OrdinalIgnoreCase)).ToList();
+        return rows.FirstOrDefault(s => s.Locale == wanted && !string.IsNullOrWhiteSpace(s.ValueText))
+               ?? rows.FirstOrDefault(s => s.Locale == Locales.Arabic)
+               ?? rows.FirstOrDefault();
     }
 
     public async Task UpsertAsync(IEnumerable<SiteSetting> settings, CancellationToken cancellationToken)
     {
         foreach (var setting in settings)
         {
-            var entry = await db.SiteSettings.FirstOrDefaultAsync(s => s.SettingKey == setting.SettingKey, cancellationToken);
+            var entry = await db.SiteSettings.FirstOrDefaultAsync(
+                s => s.SettingKey == setting.SettingKey && s.Locale == setting.Locale, cancellationToken);
             if (entry is null)
             {
                 await db.SiteSettings.AddAsync(setting, cancellationToken);

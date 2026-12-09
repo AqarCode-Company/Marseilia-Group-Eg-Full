@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { SiteBootstrapStore } from '@marseilia/content';
 import { SiteHeaderComponent } from './core/site-header.component';
 import { SiteFooterComponent } from './core/site-footer.component';
 
@@ -14,16 +13,12 @@ import { SiteFooterComponent } from './core/site-footer.component';
       <router-outlet />
     </main>
     <marseilia-site-footer />
-    @if (store.error()) {
-      <div
-        role="status"
-        class="fixed bottom-4 start-4 end-4 rounded-md bg-warning-50 px-4 py-3 text-sm text-warning-700 shadow-md sm:end-auto"
-      >
-        {{ store.error() }} بعض بيانات التواصل مخفية لحد ما الاتصال يرجع.
-      </div>
-    }
   `,
 })
-export class App {
-  protected readonly store = inject(SiteBootstrapStore);
-}
+/**
+ * The shell. When the one bootstrap call fails, the page simply renders what it has: the
+ * contact slots are absent rather than filled with a guess, and nothing is announced. A
+ * visitor who came to read about the branch should not be shown a failure banner, and a
+ * prerendered page that was built with the data must never acquire one afterwards.
+ */
+export class App {}
