@@ -3,6 +3,7 @@ using Marseilia.Application.Common;
 using Marseilia.Application.Features.Auth;
 using Marseilia.Application.Features.Auth.Login;
 using Marseilia.Application.Features.Auth.Me;
+using Marseilia.Application.Features.Auth.Register;
 using Marseilia.Application.Features.Auth.Refresh;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +16,8 @@ namespace Marseilia.Api.Controllers;
 public sealed class AuthController(
     IUseCaseHandler<LoginRequest, LoginResponse> login,
     IUseCaseHandler<RefreshRequest, RefreshResponse> refresh,
-    IUseCaseHandler<GetMeQuery, AuthUserResponse> me) : ControllerBase
+    IUseCaseHandler<GetMeQuery, AuthUserResponse> me,
+    IUseCaseHandler<RegisterCustomerRequest, LoginResponse> register) : ControllerBase
 {
     private const string RefreshCookie = "dre_rt";
     private const string RefreshPath = "/api/v1/auth";
@@ -29,6 +31,34 @@ public sealed class AuthController(
     public async Task<ActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
         var result = await login.HandleAsync(request, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return this.ToProblem(result.Error);
+        }
+
+        SetRefreshCookie(result.Value.RefreshTokenRaw, result.Value.RefreshTokenExpiresAtUtc);
+
+        return Ok(new
+        {
+            accessToken = result.Value.AccessToken,
+            expiresIn = result.Value.ExpiresIn,
+            user = result.Value.User,
+        });
+    }
+
+    /// <summary>
+    /// A visitor's own account. The request carries no role: the handler always attaches the
+    /// Customer role, which holds no permission, so a site account can never reach staff data.
+    /// </summary>
+    [HttpPost("register")]
+    [EnableRateLimiting("auth-login")]
+    [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult> Register([FromBody] RegisterCustomerRequest request, CancellationToken cancellationToken)
+    {
+        var result = await register.HandleAsync(request, cancellationToken);
         if (!result.IsSuccess)
         {
             return this.ToProblem(result.Error);

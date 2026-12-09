@@ -28,6 +28,29 @@ public sealed class IdentityRepository(MarseiliaDbContext db) : IIdentityReposit
     public Task<int?> GetAgentIdAsync(int userId, CancellationToken cancellationToken) =>
         db.Agents.Where(a => a.UserId == userId && a.IsActive).Select(a => (int?)a.Id).FirstOrDefaultAsync(cancellationToken);
 
+    public Task<bool> PhoneExistsAsync(string phoneE164, CancellationToken cancellationToken) =>
+        db.Users.AnyAsync(u => u.PhoneE164 == phoneE164, cancellationToken);
+
+    public async Task AddUserAsync(User user, CancellationToken cancellationToken) =>
+        await db.Users.AddAsync(user, cancellationToken);
+
+    public async Task<int> EnsureRoleAsync(string code, string nameAr, CancellationToken cancellationToken)
+    {
+        var existing = await db.Roles.Where(r => r.Code == code).Select(r => (int?)r.Id).FirstOrDefaultAsync(cancellationToken);
+        if (existing is not null)
+        {
+            return existing.Value;
+        }
+
+        var role = new Role { Code = code, NameAr = nameAr, IsSystem = true };
+        await db.Roles.AddAsync(role, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        return role.Id;
+    }
+
+    public async Task AddUserRoleAsync(int userId, int roleId, CancellationToken cancellationToken) =>
+        await db.UserRoles.AddAsync(new UserRole { UserId = userId, RoleId = roleId }, cancellationToken);
+
     public async Task AddRefreshTokenAsync(RefreshToken token, CancellationToken cancellationToken) =>
         await db.RefreshTokens.AddAsync(token, cancellationToken);
 

@@ -3,12 +3,14 @@ import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SiteBootstrapStore, ThemeService } from '@marseilia/content';
 import { TooltipDirective } from '@marseilia/ui';
+import { AuthModalComponent } from './auth-modal.component';
+import { AccountService } from './account.service';
 import { formatEgyptianPhone } from '@marseilia/util';
 
 @Component({
   selector: 'marseilia-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, TooltipDirective],
+  imports: [RouterLink, RouterLinkActive, TooltipDirective, AuthModalComponent],
   template: `
     <div class="bg-brand-900 text-white/70">
       <div class="container-page flex h-9 items-center justify-between gap-4 text-xs">
@@ -63,6 +65,18 @@ import { formatEgyptianPhone } from '@marseilia/util';
         </nav>
 
         <div class="ms-auto flex items-center gap-2">
+          <button
+            type="button"
+            class="btn-ghost px-2"
+            (click)="authOpen.set(true)"
+            [attr.aria-label]="account.isSignedIn() ? 'حسابي' : 'تسجيل الدخول أو حساب جديد'"
+            [appTooltip]="account.isSignedIn() ? 'حسابي' : 'تسجيل الدخول'"
+          >
+            <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="12" cy="8.5" r="3.6" />
+              <path d="M4.8 20c1.3-3.6 4-5.4 7.2-5.4s5.9 1.8 7.2 5.4" stroke-linecap="round" />
+            </svg>
+          </button>
           <button
             type="button"
             class="btn-ghost px-2"
@@ -183,6 +197,9 @@ import { formatEgyptianPhone } from '@marseilia/util';
           </div>
         </div>
       }
+      @if (authOpen()) {
+        <marseilia-auth-modal (close)="authOpen.set(false)" />
+      }
     </header>
   `,
 })
@@ -193,6 +210,8 @@ export class SiteHeaderComponent {
   readonly isDark = this.theme.isDark;
   readonly menuOpen = signal(false);
   readonly searchOpen = signal(false);
+  readonly authOpen = signal(false);
+  readonly account = inject(AccountService);
   private readonly searchText = signal('');
   readonly siteName = this.store.siteName;
   readonly branchName = this.store.branchName;

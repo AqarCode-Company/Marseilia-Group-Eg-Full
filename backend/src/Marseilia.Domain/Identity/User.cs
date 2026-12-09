@@ -56,6 +56,29 @@ public sealed class User : Entity<int>, IAuditableEntity, ISoftDeletable, IHasRo
 
     public static string Normalize(string email) => email.Trim().ToUpperInvariant();
 
+    /// <summary>
+    /// A visitor's own account: no roles are granted here, so it can never carry a staff
+    /// permission. The register handler attaches the Customer role, and that role holds none.
+    /// </summary>
+    public static User CreateCustomer(
+        string email,
+        string fullName,
+        string? phoneE164,
+        string passwordHash,
+        DateTimeOffset nowUtc) =>
+        new()
+        {
+            Email = email.Trim(),
+            NormalizedEmail = Normalize(email),
+            FullName = fullName.Trim(),
+            PhoneE164 = phoneE164,
+            PasswordHash = passwordHash,
+            IsActive = true,
+            SecurityStamp = Guid.NewGuid(),
+            CreatedAtUtc = nowUtc,
+            UpdatedAtUtc = nowUtc,
+        };
+
     public bool IsLockedOut(DateTimeOffset nowUtc) => LockoutEndUtc is not null && LockoutEndUtc > nowUtc;
 
     public void RecordSuccessfulLogin(DateTimeOffset atUtc)

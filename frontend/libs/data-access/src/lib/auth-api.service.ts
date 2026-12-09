@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
-import { AuthUser, LoginRequest, LoginResponse } from '@marseilia/models';
+import { AuthUser, LoginRequest, LoginResponse, RegisterRequest } from '@marseilia/models';
 import { API_BASE_URL } from './api-base-url.token';
 import { mapHttpError } from './api-error.mapper';
 
@@ -13,6 +13,13 @@ export class AuthApiService {
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http
       .post<LoginResponse>(`${this.base}/auth/login`, credentials)
+      .pipe(catchError((e) => throwError(() => mapHttpError(e))));
+  }
+
+  /** A visitor creating their own account. The API decides the role; the form never sends one. */
+  register(request: RegisterRequest): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${this.base}/auth/register`, request)
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
   }
 
