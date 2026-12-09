@@ -1,4 +1,4 @@
-using Marseilia.Domain.Common;
+﻿using Marseilia.Domain.Common;
 
 namespace Marseilia.Domain.Achievements;
 
@@ -45,6 +45,13 @@ public sealed class Achievement : Entity<int>, IAuditableEntity, ISoftDeletable,
 
     /// <summary>Where the right to show that image came from. Null means no right recorded.</summary>
     public string? ImageRightsNote { get; set; }
+
+    /// <summary>
+    /// The project this item is, when the office says it is one. Null everywhere else: a logo is not
+    /// a completed project, and the link is a decision someone makes rather than a guess we derive
+    /// from a name.
+    /// </summary>
+    public int? ProjectId { get; set; }
 
     public short SortOrder { get; set; }
 

@@ -97,6 +97,9 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
                     @if (item.locationLineAr) {
                       <p class="truncate text-xs text-ink-500">{{ item.locationLineAr }}</p>
                     }
+                    @if (item.projectNameAr) {
+                      <p class="truncate text-xs text-brand-800">مشروع: {{ item.projectNameAr }}</p>
+                    }
                   </td>
                   <td class="text-xs text-ink-600">{{ kindLabel(item.kind) }}</td>
                   <td>

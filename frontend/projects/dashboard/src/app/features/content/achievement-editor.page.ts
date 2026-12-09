@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AdminApiService } from '@marseilia/data-access';
+import { AdminApiService, AdminProjectsApiService } from '@marseilia/data-access';
 import { ACHIEVEMENT_KIND_LABELS, SaveAchievementPayload } from '@marseilia/models';
 import { PageHeaderComponent, verificationLabel } from '@marseilia/ui';
 
@@ -54,6 +54,17 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
                   <option [value]="kind">{{ kindLabel(kind) }}</option>
                 }
               </select>
+            </label>
+
+            <label class="space-y-1">
+              <span class="text-sm text-ink-700">المشروع المرتبط (لو الإنجاز مشروع)</span>
+              <select class="input w-full" name="project" [(ngModel)]="draft.projectId">
+                <option [ngValue]="null">بدون مشروع</option>
+                @for (project of projects(); track project.id) {
+                  <option [ngValue]="project.id">{{ project.nameAr }}</option>
+                }
+              </select>
+              <span class="text-xs text-ink-500">الربط قرار بيتاخد هنا، مش من الاسم.</span>
             </label>
 
             <label class="space-y-1">
@@ -115,6 +126,7 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
 })
 export class AchievementEditorPage {
   private readonly api = inject(AdminApiService);
+  private readonly projectsApi = inject(AdminProjectsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -122,6 +134,9 @@ export class AchievementEditorPage {
   readonly kindLabel = (kind: string) => ACHIEVEMENT_KIND_LABELS[kind] ?? kind;
   readonly verificationCodes = VERIFICATION_CODES;
   readonly label = (code: string) => verificationLabel(code);
+
+  /** The projects the office can point an item at. Empty is normal: most items are not projects. */
+  readonly projects = signal<{ id: number; nameAr: string }[]>([]);
 
   readonly id = signal<number | null>(null);
   readonly isEdit = () => this.id() !== null;
@@ -142,9 +157,15 @@ export class AchievementEditorPage {
     sortOrder: 0,
     verificationStatus: 'Unverified',
     rowVersion: null,
+    projectId: null,
   };
 
   constructor() {
+    this.projectsApi.allForAchievements().subscribe({
+      next: (rows) => this.projects.set(rows.map((row) => ({ id: row.id, nameAr: row.nameAr }))),
+      error: () => this.projects.set([]),
+    });
+
     const raw = this.route.snapshot.paramMap.get('id');
     const id = raw ? Number(raw) : null;
     if (id && Number.isFinite(id)) {
@@ -169,6 +190,7 @@ export class AchievementEditorPage {
         this.draft.sortOrder = row.sortOrder;
         this.draft.verificationStatus = row.verificationStatus;
         this.draft.rowVersion = row.rowVersion;
+        this.draft.projectId = row.projectId;
         this.draft.isPublished = row.isPublished;
         this.loading.set(false);
       },

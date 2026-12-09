@@ -1,4 +1,4 @@
-using Marseilia.Domain.Achievements;
+﻿using Marseilia.Domain.Achievements;
 
 namespace Marseilia.Application.Common.Ports;
 
@@ -10,7 +10,8 @@ public sealed record AchievementRow(
     string? LocationLineAr,
     string? DescriptionAr,
     string? SourceUrl,
-    int SortOrder);
+    int SortOrder,
+    string? ProjectSlug);
 
 /// <summary>
 /// One achievement as the office manages it, drafts and unpublished items included, with the
@@ -32,7 +33,9 @@ public sealed record AchievementAdminRow(
     string VerificationStatus,
     DateTimeOffset? LastVerifiedAtUtc,
     DateTimeOffset UpdatedAtUtc,
-    string RowVersion);
+    string RowVersion,
+    int? ProjectId,
+    string? ProjectNameAr);
 
 /// <summary>The published achievements, in the order the office put them in.</summary>
 public interface IAchievementRepository

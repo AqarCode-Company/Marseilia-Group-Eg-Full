@@ -1,4 +1,4 @@
-using Marseilia.Application.Common;
+﻿using Marseilia.Application.Common;
 using Marseilia.Application.Common.Ports;
 using Marseilia.Domain.Achievements;
 using Marseilia.Domain.Common;
@@ -24,7 +24,8 @@ public sealed class ListAchievementsHandler(IAchievementRepository achievements)
                 KindCode(a.Kind),
                 a.LocationLineAr,
                 a.DescriptionAr,
-                a.SourceUrl))
+                a.SourceUrl,
+                a.ProjectSlug))
             .ToList();
         return Result<IReadOnlyList<AchievementResponse>>.Success(response);
     }

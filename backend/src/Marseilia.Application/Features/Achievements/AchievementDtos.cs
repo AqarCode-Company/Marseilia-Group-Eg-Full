@@ -1,4 +1,4 @@
-namespace Marseilia.Application.Features.Achievements;
+﻿namespace Marseilia.Application.Features.Achievements;
 
 /// <summary>
 /// One published item. No image field: the office has not been given the group's marks, so the
@@ -12,6 +12,7 @@ public sealed record AchievementResponse(
     string Kind,
     string? LocationLineAr,
     string? DescriptionAr,
-    string? SourceUrl);
+    string? SourceUrl,
+    string? ProjectSlug);
 
 public sealed record ListAchievementsQuery;
