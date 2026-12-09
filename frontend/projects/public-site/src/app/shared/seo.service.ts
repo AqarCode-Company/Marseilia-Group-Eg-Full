@@ -3,6 +3,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { SiteBootstrapStore } from '@marseilia/content';
+import { APP_ORIGIN } from './app-origin';
 
 /**
  * Titles, canonical links and structured data live here rather than in each page, so the
@@ -15,6 +16,7 @@ export class SeoService {
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly store = inject(SiteBootstrapStore);
+  private readonly origin = inject(APP_ORIGIN);
 
   init(): void {
     this.router.events
@@ -39,9 +41,17 @@ export class SeoService {
     this.meta.updateTag({ name: 'robots', content: 'noindex,follow' });
   }
 
-  /** Query parameters are sorted so two filter orders produce one canonical URL. */
+  /**
+   * Query parameters are sorted so two filter orders produce one canonical URL. With no
+   * known origin nothing is published, and any canonical left over from an earlier render
+   * is removed rather than left to stand.
+   */
   setCanonical(path?: string): void {
-    const url = new URL(path ?? this.router.url, this.origin());
+    if (!this.origin) {
+      this.document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.remove();
+      return;
+    }
+    const url = new URL(path ?? this.router.url, this.origin);
     url.searchParams.sort();
     let link = this.document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!link) {
@@ -61,9 +71,5 @@ export class SeoService {
       this.document.head.appendChild(script);
     }
     script.textContent = JSON.stringify(data);
-  }
-
-  private origin(): string {
-    return this.document.location?.origin ?? 'https://marseilia.example';
   }
 }
