@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
-import { InquiryListItem, PagedResult } from '@marseilia/models';
-import { formatDateTime, formatEgyptianPhone } from '@marseilia/util';
+import { INQUIRY_KIND_LABELS, InquiryKind, InquiryListItem, PagedResult } from '@marseilia/models';
+import { formatDateTime, formatEgyptianPhone, formatNumber } from '@marseilia/util';
 
 @Component({
   selector: 'marseilia-inquiries',
@@ -13,7 +13,9 @@ import { formatDateTime, formatEgyptianPhone } from '@marseilia/util';
       <header class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="font-display text-2xl font-bold text-ink-900">الطلبات الواردة</h1>
-          <p class="text-sm text-ink-600">كل طلب برقم مرجعي، والموافقة على التواصل مسجلة بتاريخها.</p>
+          <p class="text-sm text-ink-600">
+            كل طلب برقم مرجعي، والموافقة على التواصل مسجلة بتاريخها.
+          </p>
         </div>
         <a routerLink="/crm" class="btn-secondary">العملاء</a>
       </header>
@@ -31,6 +33,7 @@ import { formatDateTime, formatEgyptianPhone } from '@marseilia/util';
               <th scope="col">الاسم</th>
               <th scope="col">الموبايل</th>
               <th scope="col">العقار</th>
+              <th scope="col">الرسالة</th>
               <th scope="col">موافقة</th>
               <th scope="col">التاريخ</th>
               <th scope="col">العميل</th>
@@ -38,22 +41,37 @@ import { formatDateTime, formatEgyptianPhone } from '@marseilia/util';
           </thead>
           <tbody>
             @if (loading()) {
-              <tr><td colspan="8" class="py-8 text-center text-sm text-ink-500">بنجيب الطلبات...</td></tr>
+              <tr>
+                <td colspan="9" class="py-8 text-center text-sm text-ink-500">بنجيب الطلبات...</td>
+              </tr>
             } @else if ((page()?.items?.length ?? 0) === 0) {
-              <tr><td colspan="8" class="py-8 text-center text-sm text-ink-500">مفيش طلبات واردة لسه.</td></tr>
+              <tr>
+                <td colspan="9" class="py-8 text-center text-sm text-ink-500">
+                  مفيش طلبات واردة لسه.
+                </td>
+              </tr>
             } @else {
               @for (item of page()?.items ?? []; track item.id) {
                 <tr>
                   <td class="font-mono text-xs" dir="ltr">{{ item.publicReference }}</td>
-                  <td>{{ item.kind }}</td>
+                  <td>{{ kindLabel(item.kind) }}</td>
                   <td>{{ item.fullName ?? '-' }}</td>
-                  <td><bdi class="numeric" dir="ltr">{{ phone(item.phone) }}</bdi></td>
+                  <td>
+                    <bdi class="numeric" dir="ltr">{{ phone(item.phone) }}</bdi>
+                  </td>
                   <td class="font-mono text-xs" dir="ltr">{{ item.propertyReference ?? '-' }}</td>
+                  <td class="max-w-64 truncate text-xs text-ink-600" [title]="item.message ?? ''">
+                    {{ item.message ?? '-' }}
+                  </td>
                   <td>{{ item.consentRecorded ? 'نعم' : 'لا' }}</td>
                   <td class="text-xs text-ink-500">{{ when(item.createdAtUtc) }}</td>
                   <td>
                     @if (item.leadId) {
-                      <a [routerLink]="['/crm', item.leadId]" class="text-xs font-semibold text-brand-800 hover:underline">فتح</a>
+                      <a
+                        [routerLink]="['/crm', item.leadId]"
+                        class="text-xs font-semibold text-brand-800 hover:underline"
+                        >فتح</a
+                      >
                     } @else {
                       <span class="text-xs text-ink-500">لم يتحول</span>
                     }
@@ -64,6 +82,34 @@ import { formatDateTime, formatEgyptianPhone } from '@marseilia/util';
           </tbody>
         </table>
       </div>
+
+      @if ((page()?.totalCount ?? 0) > 0) {
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs text-ink-500">
+            صفحة <bdi class="numeric">{{ n(page()?.page ?? 1) }}</bdi> من
+            <bdi class="numeric">{{ n(page()?.totalPages ?? 1) }}</bdi> ·
+            <bdi class="numeric">{{ n(page()?.totalCount ?? 0) }}</bdi> طلب
+          </p>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="(page()?.page ?? 1) <= 1 || loading()"
+              (click)="go(-1)"
+            >
+              السابق
+            </button>
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="(page()?.page ?? 1) >= (page()?.totalPages ?? 1) || loading()"
+              (click)="go(1)"
+            >
+              التالي
+            </button>
+          </div>
+        </div>
+      }
     </section>
   `,
 })
@@ -74,9 +120,27 @@ export class InquiriesPage {
   readonly error = signal<string | null>(null);
   readonly phone = (value: string | null) => formatEgyptianPhone(value);
   readonly when = (value: string) => formatDateTime(value);
+  readonly n = (value: number) => formatNumber(value);
+  readonly kindLabel = (kind: string) => INQUIRY_KIND_LABELS[kind as InquiryKind] ?? kind;
+
+  private current = 1;
 
   constructor() {
-    this.api.inquiries({ page: 1, pageSize: 25 }).subscribe({
+    this.load(1);
+  }
+
+  go(delta: number): void {
+    const page = this.page();
+    const next = this.current + delta;
+    if (!page || next < 1 || next > page.totalPages) return;
+    this.load(next);
+  }
+
+  load(page: number): void {
+    this.current = page;
+    this.loading.set(true);
+    this.error.set(null);
+    this.api.inquiries({ page, pageSize: 25 }).subscribe({
       next: (page) => {
         this.page.set(page);
         this.loading.set(false);

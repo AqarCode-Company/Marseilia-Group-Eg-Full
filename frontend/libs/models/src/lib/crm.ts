@@ -13,6 +13,14 @@ export type LeadStage = 'new' | 'contacted' | 'qualified' | 'viewing' | 'offer' 
 export type InquiryKind =
   'property_enquiry' | 'buyer_request' | 'owner_request' | 'contact_message';
 
+/** The Arabic label for each inquiry kind. The API sends the code; a table of codes is not Arabic. */
+export const INQUIRY_KIND_LABELS: Record<InquiryKind, string> = {
+  property_enquiry: 'طلب عقار',
+  buyer_request: 'طلب شراء',
+  owner_request: 'عرض وحدة',
+  contact_message: 'رسالة',
+};
+
 export interface CreateInquiryRequest {
   kind: InquiryKind;
   propertyReference?: string | null;
