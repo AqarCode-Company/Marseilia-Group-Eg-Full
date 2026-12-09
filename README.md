@@ -129,10 +129,11 @@ runs the frontend lint, builds both apps and checks the bundle budgets.
 ## Brand, type and images
 
 - **The group's logo ships.** `frontend/projects/public-site/public/img/brand/marseilia-logo.png`
-  is the file marseilia.com serves in its own header, committed unmodified, used by the site
-  header and footer at 67x56 and 53x44, never upscaled, redrawn or cropped. The source URL, the
-  measurements and the usage rule are in `docs/assets.md`. The written permission question is
-  recorded there too and stays open until the owner answers it.
+  is the file marseilia.com serves in its own header, committed unmodified, rendered by one
+  component (`frontend/projects/public-site/src/app/core/brand-mark.component.ts`) that the site
+  header and footer both use, at 67x56 and 53x44, never upscaled, redrawn or cropped. The source
+  URL, the measurements and the usage rule are in `docs/assets.md`. The written permission question
+  is recorded there too and stays open until the owner answers it.
 - **Type is self-hosted, not Rubik.** Cairo for display, IBM Plex Sans Arabic for Arabic body and
   Montserrat for Latin, all WOFF2 under `frontend/projects/*/public/fonts`, declared in
   `tokens.css` with `unicode-range`, preloaded in both `index.html` files, no CDN and no system
