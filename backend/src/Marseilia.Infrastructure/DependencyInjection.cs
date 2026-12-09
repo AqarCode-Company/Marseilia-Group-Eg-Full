@@ -73,6 +73,7 @@ public static class DependencyInjection
         services.AddScoped<IPropertyReadModel, PropertyReadModel>();
         services.AddScoped<IReferenceDataReadModel, ReferenceDataReadModel>();
         services.AddScoped<IAdminReadModel, AdminReadModel>();
+        services.AddScoped<INewsRepository, NewsRepository>();
 
         services.AddScoped<EscalateUnassignedLeadsJob>();
         services.AddScoped<OutboxDispatcherJob>();
