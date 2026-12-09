@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SiteHeaderComponent } from './core/site-header.component';
 import { SiteFooterComponent } from './core/site-footer.component';
+import { SeoService } from './shared/seo.service';
 
 @Component({
   selector: 'app-root',
@@ -21,4 +22,8 @@ import { SiteFooterComponent } from './core/site-footer.component';
  * visitor who came to read about the branch should not be shown a failure banner, and a
  * prerendered page that was built with the data must never acquire one afterwards.
  */
-export class App {}
+export class App {
+  constructor() {
+    inject(SeoService).init();
+  }
+}

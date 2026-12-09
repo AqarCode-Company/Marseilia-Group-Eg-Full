@@ -1,6 +1,6 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { SiteBootstrapStore } from '@marseilia/content';
 import { APP_ORIGIN } from './app-origin';
@@ -18,11 +18,25 @@ export class SeoService {
   private readonly store = inject(SiteBootstrapStore);
   private readonly origin = inject(APP_ORIGIN);
 
+  /**
+   * Called once by the shell. Every navigation ends with a canonical naming the page it landed on,
+   * unless the page already named itself: a page that passes canonicalPath knows its own address
+   * better than the raw URL does, and its choice stands.
+   */
   init(): void {
-    this.router.events
-      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
-      .subscribe(() => this.setCanonical());
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.namedByPage = false;
+        return;
+      }
+      if (event instanceof NavigationEnd && !this.namedByPage) {
+        this.setCanonical();
+      }
+    });
   }
+
+  /** True once the current page has set its own canonical. */
+  private namedByPage = false;
 
   set(input: { title: string; description?: string; image?: string; canonicalPath?: string; noIndex?: boolean }): void {
     this.title.setTitle(`${input.title} ${this.store.titleSuffix()}`);
@@ -33,6 +47,7 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:title', content: input.title });
     this.meta.updateTag({ property: 'og:type', content: 'website' });
     if (input.image) this.meta.updateTag({ property: 'og:image', content: input.image });
+    this.namedByPage = true;
     this.setCanonical(input.canonicalPath);
     this.meta.updateTag({ name: 'robots', content: input.noIndex ? 'noindex,follow' : 'index,follow' });
   }
