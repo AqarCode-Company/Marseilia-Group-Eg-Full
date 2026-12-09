@@ -1,10 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { AgentOption, LeadListItem, PagedResult, STAGE_LABELS } from '@marseilia/models';
-import { formatDate, formatEgyptianPhone, relativeArabic } from '@marseilia/util';
+import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@marseilia/util';
 
+/**
+ * Every lead in one table, with the filters the office actually uses: stage, source,
+ * open-only and free text. Creating a lead here is the walk-in path: the phone is the
+ * identity, so an existing number reuses the existing contact instead of duplicating it.
+ */
 @Component({
   selector: 'marseilia-leads-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,9 +19,15 @@ import { formatDate, formatEgyptianPhone, relativeArabic } from '@marseilia/util
       <header class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="font-display text-2xl font-bold text-ink-900">العملاء والطلبات</h1>
-          <p class="text-sm text-ink-600">كل طلب من الموقع بيتحول لعميل، وكل عميل له مسؤول وإجراء تالي.</p>
+          <p class="text-sm text-ink-600">
+            @if (page(); as p) {
+              <bdi class="numeric">{{ n(p.totalCount) }}</bdi> عميل في النتيجة الحالية.
+            } @else {
+              كل طلب من الموقع بيتحول لعميل، وكل عميل له مسؤول وإجراء تالي.
+            }
+          </p>
         </div>
-        <nav class="flex gap-2">
+        <nav class="flex flex-wrap gap-2">
           <a routerLink="/crm/pipeline" class="btn-secondary">خط السير</a>
           <a routerLink="/crm/inquiries" class="btn-secondary">الطلبات</a>
           <button type="button" class="btn-primary" (click)="toggleNew()">
@@ -26,22 +37,29 @@ import { formatDate, formatEgyptianPhone, relativeArabic } from '@marseilia/util
       </header>
 
       @if (showNew()) {
-        <form class="card grid gap-3 p-5 sm:grid-cols-2" [formGroup]="newLead" (ngSubmit)="createLead()" novalidate>
+        <form class="card grid gap-3 p-4 sm:grid-cols-2 sm:p-5" [formGroup]="newLead" (ngSubmit)="createLead()" novalidate>
           <div>
             <label class="label" for="fullName">الاسم</label>
-            <input id="fullName" class="field" formControlName="fullName" />
+            <input id="fullName" class="field" formControlName="fullName" autocomplete="off" />
+            @if (newLead.controls.fullName.touched && newLead.controls.fullName.invalid) {
+              <p class="mt-1 text-sm text-danger-700">اكتب اسم العميل، ٣ حروف على الأقل.</p>
+            }
           </div>
           <div>
             <label class="label" for="phone">الموبايل</label>
-            <input id="phone" class="field" formControlName="phone" placeholder="01xxxxxxxxx" dir="ltr" />
+            <input id="phone" class="field" formControlName="phone" placeholder="01xxxxxxxxx" dir="ltr" inputmode="tel" />
+            @if (newLead.controls.phone.touched && newLead.controls.phone.invalid) {
+              <p class="mt-1 text-sm text-danger-700">اكتب رقم موبايل صحيح.</p>
+            }
           </div>
           <div>
-            <label class="label" for="intent">نوع الطلب</label>
+            <label class="label" for="intent">الطلب</label>
             <select id="intent" class="field" formControlName="intent">
               <option value="buy">شراء</option>
               <option value="rent">إيجار</option>
               <option value="sell">بيع وحدة</option>
               <option value="invest">استثمار</option>
+              <option value="other">أخرى</option>
             </select>
           </div>
           <div>
@@ -55,22 +73,22 @@ import { formatDate, formatEgyptianPhone, relativeArabic } from '@marseilia/util
           </div>
           <div>
             <label class="label" for="budgetMin">الميزانية من</label>
-            <input id="budgetMin" class="field" type="number" formControlName="budgetMin" />
+            <input id="budgetMin" class="field" type="number" min="0" formControlName="budgetMin" inputmode="numeric" />
           </div>
           <div>
             <label class="label" for="budgetMax">الميزانية إلى</label>
-            <input id="budgetMax" class="field" type="number" formControlName="budgetMax" />
+            <input id="budgetMax" class="field" type="number" min="0" formControlName="budgetMax" inputmode="numeric" />
           </div>
           <div>
             <label class="label" for="bedroomsWanted">عدد الغرف</label>
-            <input id="bedroomsWanted" class="field" type="number" formControlName="bedroomsWanted" />
+            <input id="bedroomsWanted" class="field" type="number" min="0" formControlName="bedroomsWanted" inputmode="numeric" />
           </div>
           <div>
             <label class="label" for="newLeadAgent">المسؤول</label>
             <select id="newLeadAgent" class="field" formControlName="assignedAgentId">
-              <option [value]="0">بدون إسناد</option>
+              <option [ngValue]="0">بدون إسناد</option>
               @for (agent of agents(); track agent.id) {
-                <option [value]="agent.id">{{ agent.displayNameAr }}</option>
+                <option [ngValue]="agent.id">{{ agent.displayNameAr }}</option>
               }
             </select>
           </div>
@@ -81,73 +99,143 @@ import { formatDate, formatEgyptianPhone, relativeArabic } from '@marseilia/util
           @if (newLeadError()) {
             <p class="text-sm text-danger-700 sm:col-span-2">{{ newLeadError() }}</p>
           }
-          <div class="sm:col-span-2 flex justify-end">
-            <button type="submit" class="btn-primary" [disabled]="saving() || newLead.invalid">احفظ العميل</button>
+          <div class="flex justify-end sm:col-span-2">
+            <button type="submit" class="btn-primary" [disabled]="saving() || newLead.invalid">
+              {{ saving() ? 'بنحفظ...' : 'احفظ العميل' }}
+            </button>
           </div>
         </form>
       }
 
-      <div class="card flex flex-wrap items-end gap-3 p-4">
-        <div class="min-w-40 flex-1">
-          <label class="label" for="q">بحث بالاسم أو الرقم</label>
-          <input id="q" class="field" (change)="onQuery($event)" />
+      <div class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label class="label" for="q">بحث</label>
+          <input id="q" class="field" type="search" placeholder="اسم، رقم، مرجع" [value]="query()" (input)="onQuery($event)" />
         </div>
         <div>
           <label class="label" for="stage">المرحلة</label>
-          <select id="stage" class="field" (change)="onStage($event)">
+          <select id="stage" class="field" [value]="stage()" (change)="onStage($event)">
             <option value="">كل المراحل</option>
-            @for (stage of stages; track stage) {
-              <option [value]="stage">{{ label(stage) }}</option>
+            @for (option of stages; track option) {
+              <option [value]="option">{{ label(option) }}</option>
             }
           </select>
         </div>
+        <div>
+          <label class="label" for="filterSource">المصدر</label>
+          <select id="filterSource" class="field" [value]="source()" (change)="onSource($event)">
+            <option value="">كل المصادر</option>
+            @for (option of sources; track option.code) {
+              <option [value]="option.code">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="label" for="sort">الترتيب</label>
+          <select id="sort" class="field" [value]="sort()" (change)="onSort($event)">
+            <option value="newest">الأحدث</option>
+            <option value="next_action">الإجراء التالي</option>
+            <option value="updated">آخر تعديل</option>
+          </select>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-ink-700 sm:col-span-2 lg:col-span-4">
+          <input type="checkbox" class="size-4 accent-[var(--color-accent-600)]" [checked]="onlyOpen()" (change)="onOnlyOpen($event)" />
+          الطلبات المفتوحة بس (من غير المكسوبة والمغلقة)
+        </label>
       </div>
 
       @if (error()) {
-        <p class="card p-4 text-sm text-danger-700">{{ error() }}</p>
+        <div class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3">
+          <p class="text-sm text-danger-700">{{ error() }}</p>
+          <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
+        </div>
       }
 
-      <div class="card overflow-x-auto">
-        <table class="table-dense w-full">
-          <thead class="bg-ink-50 text-ink-600">
-            <tr>
-              <th scope="col">المرجع</th>
-              <th scope="col">العميل</th>
-              <th scope="col">الموبايل</th>
-              <th scope="col">المرحلة</th>
-              <th scope="col">العقار</th>
-              <th scope="col">الإجراء التالي</th>
-              <th scope="col">المسؤول</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (loading()) {
-              <tr><td colspan="7" class="py-8 text-center text-sm text-ink-500">بنجيب العملاء...</td></tr>
-            } @else if ((page()?.items?.length ?? 0) === 0) {
-              <tr><td colspan="7" class="py-8 text-center text-sm text-ink-500">مفيش عملاء مطابقين للفلاتر دي.</td></tr>
-            } @else {
-              @for (lead of page()?.items ?? []; track lead.id) {
+      @if (loading() && !page()) {
+        <div class="card space-y-2 p-4">
+          @for (row of [1, 2, 3, 4]; track row) {
+            <div class="h-10 animate-pulse rounded-sm bg-ink-100"></div>
+          }
+        </div>
+      } @else if (items().length === 0) {
+        <div class="card p-8 text-center">
+          <p class="font-display text-lg font-bold text-ink-900">مفيش عملاء مطابقين</p>
+          <p class="mt-1 text-sm text-ink-600">
+            {{ query() || stage() || source() ? 'جرّب تمسح الفلاتر أو تغيّر كلمة البحث.' : 'أضف عميل يدوي، أو استقبل طلب من الموقع.' }}
+          </p>
+          <button type="button" class="btn-primary mt-4" (click)="toggleNew()">أضف عميل</button>
+        </div>
+      } @else {
+        <div class="card hidden overflow-x-auto md:block">
+          <table class="table-dense w-full">
+            <thead class="bg-ink-50 text-ink-600">
+              <tr>
+                <th scope="col">المرجع</th>
+                <th scope="col">العميل</th>
+                <th scope="col">الموبايل</th>
+                <th scope="col">المرحلة</th>
+                <th scope="col">الطلب</th>
+                <th scope="col">العقار</th>
+                <th scope="col">الإجراء التالي</th>
+                <th scope="col">المسؤول</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lead of items(); track lead.id) {
                 <tr>
                   <td class="font-mono text-xs" dir="ltr">{{ lead.reference }}</td>
-                  <td><a [routerLink]="['/crm', lead.id]" class="font-medium text-brand-800 hover:underline">{{ lead.contactName }}</a></td>
+                  <td>
+                    <a [routerLink]="['/crm', lead.id]" class="font-medium text-brand-800 hover:underline">{{ lead.contactName }}</a>
+                  </td>
                   <td><bdi class="numeric" dir="ltr">{{ phone(lead.phone) }}</bdi></td>
-                  <td><span class="badge bg-ink-100 text-ink-700">{{ label(lead.stage) }}</span></td>
+                  <td><span class="badge" [class]="stageClass(lead.stage)">{{ label(lead.stage) }}</span></td>
+                  <td class="text-xs">{{ intentLabel(lead.intent) }}</td>
                   <td class="font-mono text-xs" dir="ltr">{{ lead.propertyReference ?? '-' }}</td>
-                  <td>{{ lead.nextActionAtUtc ? next(lead.nextActionAtUtc) : 'مفيش' }}</td>
-                  <td>{{ lead.assignedAgentName ?? 'غير مسند' }}</td>
+                  <td class="text-xs" [class.text-danger-700]="isOverdue(lead.nextActionAtUtc)">
+                    {{ lead.nextActionAtUtc ? next(lead.nextActionAtUtc) : 'مفيش' }}
+                  </td>
+                  <td class="text-xs">{{ lead.assignedAgentName ?? 'غير مسند' }}</td>
                 </tr>
               }
-            }
-          </tbody>
-        </table>
-      </div>
+            </tbody>
+          </table>
+        </div>
 
-      @if ((page()?.totalPages ?? 0) > 1) {
-        <nav class="flex items-center justify-center gap-2">
-          <button type="button" class="btn-secondary" [disabled]="page()!.page <= 1" (click)="goTo(page()!.page - 1)">السابق</button>
-          <span class="text-sm text-ink-700">صفحة <bdi class="numeric">{{ page()!.page }}</bdi> من <bdi class="numeric">{{ page()!.totalPages }}</bdi></span>
-          <button type="button" class="btn-secondary" [disabled]="page()!.page >= page()!.totalPages" (click)="goTo(page()!.page + 1)">التالي</button>
-        </nav>
+        <ul class="space-y-3 md:hidden">
+          @for (lead of items(); track lead.id) {
+            <li class="card p-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <a [routerLink]="['/crm', lead.id]" class="block truncate font-semibold text-brand-800">{{ lead.contactName }}</a>
+                  <p class="text-xs text-ink-500">
+                    <bdi class="numeric" dir="ltr">{{ lead.reference }}</bdi> · <bdi class="numeric" dir="ltr">{{ phone(lead.phone) }}</bdi>
+                  </p>
+                </div>
+                <span class="badge" [class]="stageClass(lead.stage)">{{ label(lead.stage) }}</span>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-600">
+                <span>{{ intentLabel(lead.intent) }}</span>
+                @if (lead.propertyReference) {
+                  <span dir="ltr">{{ lead.propertyReference }}</span>
+                }
+                <span [class.text-danger-700]="isOverdue(lead.nextActionAtUtc)">
+                  {{ lead.nextActionAtUtc ? next(lead.nextActionAtUtc) : 'مفيش إجراء تالي' }}
+                </span>
+                <span>{{ lead.assignedAgentName ?? 'غير مسند' }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+
+        @if ((page()?.totalPages ?? 0) > 1) {
+          <nav class="flex flex-wrap items-center justify-center gap-2" aria-label="ترقيم الصفحات">
+            <button type="button" class="btn-secondary" [disabled]="page()!.page <= 1 || loading()" (click)="goTo(page()!.page - 1)">السابق</button>
+            <span class="text-sm text-ink-700">
+              صفحة <bdi class="numeric">{{ n(page()!.page) }}</bdi> من <bdi class="numeric">{{ n(page()!.totalPages) }}</bdi>
+            </span>
+            <button type="button" class="btn-secondary" [disabled]="page()!.page >= page()!.totalPages || loading()" (click)="goTo(page()!.page + 1)">التالي</button>
+          </nav>
+        }
       }
     </section>
   `,
@@ -165,6 +253,16 @@ export class LeadsListPage {
   readonly newLeadError = signal<string | null>(null);
   readonly agents = signal<AgentOption[]>([]);
 
+  readonly query = signal('');
+  readonly stage = signal('');
+  readonly source = signal('');
+  readonly sort = signal('newest');
+  readonly onlyOpen = signal(true);
+  private currentPage = 1;
+
+  readonly items = computed(() => this.page()?.items ?? []);
+  readonly n = (value: number) => formatNumber(value);
+
   readonly sources = [
     { code: 'website_form', label: 'نموذج الموقع' },
     { code: 'whatsapp_click', label: 'واتساب' },
@@ -177,7 +275,7 @@ export class LeadsListPage {
     { code: 'other', label: 'أخرى' },
   ];
 
-  readonly newLead = this.fb.nonNullable.group({
+  readonly newLead = this.fb.group({
     fullName: ['', [Validators.required, Validators.minLength(3)]],
     phone: ['', [Validators.required, Validators.minLength(9)]],
     intent: ['buy'],
@@ -188,13 +286,32 @@ export class LeadsListPage {
     assignedAgentId: [0],
     requirements: [''],
   });
-  readonly stages = Object.keys(STAGE_LABELS) as (keyof typeof STAGE_LABELS)[];
 
-  private filters: Record<string, unknown> = { page: 1, pageSize: 25, sort: 'newest' };
+  readonly stages = Object.keys(STAGE_LABELS) as (keyof typeof STAGE_LABELS)[];
 
   readonly label = (stage: string) => STAGE_LABELS[stage as keyof typeof STAGE_LABELS] ?? stage;
   readonly phone = (value: string) => formatEgyptianPhone(value);
   readonly next = (value: string) => `${relativeArabic(value)} (${formatDate(value)})`;
+  readonly isOverdue = (value: string | null) => !!value && new Date(value).getTime() < Date.now();
+
+  readonly intentLabel = (code: string) =>
+    ({ buy: 'شراء', rent: 'إيجار', sell: 'بيع وحدة', invest: 'استثمار', other: 'أخرى' })[code] ?? code;
+
+  readonly stageClass = (code: string) => {
+    switch (code) {
+      case 'won':
+        return 'bg-success-50 text-success-600';
+      case 'lost':
+        return 'bg-danger-50 text-danger-700';
+      case 'viewing':
+      case 'negotiating':
+        return 'bg-warning-50 text-warning-700';
+      default:
+        return 'bg-ink-100 text-ink-700';
+    }
+  };
+
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     this.load();
@@ -220,9 +337,9 @@ export class LeadsListPage {
     this.newLeadError.set(null);
     this.api
       .createLead({
-        fullName: value.fullName,
-        phone: value.phone,
-        intent: value.intent,
+        fullName: value.fullName ?? '',
+        phone: value.phone ?? '',
+        intent: value.intent ?? 'buy',
         source: value.source || null,
         budgetMin: value.budgetMin === null ? null : Number(value.budgetMin),
         budgetMax: value.budgetMax === null ? null : Number(value.budgetMax),
@@ -245,31 +362,65 @@ export class LeadsListPage {
   }
 
   onQuery(event: Event): void {
-    this.filters = { ...this.filters, q: (event.target as HTMLInputElement).value || null, page: 1 };
-    this.load();
+    this.query.set((event.target as HTMLInputElement).value);
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      this.currentPage = 1;
+      this.load();
+    }, 300);
   }
 
   onStage(event: Event): void {
-    this.filters = { ...this.filters, stage: (event.target as HTMLSelectElement).value || null, page: 1 };
+    this.stage.set((event.target as HTMLSelectElement).value);
+    this.currentPage = 1;
+    this.load();
+  }
+
+  onSource(event: Event): void {
+    this.source.set((event.target as HTMLSelectElement).value);
+    this.currentPage = 1;
+    this.load();
+  }
+
+  onSort(event: Event): void {
+    this.sort.set((event.target as HTMLSelectElement).value);
+    this.currentPage = 1;
+    this.load();
+  }
+
+  onOnlyOpen(event: Event): void {
+    this.onlyOpen.set((event.target as HTMLInputElement).checked);
+    this.currentPage = 1;
     this.load();
   }
 
   goTo(page: number): void {
-    this.filters = { ...this.filters, page };
+    this.currentPage = page;
     this.load();
   }
 
-  private load(): void {
+  load(): void {
     this.loading.set(true);
-    this.api.listLeads(this.filters).subscribe({
-      next: (page) => {
-        this.page.set(page);
-        this.loading.set(false);
-      },
-      error: (error: { message?: string }) => {
-        this.loading.set(false);
-        this.error.set(error.message ?? 'تعذر تحميل العملاء.');
-      },
-    });
+    this.error.set(null);
+    this.api
+      .listLeads({
+        q: this.query() || null,
+        stage: this.stage() || null,
+        source: this.source() || null,
+        onlyOpen: this.onlyOpen(),
+        sort: this.sort(),
+        page: this.currentPage,
+        pageSize: 25,
+      })
+      .subscribe({
+        next: (page) => {
+          this.page.set(page);
+          this.loading.set(false);
+        },
+        error: (error: { message?: string }) => {
+          this.loading.set(false);
+          this.error.set(error.message ?? 'تعذر تحميل العملاء.');
+        },
+      });
   }
 }

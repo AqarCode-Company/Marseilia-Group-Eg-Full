@@ -124,6 +124,9 @@ export interface LeadTaskItem {
 }
 
 export interface LeadDetail extends LeadListItem {
+  propertyId: number | null;
+  /** Echoed back as If-Match when the stage changes, so two edits cannot silently collide. */
+  rowVersion: string;
   email: string | null;
   sourceDetail: string | null;
   requirements: string | null;
@@ -137,6 +140,8 @@ export interface LeadDetail extends LeadListItem {
 }
 
 export interface FollowUpItem {
+  /** The task row: complete and snooze act on this id, not on the lead. */
+  taskId: number;
   leadId: number;
   contactName: string;
   phone: string;
@@ -203,3 +208,44 @@ export interface ReportsResponse {
   funnel: ConversionFunnel;
   generatedAtUtc: string;
 }
+
+/** One row of GET /admin/properties/{id}/price-history. */
+export interface PriceChangeItem {
+  changedAt: string;
+  oldPrice: number | null;
+  newPrice: number | null;
+  oldStatus: string | null;
+  newStatus: string | null;
+  note: string | null;
+  changedByUserId: number | null;
+}
+
+export interface ChangePropertyStatusPayload {
+  status: string;
+  price?: number | null;
+  note?: string | null;
+}
+
+/** The statuses the API accepts, with the Arabic the office uses for them. */
+export const PROPERTY_STATUS_LABELS: Record<string, string> = {
+  draft: 'مسودة',
+  available: 'متاح',
+  reserved: 'محجوز',
+  sold: 'تم البيع',
+  rented: 'تم الإيجار',
+  withdrawn: 'مسحوب',
+};
+
+export const LISTING_TYPE_LABELS: Record<string, string> = {
+  sale: 'بيع',
+  rent: 'إيجار',
+};
+
+export const FINISHING_LABELS: Record<string, string> = {
+  unknown: 'غير محدد',
+  super_lux: 'سوبر لوكس',
+  lux: 'لوكس',
+  semi_finished: 'نصف تشطيب',
+  finished: 'تشطيب كامل',
+  core_shell: 'على الطوب',
+};

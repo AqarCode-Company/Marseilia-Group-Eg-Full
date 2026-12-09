@@ -4,6 +4,7 @@ using Marseilia.Application;
 using Marseilia.Infrastructure;
 using Marseilia.Infrastructure.Jobs;
 using Hangfire;
+using Microsoft.Extensions.FileProviders;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Formatting.Compact;
@@ -52,6 +53,40 @@ app.UseCors("frontends");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Property photographs live outside wwwroot, so the storage root is mounted at /media.
+// Without this the upload succeeds and every image on the site is a broken link: the
+// files are on disk and nothing serves them. Storage:PublicBaseUrl is a path ("/media")
+// for the same reason, so the URL works on whichever host the API runs on.
+if (string.Equals(app.Configuration["Storage:Provider"] ?? "Local", "Local", StringComparison.OrdinalIgnoreCase))
+{
+    var mediaRoot = Path.GetFullPath(Path.Combine(
+        app.Environment.ContentRootPath,
+        app.Configuration["Storage:LocalRoot"] ?? "media-uploads"));
+
+    // A read-only or missing directory must not stop the API from starting: the site and
+    // the dashboard are worth more than the photo route, and the failure is logged instead.
+    try
+    {
+        Directory.CreateDirectory(mediaRoot);
+
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(mediaRoot),
+            RequestPath = "/media",
+            OnPrepareResponse = context =>
+            {
+                // A re-uploaded photo gets a new name, so the old one can be cached hard.
+                context.Context.Response.Headers.CacheControl = "public,max-age=604800";
+                context.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+            },
+        });
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "The media directory {MediaRoot} could not be served at /media.", mediaRoot);
+    }
+}
 
 // The public site is published into this app's wwwroot, so one site serves the API and
 // the SPA. Development keeps the Angular dev server as the frontend.

@@ -1,12 +1,22 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
-import { PropertyMediaItem } from '@marseilia/models';
+import { AdminPropertyListItem, PropertyMediaItem } from '@marseilia/models';
+import { formatNumber } from '@marseilia/util';
+
+interface UploadJob {
+  name: string;
+  sizeKb: number;
+  state: 'queued' | 'uploading' | 'done' | 'failed';
+  error: string | null;
+}
 
 /**
- * Upload is one file per request on purpose: a failed fifth photo must not lose the four
- * that already landed. The first photo is the primary one, so reordering is a real action
- * with a real consequence, not a cosmetic drag.
+ * Property photographs, end to end: upload, order, cover, alt text, delete.
+ *
+ * Uploads go one file per request on purpose: a failed fifth photo must not lose the four
+ * that already landed, and the queue below shows exactly which file failed and why. The
+ * first photo is the cover, so "make it the cover" is a real reorder, not a cosmetic flag.
  */
 @Component({
   selector: 'marseilia-media-manager',
@@ -17,75 +27,142 @@ import { PropertyMediaItem } from '@marseilia/models';
       <header class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="font-display text-2xl font-bold text-ink-900">صور العقار</h1>
-          <p class="text-sm text-ink-600">الصورة الأولى هي اللي بتظهر في الكارت ومعاينة واتساب.</p>
+          <p class="text-sm text-ink-600">
+            @if (property(); as p) {
+              <bdi class="numeric" dir="ltr">{{ p.referenceCode }}</bdi> · {{ p.titleAr }}
+            } @else {
+              الصورة الأولى هي اللي بتظهر في الكارت ومعاينة واتساب.
+            }
+          </p>
         </div>
-        <a routerLink="/properties" class="btn-secondary">رجوع للقائمة</a>
+        <div class="flex gap-2">
+          @if (property(); as p) {
+            <a [routerLink]="['/properties', p.id, 'edit']" class="btn-secondary">تعديل البيانات</a>
+          }
+          <a routerLink="/properties" class="btn-secondary">رجوع للقائمة</a>
+        </div>
       </header>
 
       @if (error()) {
-        <p class="card p-4 text-sm text-danger-700">{{ error() }}</p>
+        <p class="card border-s-4 border-s-danger-700 p-3 text-sm text-danger-700">{{ error() }}</p>
+      }
+      @if (notice()) {
+        <p class="card border-s-4 border-s-success-600 p-3 text-sm text-ink-800">{{ notice() }}</p>
       }
 
-      <div class="card space-y-3 p-5">
-        <label class="label" for="files">ارفع صور (حتى ٢٠ صورة، ٨ ميجا للصورة)</label>
+      <div class="card space-y-3 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="label mb-0" for="files">ارفع صور</label>
+          <span class="text-xs text-ink-500">
+            <bdi class="numeric">{{ n(items().length) }}</bdi> من <bdi class="numeric">20</bdi> صورة
+          </span>
+        </div>
         <input
           id="files"
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple
-          class="field"
-          [disabled]="uploading()"
+          class="field file:me-3 file:rounded-sm file:border-0 file:bg-brand-900 file:px-3 file:py-1.5 file:text-sm file:text-white"
+          [disabled]="uploading() || atLimit()"
           (change)="onFiles($event)"
         />
         <p class="text-xs text-ink-500">
-          السيرفر بيحوّل الصورة لثلاث مقاسات WebP وبيشيل بيانات EXIF (مكان التصوير) قبل التخزين.
+          JPG أو PNG أو WebP، أقصى ٨ ميجا للصورة و٢٠ صورة للعقار. السيرفر بيحوّل كل صورة لثلاث مقاسات WebP
+          وبيشيل بيانات مكان التصوير من الصورة قبل التخزين.
         </p>
-        @if (uploading()) {
-          <p class="text-sm text-brand-800">بنرفع {{ pendingCount() }} صورة...</p>
+        @if (atLimit()) {
+          <p class="text-sm text-warning-700">العقار وصل للحد الأقصى ٢٠ صورة. احذف صورة قبل ما ترفع غيرها.</p>
+        }
+
+        @if (jobs().length > 0) {
+          <ul class="space-y-1 border-t border-line pt-3" aria-live="polite">
+            @for (job of jobs(); track job.name + $index) {
+              <li class="flex items-center justify-between gap-2 text-xs">
+                <span class="min-w-0 truncate text-ink-700">{{ job.name }}</span>
+                <span class="whitespace-nowrap">
+                  @switch (job.state) {
+                    @case ('uploading') {
+                      <span class="text-brand-800">بيرفع...</span>
+                    }
+                    @case ('done') {
+                      <span class="text-success-600">تم</span>
+                    }
+                    @case ('failed') {
+                      <span class="text-danger-700">{{ job.error ?? 'فشل' }}</span>
+                    }
+                    @default {
+                      <span class="text-ink-500">في الانتظار</span>
+                    }
+                  }
+                </span>
+              </li>
+            }
+          </ul>
         }
       </div>
 
       @if (loading()) {
-        <p class="card p-6 text-sm text-ink-600">بنجيب الصور...</p>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          @for (slot of [1, 2, 3]; track slot) {
+            <div class="card h-56 animate-pulse bg-ink-100"></div>
+          }
+        </div>
       } @else if (items().length === 0) {
-        <div class="card p-8 text-center text-sm text-ink-600">
-          مفيش صور على العقار ده لسه. ارفع أول صورة وهي اللي هتظهر في الكارت.
+        <div class="card p-8 text-center">
+          <p class="font-display text-lg font-bold text-ink-900">مفيش صور على العقار ده لسه</p>
+          <p class="mt-1 text-sm text-ink-600">ارفع أول صورة وهي اللي هتظهر في الكارت ونتيجة البحث.</p>
         </div>
       } @else {
         <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           @for (media of items(); track media.id; let index = $index) {
-            <li class="card overflow-hidden">
-              <img [src]="media.url" [alt]="media.altAr ?? 'صورة العقار'" class="aspect-[4/3] w-full object-cover" />
+            <li class="card overflow-hidden" [class.opacity-60]="busy()">
+              <div class="relative">
+                <img [src]="media.url" [alt]="media.altAr ?? 'صورة العقار'" loading="lazy" class="aspect-[4/3] w-full object-cover" />
+                <span
+                  class="badge absolute start-2 top-2"
+                  [class]="media.isPrimary ? 'bg-accent-500 text-brand-900' : 'bg-brand-900/80 text-white'"
+                >
+                  {{ media.isPrimary ? 'الغلاف' : 'صورة ' + n(index + 1) }}
+                </span>
+              </div>
               <div class="space-y-2 p-3">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="badge" [class]="media.isPrimary ? 'bg-brand-100 text-brand-800' : 'bg-ink-100 text-ink-600'">
-                    {{ media.isPrimary ? 'الصورة الرئيسية' : 'صورة ' + (index + 1) }}
-                  </span>
-                  <div class="flex gap-1">
-                    <button
-                      type="button"
-                      class="btn-ghost px-2 py-1 text-xs"
-                      [disabled]="index === 0 || busy()"
-                      (click)="move(index, -1)"
-                      aria-label="حرّك الصورة لبداية القائمة"
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-ghost px-2 py-1 text-xs"
-                      [disabled]="index === items().length - 1 || busy()"
-                      (click)="move(index, 1)"
-                      aria-label="حرّك الصورة لنهاية القائمة"
-                    >
-                      ↓
-                    </button>
-                    <button type="button" class="btn-ghost px-2 py-1 text-xs text-danger-700" [disabled]="busy()" (click)="remove(media)">
-                      حذف
-                    </button>
-                  </div>
+                <div class="flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
+                    class="btn-secondary min-h-8 px-2 text-xs"
+                    [disabled]="index === 0 || busy()"
+                    (click)="makeCover(index)"
+                  >
+                    اجعلها الغلاف
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-ghost min-h-8 px-2 text-xs"
+                    [disabled]="index === 0 || busy()"
+                    aria-label="حرّك الصورة خطوة للبداية"
+                    (click)="move(index, -1)"
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-ghost min-h-8 px-2 text-xs"
+                    [disabled]="index === items().length - 1 || busy()"
+                    aria-label="حرّك الصورة خطوة للنهاية"
+                    (click)="move(index, 1)"
+                  >
+                    →
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-ghost ms-auto min-h-8 px-2 text-xs text-danger-700"
+                    [disabled]="busy()"
+                    (click)="remove(media)"
+                  >
+                    حذف
+                  </button>
                 </div>
-                <label class="label text-xs" [for]="'alt-' + media.id">وصف الصورة (للـSEO وقارئ الشاشة)</label>
+                <label class="label mb-0 text-xs" [for]="'alt-' + media.id">وصف الصورة (لقارئ الشاشة وجوجل)</label>
                 <input
                   [id]="'alt-' + media.id"
                   class="field text-sm"
@@ -93,6 +170,11 @@ import { PropertyMediaItem } from '@marseilia/models';
                   (change)="saveAlt(media, $event)"
                   placeholder="مثال: صالة الشقة"
                 />
+                @if (media.width && media.height) {
+                  <p class="text-xs text-ink-500">
+                    <bdi class="numeric">{{ n(media.width) }}×{{ n(media.height) }}</bdi>
+                  </p>
+                }
               </div>
             </li>
           }
@@ -106,11 +188,20 @@ export class MediaManagerPage {
   readonly id = input<string | null>(null);
 
   readonly items = signal<PropertyMediaItem[]>([]);
+  readonly property = signal<AdminPropertyListItem | null>(null);
+  readonly jobs = signal<UploadJob[]>([]);
   readonly loading = signal(true);
   readonly busy = signal(false);
   readonly uploading = signal(false);
-  readonly pendingCount = signal(0);
   readonly error = signal<string | null>(null);
+  readonly notice = signal<string | null>(null);
+  readonly atLimit = computed(() => this.items().length >= 20);
+
+  readonly n = (value: number) => formatNumber(value);
+
+  private readonly allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  private readonly maxBytes = 8 * 1024 * 1024;
+  private propertyId = 0;
 
   constructor() {
     const propertyId = Number(this.id());
@@ -119,11 +210,19 @@ export class MediaManagerPage {
       this.error.set('رقم العقار غير صحيح في اللينك.');
       return;
     }
-    this.load(propertyId);
+
+    this.propertyId = propertyId;
+    this.load();
+    this.api.getProperty(propertyId).subscribe({
+      next: (property) => this.property.set(property),
+      error: () => this.property.set(null),
+    });
   }
 
-  private load(propertyId: number): void {
-    this.api.listMedia(propertyId).subscribe({
+  load(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.api.listMedia(this.propertyId).subscribe({
       next: (items) => {
         this.items.set(items);
         this.loading.set(false);
@@ -138,66 +237,115 @@ export class MediaManagerPage {
   onFiles(event: Event): void {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
+    input.value = '';
     if (files.length === 0) return;
 
-    const propertyId = Number(this.id());
-    this.uploading.set(true);
-    this.pendingCount.set(files.length);
-    this.error.set(null);
+    const room = 20 - this.items().length;
+    const accepted: File[] = [];
+    const rejected: UploadJob[] = [];
 
-    let remaining = files.length;
     for (const file of files) {
-      this.api.uploadMedia(propertyId, file, null).subscribe({
-        next: (media) => {
-          this.items.update((items) => [...items, media]);
-          remaining -= 1;
-          this.pendingCount.set(remaining);
-          if (remaining === 0) this.uploading.set(false);
-        },
-        error: (error: { message?: string }) => {
-          remaining -= 1;
-          this.pendingCount.set(remaining);
-          if (remaining === 0) this.uploading.set(false);
-          this.error.set(error.message ?? 'تعذر رفع الصورة.');
-        },
-      });
+      if (!this.allowedTypes.includes(file.type)) {
+        rejected.push({ name: file.name, sizeKb: Math.round(file.size / 1024), state: 'failed', error: 'النوع مش مدعوم (JPG/PNG/WebP)' });
+        continue;
+      }
+      if (file.size > this.maxBytes) {
+        rejected.push({ name: file.name, sizeKb: Math.round(file.size / 1024), state: 'failed', error: 'أكبر من ٨ ميجا' });
+        continue;
+      }
+      if (accepted.length >= room) {
+        rejected.push({ name: file.name, sizeKb: Math.round(file.size / 1024), state: 'failed', error: 'الحد ٢٠ صورة' });
+        continue;
+      }
+      accepted.push(file);
     }
-    input.value = '';
+
+    if (accepted.length === 0) {
+      this.jobs.set(rejected);
+      this.error.set('مفيش صور اتقبلت. راجع النوع والحجم والعدد.');
+      return;
+    }
+
+    const queue: UploadJob[] = [
+      ...rejected,
+      ...accepted.map((file) => ({ name: file.name, sizeKb: Math.round(file.size / 1024), state: 'queued' as const, error: null })),
+    ];
+    this.jobs.set(queue);
+    this.error.set(rejected.length ? 'بعض الصور ما اترفعتش: شوف السبب تحت.' : null);
+    this.notice.set(null);
+    this.uploadNext(accepted, rejected.length);
   }
 
-  move(index: number, marseilia: number): void {
+  /** Sequential, so the order the photos land in is the order they were chosen. */
+  private uploadNext(files: File[], offset: number): void {
+    if (files.length === 0) {
+      this.uploading.set(false);
+      this.notice.set('الصور اترفعت.');
+      this.load();
+      return;
+    }
+
+    this.uploading.set(true);
+    const [file, ...rest] = files;
+    this.patchJob(offset, { state: 'uploading' });
+
+    this.api.uploadMedia(this.propertyId, file, null).subscribe({
+      next: (media) => {
+        this.items.update((items) => [...items, media]);
+        this.patchJob(offset, { state: 'done' });
+        this.uploadNext(rest, offset + 1);
+      },
+      error: (error: { message?: string }) => {
+        this.patchJob(offset, { state: 'failed', error: error.message ?? 'فشل الرفع' });
+        this.uploadNext(rest, offset + 1);
+      },
+    });
+  }
+
+  private patchJob(index: number, patch: Partial<UploadJob>): void {
+    this.jobs.update((jobs) => jobs.map((job, i) => (i === index ? { ...job, ...patch } : job)));
+  }
+
+  makeCover(index: number): void {
+    this.move(index, -index);
+  }
+
+  move(index: number, delta: number): void {
+    const target = index + delta;
     const ordered = [...this.items()];
-    const target = index + marseilia;
     if (target < 0 || target >= ordered.length) return;
-    [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
+    const [moved] = ordered.splice(index, 1);
+    ordered.splice(target, 0, moved);
     this.items.set(ordered);
     this.persistOrder(ordered);
   }
 
   private persistOrder(ordered: PropertyMediaItem[]): void {
-    const propertyId = Number(this.id());
     this.busy.set(true);
-    this.api.reorderMedia(propertyId, ordered.map((m) => m.id)).subscribe({
+    this.error.set(null);
+    this.api.reorderMedia(this.propertyId, ordered.map((m) => m.id)).subscribe({
       next: (items) => {
         this.items.set(items);
         this.busy.set(false);
+        this.notice.set('الترتيب اتحفظ، وأول صورة بقت الغلاف.');
       },
       error: (error: { message?: string }) => {
         this.busy.set(false);
         this.error.set(error.message ?? 'تعذر حفظ الترتيب.');
-        this.load(propertyId);
+        this.load();
       },
     });
   }
 
   remove(media: PropertyMediaItem): void {
-    if (!confirm('تحذف الصورة دي نهائياً؟')) return;
-    const propertyId = Number(this.id());
+    if (!confirm('تحذف الصورة دي نهائياً من العقار؟')) return;
     this.busy.set(true);
-    this.api.deleteMedia(propertyId, media.id).subscribe({
+    this.error.set(null);
+    this.api.deleteMedia(this.propertyId, media.id).subscribe({
       next: () => {
         this.busy.set(false);
-        this.load(propertyId);
+        this.notice.set('الصورة اتحذفت.');
+        this.load();
       },
       error: (error: { message?: string }) => {
         this.busy.set(false);
@@ -207,9 +355,12 @@ export class MediaManagerPage {
   }
 
   saveAlt(media: PropertyMediaItem, event: Event): void {
-    const alt = (event.target as HTMLInputElement).value;
-    this.api.setMediaAlt(Number(this.id()), media.id, alt || null).subscribe({
-      next: (items) => this.items.set(items),
+    const alt = (event.target as HTMLInputElement).value.trim();
+    this.api.setMediaAlt(this.propertyId, media.id, alt || null).subscribe({
+      next: (items) => {
+        this.items.set(items);
+        this.notice.set('وصف الصورة اتحفظ.');
+      },
       error: (error: { message?: string }) => this.error.set(error.message ?? 'تعذر حفظ الوصف.'),
     });
   }

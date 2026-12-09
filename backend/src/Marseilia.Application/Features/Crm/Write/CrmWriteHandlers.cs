@@ -344,6 +344,7 @@ public sealed class CompleteTaskHandler(
 
 public sealed class ScheduleViewingHandler(
     ICrmWriteRepository crm,
+    IPropertyRepository properties,
     IUnitOfWork unitOfWork,
     IClock clock,
     ICurrentUser currentUser) : IUseCaseHandler<ScheduleViewingRequest, long>
@@ -356,7 +357,20 @@ public sealed class ScheduleViewingHandler(
             return Result<long>.Failure(Error.NotFound("الطلب غير موجود"));
         }
 
+        // The property is a foreign key: without this check a wrong id becomes a 500 with a
+        // database message in it, and the office reads that as "the system is broken".
+        var property = await properties.GetForUpdateAsync(request.PropertyId, cancellationToken);
+        if (property is null)
+        {
+            return Result<long>.Failure(Error.NotFound("العقار غير موجود. اختار عقار من القائمة."));
+        }
+
         var now = clock.UtcNow;
+        if (request.ScheduledAtUtc < now)
+        {
+            return Result<long>.Failure(Error.Validation("scheduledAtUtc", "ميعاد المعاينة لازم يكون في المستقبل"));
+        }
+
         var viewing = new Viewing
         {
             LeadId = request.LeadId,

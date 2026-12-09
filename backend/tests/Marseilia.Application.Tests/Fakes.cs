@@ -142,8 +142,11 @@ public sealed class FakePropertyRepository : IPropertyRepository
         CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<PropertyStatusHistory>>([]);
 
+    /// <summary>Set by a test that needs the archive guard to see open work on a unit.</summary>
+    public bool HasOpenWork { get; set; }
+
     public Task<bool> HasOpenLeadsOrDealAsync(long propertyId, CancellationToken cancellationToken) =>
-        Task.FromResult(false);
+        Task.FromResult(HasOpenWork);
 }
 
 public sealed class FakeReferenceCodeGenerator : IReferenceCodeGenerator

@@ -1,14 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
-import { AgentOption, LeadDetail, STAGE_LABELS } from '@marseilia/models';
+import { AdminPropertyListItem, AgentOption, LeadDetail, STAGE_LABELS } from '@marseilia/models';
 import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from '@marseilia/util';
 
 /**
- * One lead, and every write the office does on it: log a call, move the stage, book a
- * viewing, add a task, close a task. Each form posts the contract in
- * docs/04_api_contracts.md and reloads the lead so the timeline shows the result.
+ * One lead, and every write the office does on it: log a call or a note, move the stage,
+ * book a viewing, add a task, close or snooze a task.
+ *
+ * The stage change sends the row version the API gave us as If-Match, so two people on
+ * the same lead get a clear conflict instead of one silently overwriting the other. The
+ * viewing form picks the property from the real list: a typed id was a 404 waiting to
+ * happen, and the API now refuses an unknown property outright.
  */
 @Component({
   selector: 'marseilia-lead-detail',
@@ -17,10 +21,10 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
   template: `
     <section class="space-y-4">
       @if (error()) {
-        <p class="card p-4 text-sm text-danger-700">{{ error() }}</p>
+        <p class="card border-s-4 border-s-danger-700 p-3 text-sm text-danger-700">{{ error() }}</p>
       }
       @if (notice()) {
-        <p class="card p-4 text-sm text-brand-800">{{ notice() }}</p>
+        <p class="card border-s-4 border-s-success-600 p-3 text-sm text-ink-800">{{ notice() }}</p>
       }
 
       @if (lead(); as l) {
@@ -30,41 +34,52 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
             <p class="text-sm text-ink-600">
               <bdi class="numeric" dir="ltr">{{ l.reference }}</bdi> ·
               <bdi class="numeric" dir="ltr">{{ phone(l.phone) }}</bdi> ·
-              {{ stage(l.stage) }}
+              <span class="badge bg-ink-100 text-ink-700">{{ stageLabel(l.stage) }}</span>
             </p>
           </div>
-          <div class="flex gap-2">
-            <a [href]="'tel:' + l.phone" class="btn-secondary">اتصل</a>
+          <div class="flex flex-wrap gap-2">
+            <a [href]="'tel:' + l.phone" class="btn-secondary">اتصال</a>
+            <a [href]="whatsapp(l.phone)" target="_blank" rel="noopener" class="btn-secondary">واتساب</a>
+            @if (l.propertyId) {
+              <a [routerLink]="['/properties', l.propertyId, 'edit']" class="btn-secondary">العقار</a>
+            }
             <a routerLink="/crm" class="btn-secondary">رجوع للقائمة</a>
           </div>
         </header>
 
         <div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
           <div class="space-y-4">
-            <div class="card p-5">
+            <div class="card p-4 sm:p-5">
               <h2 class="mb-3 text-base font-semibold text-ink-900">التسلسل الزمني</h2>
               <ol class="space-y-3">
                 @for (activity of l.activities; track activity.id) {
-                  <li class="border-s-2 border-ink-200 ps-3">
-                    <p class="text-xs text-ink-500">{{ when(activity.occurredAtUtc) }} · {{ activity.kind }}</p>
+                  <li class="border-s-2 border-line ps-3">
+                    <p class="text-xs text-ink-500">
+                      {{ when(activity.occurredAtUtc) }} · {{ kindLabel(activity.kind) }}
+                      @if (activity.direction) {
+                        · {{ activity.direction === 'inbound' ? 'وارد' : 'صادر' }}
+                      }
+                    </p>
                     <p class="text-sm text-ink-800">{{ activity.body ?? '(بدون نص)' }}</p>
                   </li>
                 } @empty {
-                  <li class="text-sm text-ink-500">مفيش أنشطة مسجلة على الطلب ده لسه.</li>
+                  <li class="text-sm text-ink-500">مفيش أنشطة مسجلة على الطلب ده لسه. أول مكالمة أو ملاحظة هتظهر هنا.</li>
                 }
               </ol>
             </div>
 
-            <div class="card p-5">
+            <div class="card p-4 sm:p-5">
               <h2 class="mb-3 text-base font-semibold text-ink-900">المهام المفتوحة</h2>
               <ul class="space-y-2 text-sm">
                 @for (task of l.openTasks; track task.id) {
-                  <li class="flex flex-wrap items-center justify-between gap-2">
-                    <span>{{ task.title }}</span>
+                  <li class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 last:border-0">
+                    <span class="min-w-0">
+                      <span class="block">{{ task.title }}</span>
+                      <span class="text-xs text-ink-500">{{ when(task.dueAtUtc) }} · {{ kindLabel(task.type) }}</span>
+                    </span>
                     <span class="flex items-center gap-2">
-                      <span class="text-xs text-ink-500">{{ when(task.dueAtUtc) }}</span>
-                      <button type="button" class="btn-secondary" [disabled]="busy()" (click)="closeTask(task.id, 'done')">تم</button>
-                      <button type="button" class="btn-ghost" [disabled]="busy()" (click)="closeTask(task.id, 'snoozed')">تأجيل يوم</button>
+                      <button type="button" class="btn-secondary min-h-8 px-2 text-xs" [disabled]="busy()" (click)="closeTask(task.id, 'done')">تم</button>
+                      <button type="button" class="btn-ghost min-h-8 px-2 text-xs" [disabled]="busy()" (click)="closeTask(task.id, 'snoozed')">تأجيل يوم</button>
                     </span>
                   </li>
                 } @empty {
@@ -73,7 +88,7 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
               </ul>
             </div>
 
-            <div class="card space-y-4 p-5">
+            <div class="card space-y-3 p-4 sm:p-5">
               <h2 class="text-base font-semibold text-ink-900">تسجيل نشاط</h2>
               <form class="grid gap-3 sm:grid-cols-[10rem_1fr]" [formGroup]="activityForm" (ngSubmit)="logActivity()" novalidate>
                 <div>
@@ -89,48 +104,70 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
                   <label class="label" for="activityBody">التفاصيل</label>
                   <input id="activityBody" class="field" formControlName="body" placeholder="مثال: اتصلت، طلب صور الشقة" />
                 </div>
-                <div class="sm:col-span-2 flex justify-end">
+                <div class="flex justify-end sm:col-span-2">
                   <button type="submit" class="btn-primary" [disabled]="busy() || activityForm.invalid">سجّل</button>
                 </div>
               </form>
             </div>
 
-            <div class="card space-y-4 p-5">
+            <div class="card space-y-3 p-4 sm:p-5">
               <h2 class="text-base font-semibold text-ink-900">تغيير المرحلة</h2>
               <form class="grid gap-3 sm:grid-cols-2" [formGroup]="stageForm" (ngSubmit)="changeStage()" novalidate>
                 <div>
                   <label class="label" for="stageSelect">المرحلة الجديدة</label>
                   <select id="stageSelect" class="field" formControlName="stage">
                     @for (option of stageOptions; track option) {
-                      <option [value]="option">{{ label(option) }}</option>
+                      <option [value]="option">{{ stageLabel(option) }}</option>
                     }
                   </select>
                 </div>
-                <div>
-                  <label class="label" for="lostReason">سبب الإغلاق (لو المرحلة مغلق)</label>
-                  <select id="lostReason" class="field" formControlName="lostReason">
-                    <option value="">بدون</option>
-                    @for (reason of lostReasons; track reason.code) {
-                      <option [value]="reason.code">{{ reason.label }}</option>
-                    }
-                  </select>
-                </div>
+                @if (stageForm.controls.stage.value === 'lost') {
+                  <div>
+                    <label class="label" for="lostReason">سبب الإغلاق <span class="text-danger-700">مطلوب</span></label>
+                    <select id="lostReason" class="field" formControlName="lostReason">
+                      <option value="">اختر السبب</option>
+                      @for (reason of lostReasons; track reason.code) {
+                        <option [value]="reason.code">{{ reason.label }}</option>
+                      }
+                    </select>
+                  </div>
+                }
                 <div class="sm:col-span-2">
                   <label class="label" for="stageNote">ملاحظة</label>
                   <input id="stageNote" class="field" formControlName="note" />
                 </div>
-                <div class="sm:col-span-2 flex justify-end">
-                  <button type="submit" class="btn-primary" [disabled]="busy()">غيّر المرحلة</button>
+                <div class="flex justify-end sm:col-span-2">
+                  <button type="submit" class="btn-primary" [disabled]="busy() || !canChangeStage()">غيّر المرحلة</button>
                 </div>
               </form>
             </div>
 
-            <div class="card space-y-4 p-5">
+            <div class="card space-y-3 p-4 sm:p-5">
               <h2 class="text-base font-semibold text-ink-900">حجز معاينة</h2>
-              <form class="grid gap-3 sm:grid-cols-3" [formGroup]="viewingForm" (ngSubmit)="scheduleViewing()" novalidate>
-                <div>
-                  <label class="label" for="viewingProperty">رقم العقار</label>
-                  <input id="viewingProperty" class="field" type="number" formControlName="propertyId" />
+              <form class="grid gap-3 sm:grid-cols-2" [formGroup]="viewingForm" (ngSubmit)="scheduleViewing()" novalidate>
+                <div class="sm:col-span-2">
+                  <label class="label" for="viewingPropertySearch">دور على العقار</label>
+                  <input
+                    id="viewingPropertySearch"
+                    class="field"
+                    placeholder="كود أو عنوان"
+                    [value]="propertySearch()"
+                    (input)="onPropertySearch($event)"
+                  />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="label" for="viewingProperty">العقار</label>
+                  <select id="viewingProperty" class="field" formControlName="propertyId">
+                    <option [ngValue]="0">اختر عقار</option>
+                    @for (property of filteredProperties(); track property.id) {
+                      <option [ngValue]="property.id">
+                        {{ property.referenceCode }} · {{ property.titleAr }}
+                      </option>
+                    }
+                  </select>
+                  @if (properties().length === 0) {
+                    <p class="mt-1 text-xs text-warning-700">مفيش عقارات في القائمة. أضف عقار الأول عشان تحجز معاينة.</p>
+                  }
                 </div>
                 <div>
                   <label class="label" for="viewingAt">الميعاد</label>
@@ -139,20 +176,20 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
                 <div>
                   <label class="label" for="viewingAgent">المسؤول</label>
                   <select id="viewingAgent" class="field" formControlName="agentId">
-                    <option [value]="0">اختر</option>
+                    <option [ngValue]="0">اختر</option>
                     @for (agent of agents(); track agent.id) {
-                      <option [value]="agent.id">{{ agent.displayNameAr }}</option>
+                      <option [ngValue]="agent.id">{{ agent.displayNameAr }}</option>
                     }
                   </select>
                 </div>
-                <p class="text-xs text-ink-500 sm:col-span-3">المعاينة بتعمل مهمة متابعة تلقائياً بعدها.</p>
-                <div class="sm:col-span-3 flex justify-end">
+                <p class="text-xs text-ink-500 sm:col-span-2">المعاينة بتعمل مهمة متابعة تلقائياً بعدها.</p>
+                <div class="flex justify-end sm:col-span-2">
                   <button type="submit" class="btn-primary" [disabled]="busy() || viewingForm.invalid">احجز المعاينة</button>
                 </div>
               </form>
             </div>
 
-            <div class="card space-y-4 p-5">
+            <div class="card space-y-3 p-4 sm:p-5">
               <h2 class="text-base font-semibold text-ink-900">مهمة جديدة</h2>
               <form class="grid gap-3 sm:grid-cols-2" [formGroup]="taskForm" (ngSubmit)="createTask()" novalidate>
                 <div class="sm:col-span-2">
@@ -178,13 +215,13 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
                 <div class="sm:col-span-2">
                   <label class="label" for="taskAgent">المسؤول</label>
                   <select id="taskAgent" class="field" formControlName="agentId">
-                    <option [value]="0">اختر</option>
+                    <option [ngValue]="0">اختر</option>
                     @for (agent of agents(); track agent.id) {
-                      <option [value]="agent.id">{{ agent.displayNameAr }}</option>
+                      <option [ngValue]="agent.id">{{ agent.displayNameAr }}</option>
                     }
                   </select>
                 </div>
-                <div class="sm:col-span-2 flex justify-end">
+                <div class="flex justify-end sm:col-span-2">
                   <button type="submit" class="btn-primary" [disabled]="busy() || taskForm.invalid">أضف المهمة</button>
                 </div>
               </form>
@@ -192,10 +229,19 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
           </div>
 
           <aside class="space-y-4">
-            <div class="card space-y-2 p-5 text-sm">
+            <div class="card space-y-2 p-4 text-sm sm:p-5">
               <p class="font-semibold text-ink-900">الطلب</p>
-              <p class="text-ink-600">المصدر: {{ l.source }}</p>
-              <p class="text-ink-600">العقار: <bdi class="numeric" dir="ltr">{{ l.propertyReference ?? '-' }}</bdi></p>
+              <p class="text-ink-600">المصدر: {{ l.sourceDetail ?? l.source }}</p>
+              <p class="text-ink-600">
+                العقار:
+                @if (l.propertyId) {
+                  <a [routerLink]="['/properties', l.propertyId, 'edit']" class="font-medium text-brand-800 hover:underline" dir="ltr">
+                    {{ l.propertyReference }}
+                  </a>
+                } @else {
+                  <span dir="ltr">{{ l.propertyReference ?? '-' }}</span>
+                }
+              </p>
               <p class="text-ink-600">الميزانية: {{ budget(l) }}</p>
               <p class="text-ink-600">الغرف المطلوبة: {{ l.bedroomsWanted ?? '-' }}</p>
               <p class="text-ink-600">الموافقة على التواصل: {{ l.consentRecorded ? 'مسجلة' : 'غير مسجلة' }}</p>
@@ -207,7 +253,10 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
           </aside>
         </div>
       } @else if (!error()) {
-        <p class="card p-6 text-sm text-ink-600">بنجيب بيانات الطلب...</p>
+        <div class="card space-y-2 p-6">
+          <div class="h-6 w-40 animate-pulse rounded-sm bg-ink-100"></div>
+          <div class="h-24 animate-pulse rounded-sm bg-ink-100"></div>
+        </div>
       }
     </section>
   `,
@@ -219,6 +268,8 @@ export class LeadDetailPage {
   readonly id = input<string | null>(null);
   readonly lead = signal<LeadDetail | null>(null);
   readonly agents = signal<AgentOption[]>([]);
+  readonly properties = signal<AdminPropertyListItem[]>([]);
+  readonly propertySearch = signal('');
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly busy = signal(false);
@@ -235,24 +286,34 @@ export class LeadDetailPage {
     { code: 'other', label: 'سبب تاني' },
   ];
 
-  readonly activityForm = this.fb.nonNullable.group({
+  readonly filteredProperties = computed(() => {
+    const term = this.propertySearch().trim().toLowerCase();
+    if (!term) return this.properties();
+    return this.properties().filter(
+      (property) =>
+        property.referenceCode.toLowerCase().includes(term) || property.titleAr.toLowerCase().includes(term),
+    );
+  });
+
+
+  readonly activityForm = this.fb.group({
     kind: ['call'],
     body: ['', [Validators.required, Validators.minLength(2)]],
   });
 
-  readonly stageForm = this.fb.nonNullable.group({
+  readonly stageForm = this.fb.group({
     stage: ['contacted'],
     lostReason: [''],
     note: [''],
   });
 
-  readonly viewingForm = this.fb.nonNullable.group({
+  readonly viewingForm = this.fb.group({
     propertyId: [0, [Validators.required, Validators.min(1)]],
     scheduledAt: ['', [Validators.required]],
     agentId: [0, [Validators.required, Validators.min(1)]],
   });
 
-  readonly taskForm = this.fb.nonNullable.group({
+  readonly taskForm = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(3)]],
     type: ['call'],
     dueAt: ['', [Validators.required]],
@@ -260,13 +321,25 @@ export class LeadDetailPage {
   });
 
   readonly phone = (value: string) => formatEgyptianPhone(value);
+  readonly whatsapp = (phone: string) => `https://wa.me/${phone.replace(/[^\d]/g, '')}`;
   readonly when = (value: string) => `${relativeArabic(value)} · ${formatDateTime(value)}`;
-  readonly label = (value: string) => STAGE_LABELS[value as keyof typeof STAGE_LABELS] ?? value;
-  readonly stage = (value: string) => STAGE_LABELS[value as keyof typeof STAGE_LABELS] ?? value;
+  readonly stageLabel = (value: string) => STAGE_LABELS[value as keyof typeof STAGE_LABELS] ?? value;
+  readonly kindLabel = (value: string) =>
+    ({
+      call: 'مكالمة',
+      whatsapp: 'واتساب',
+      meeting: 'مقابلة',
+      note: 'ملاحظة',
+      viewing: 'معاينة',
+      email: 'إيميل',
+      document: 'مستند',
+      follow_up: 'متابعة',
+      system: 'تغيير آلي',
+      other: 'أخرى',
+    })[value] ?? value;
+
   readonly budget = (l: LeadDetail) =>
-    l.budgetMin || l.budgetMax
-      ? `${formatPrice(l.budgetMin)} - ${formatPrice(l.budgetMax)}`
-      : 'غير محدد';
+    l.budgetMin || l.budgetMax ? `${formatPrice(l.budgetMin)} - ${formatPrice(l.budgetMax)}` : 'غير محدد';
 
   private leadId = 0;
 
@@ -279,10 +352,27 @@ export class LeadDetailPage {
 
     this.leadId = id;
     this.reload();
+
     this.api.agents().subscribe({
       next: (agents) => this.agents.set(agents),
       error: () => this.notice.set('قائمة المسؤولين مش متاحة دلوقتي، الاختيار هيتعطّل في المعاينة والمهام.'),
     });
+
+    this.api.listProperties({ page: 1, pageSize: 100, sort: 'updated' }).subscribe({
+      next: (page) => this.properties.set(page.items),
+      error: () => this.notice.set('قائمة العقارات مش متاحة دلوقتي، حجز المعاينة محتاج عقار من القائمة.'),
+    });
+  }
+
+  /** A method, not a computed: the form control's value is not a signal. */
+  canChangeStage(): boolean {
+    const stage = this.stageForm.controls.stage.value;
+    if (stage === this.lead()?.stage) return false;
+    return stage !== 'lost' || !!this.stageForm.controls.lostReason.value;
+  }
+
+  onPropertySearch(event: Event): void {
+    this.propertySearch.set((event.target as HTMLInputElement).value);
   }
 
   logActivity(): void {
@@ -293,7 +383,7 @@ export class LeadDetailPage {
 
     const value = this.activityForm.getRawValue();
     this.run(
-      this.api.logActivity(this.leadId, { kind: value.kind, direction: 'outbound', body: value.body }),
+      () => this.api.logActivity(this.leadId, { kind: value.kind ?? 'call', direction: 'outbound', body: value.body ?? '' }),
       'النشاط اتسجل.',
     );
   }
@@ -301,11 +391,16 @@ export class LeadDetailPage {
   changeStage(): void {
     const value = this.stageForm.getRawValue();
     this.run(
-      this.api.changeLeadStage(this.leadId, {
-        stage: value.stage,
-        lostReason: value.stage === 'lost' ? value.lostReason || null : null,
-        note: value.note || null,
-      }),
+      () =>
+        this.api.changeLeadStage(
+          this.leadId,
+          {
+            stage: value.stage ?? 'contacted',
+            lostReason: value.stage === 'lost' ? value.lostReason || null : null,
+            note: value.note || null,
+          },
+          this.lead()?.rowVersion ?? null,
+        ),
       'المرحلة اتغيرت.',
     );
   }
@@ -318,12 +413,13 @@ export class LeadDetailPage {
 
     const value = this.viewingForm.getRawValue();
     this.run(
-      this.api.scheduleViewing({
-        leadId: this.leadId,
-        propertyId: Number(value.propertyId),
-        scheduledAtUtc: new Date(value.scheduledAt).toISOString(),
-        agentId: Number(value.agentId),
-      }),
+      () =>
+        this.api.scheduleViewing({
+          leadId: this.leadId,
+          propertyId: Number(value.propertyId),
+          scheduledAtUtc: new Date(value.scheduledAt ?? '').toISOString(),
+          agentId: Number(value.agentId),
+        }),
       'المعاينة اتحددت، ومهمة المتابعة اتضافت.',
     );
   }
@@ -336,26 +432,34 @@ export class LeadDetailPage {
 
     const value = this.taskForm.getRawValue();
     this.run(
-      this.api.createTask({
-        leadId: this.leadId,
-        assignedAgentId: Number(value.agentId),
-        type: value.type,
-        title: value.title,
-        dueAtUtc: new Date(value.dueAt).toISOString(),
-      }),
+      () =>
+        this.api.createTask({
+          leadId: this.leadId,
+          assignedAgentId: Number(value.agentId),
+          type: value.type ?? 'call',
+          title: value.title ?? '',
+          dueAtUtc: new Date(value.dueAt ?? '').toISOString(),
+        }),
       'المهمة اتضافت.',
     );
   }
 
   closeTask(taskId: number, status: 'done' | 'snoozed'): void {
-    this.run(this.api.completeTask(taskId, status, status === 'snoozed' ? 'تأجيل من لوحة الطلب' : null), status === 'done' ? 'المهمة اتقفلت.' : 'المهمة اتأجلت يوم.');
+    if (status === 'snoozed' && !confirm('تأجيل المهمة يوم؟')) return;
+    this.run(
+      () => this.api.completeTask(taskId, status, status === 'snoozed' ? 'تأجيل من لوحة الطلب' : null),
+      status === 'done' ? 'المهمة اتقفلت.' : 'المهمة اتأجلت يوم.',
+    );
   }
 
-  private run(work: { subscribe: (handlers: { next: () => void; error: (e: { message?: string }) => void }) => void }, success: string): void {
+  private run(
+    work: () => { subscribe: (handlers: { next: () => void; error: (e: { message?: string }) => void }) => void },
+    success: string,
+  ): void {
     this.busy.set(true);
     this.error.set(null);
     this.notice.set(null);
-    work.subscribe({
+    work().subscribe({
       next: () => {
         this.busy.set(false);
         this.notice.set(success);
@@ -372,10 +476,7 @@ export class LeadDetailPage {
     this.api.getLead(this.leadId).subscribe({
       next: (lead) => {
         this.lead.set(lead);
-        this.stageForm.patchValue({ stage: lead.stage }, { emitEvent: false });
-        if (lead.propertyReference) {
-          this.notice.set(null);
-        }
+        this.stageForm.patchValue({ stage: lead.stage, lostReason: '', note: '' }, { emitEvent: false });
       },
       error: (error: { message?: string }) => this.error.set(error.message ?? 'تعذر تحميل الطلب.'),
     });

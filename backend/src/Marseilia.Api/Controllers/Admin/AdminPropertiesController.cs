@@ -4,6 +4,7 @@ using Marseilia.Application.Common;
 using Marseilia.Application.Common.Models;
 using Marseilia.Application.Features.Admin;
 using Marseilia.Application.Features.Properties;
+using Marseilia.Application.Features.Properties.ArchiveProperty;
 using Marseilia.Application.Features.Properties.ChangePropertyStatus;
 using Marseilia.Application.Features.Properties.CreateProperty;
 using Marseilia.Application.Features.Properties.GetPropertyPriceHistory;
@@ -24,7 +25,8 @@ public sealed class AdminPropertiesController(
     IUseCaseHandler<long, IReadOnlyList<PriceChangeResponse>> priceHistory,
     IUseCaseHandler<AdminPropertyListQuery, PagedResult<AdminPropertyListItem>> list,
     IUseCaseHandler<long, AdminPropertyListItem> detail,
-    IUseCaseHandler<(long Id, UpdatePropertyRequest Request), AdminPropertyListItem> update) : ControllerBase
+    IUseCaseHandler<(long Id, UpdatePropertyRequest Request), AdminPropertyListItem> update,
+    IUseCaseHandler<ArchivePropertyRequest, bool> archive) : ControllerBase
 {
     /// <summary>The table the office lives in. Filters, sort and paging are whitelisted.</summary>
     [HttpGet]
@@ -126,6 +128,20 @@ public sealed class AdminPropertiesController(
     {
         var result = await update.HandleAsync((id, request), cancellationToken);
         return result.IsSuccess ? Ok(result.Value) : this.ToProblem(result.Error);
+    }
+
+    /// <summary>
+    /// Archives a listing. Soft delete: the row and its history stay, every query stops
+    /// seeing it. A published listing is withdrawn first, and one with open work is refused.
+    /// </summary>
+    [HttpDelete("{id:long}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Archive(long id, CancellationToken cancellationToken)
+    {
+        var result = await archive.HandleAsync(new ArchivePropertyRequest(id), cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error);
     }
 
     /// <summary>Newest first, capped at twenty rows: a panel, not an export.</summary>

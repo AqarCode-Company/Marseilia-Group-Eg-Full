@@ -78,6 +78,8 @@ public sealed record LeadDetailResponse
 
     public byte? BedroomsWanted { get; init; }
 
+    public long? PropertyId { get; init; }
+
     public string? PropertyReference { get; init; }
 
     public string? AssignedAgentName { get; init; }
@@ -90,6 +92,9 @@ public sealed record LeadDetailResponse
 
     public bool ConsentRecorded { get; init; }
 
+    /// <summary>Echoed back on a stage change, so two people editing one lead get a 409.</summary>
+    public string RowVersion { get; init; } = string.Empty;
+
     public IReadOnlyList<LeadActivityItem> Activities { get; init; } = [];
 
     public IReadOnlyList<LeadTaskItem> OpenTasks { get; init; } = [];
@@ -97,6 +102,9 @@ public sealed record LeadDetailResponse
 
 public sealed record FollowUpItem
 {
+    /// <summary>The task row itself: the dashboard closes or snoozes the follow-up by this id.</summary>
+    public long TaskId { get; init; }
+
     public long LeadId { get; init; }
 
     public string ContactName { get; init; } = string.Empty;

@@ -311,6 +311,31 @@ public sealed partial class Property : Entity<long>, IAuditableEntity, ISoftDele
         }
     }
 
+    /// <summary>
+    /// Archives a listing: the row stays for the history and the audit trail, and every
+    /// query stops seeing it because the model carries a soft-delete filter. A live
+    /// listing has to be withdrawn first, so nothing disappears from the site by accident.
+    /// </summary>
+    public Result Archive(DateTimeOffset atUtc, int? byUserId)
+    {
+        if (IsDeleted)
+        {
+            return Result.Failure(Error.Conflict("archived", "العقار مؤرشف بالفعل"));
+        }
+
+        if (Status is PropertyStatus.Available or PropertyStatus.Reserved)
+        {
+            return Result.Failure(Error.Conflict("published", "اسحب العقار من الموقع الأول وبعدها أرشفه"));
+        }
+
+        IsDeleted = true;
+        DeletedAtUtc = atUtc;
+        DeletedByUserId = byUserId;
+        UpdatedAtUtc = atUtc;
+        UpdatedByUserId = byUserId;
+        return Result.Success();
+    }
+
     /// <summary>A published listing is visible only while it is available or reserved.</summary>
     public bool IsPubliclyVisible =>
         !IsDeleted && PublishedAtUtc is not null &&

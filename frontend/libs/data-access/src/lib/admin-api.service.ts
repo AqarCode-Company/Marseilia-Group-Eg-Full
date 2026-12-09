@@ -15,7 +15,9 @@ import {
   LeadListItem,
   PagedResult,
   PropertyMediaItem,
+  PriceChangeItem,
   ReportsResponse,
+  ChangePropertyStatusPayload,
 } from '@marseilia/models';
 import { API_BASE_URL } from './api-base-url.token';
 import { mapHttpError } from './api-error.mapper';
@@ -51,6 +53,26 @@ export class AdminApiService {
   updateProperty(id: number, payload: Record<string, unknown>): Observable<AdminPropertyListItem> {
     return this.http
       .put<AdminPropertyListItem>(`${this.base}/admin/properties/${id}`, payload)
+      .pipe(catchError((e) => throwError(() => mapHttpError(e))));
+  }
+
+  /** Publish, withdraw, reserve or close a listing. Publishing needs properties.publish. */
+  changePropertyStatus(id: number, payload: ChangePropertyStatusPayload): Observable<AdminPropertyListItem> {
+    return this.http
+      .patch<AdminPropertyListItem>(`${this.base}/admin/properties/${id}/status`, payload)
+      .pipe(catchError((e) => throwError(() => mapHttpError(e))));
+  }
+
+  /** Archive: soft delete on the server. A published or busy listing is refused with 409. */
+  archiveProperty(id: number): Observable<void> {
+    return this.http
+      .delete<void>(`${this.base}/admin/properties/${id}`)
+      .pipe(catchError((e) => throwError(() => mapHttpError(e))));
+  }
+
+  priceHistory(id: number): Observable<PriceChangeItem[]> {
+    return this.http
+      .get<PriceChangeItem[]>(`${this.base}/admin/properties/${id}/price-history`)
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
   }
 

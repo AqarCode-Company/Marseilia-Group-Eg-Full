@@ -1,14 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminApiService, SiteApiService } from '@marseilia/data-access';
 import { ReferenceData } from '@marseilia/models';
+import { formatPrice } from '@marseilia/util';
 import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
 
 /**
- * Four steps, not thirty fields on one page. The pickers read from
- * GET /public/reference-data, so the codes the API accepts are the codes in the form:
- * no raw ids, no guessing which "6" means commercial.
+ * Create and edit a listing, in four steps rather than thirty fields on one page.
+ *
+ * The pickers read from GET /public/reference-data, so the codes the API accepts are the
+ * codes in the form: no raw ids, no guessing which "6" means commercial. The property type
+ * is locked while editing because the API refuses to change it after creation (the type is
+ * part of the listing's identity and its slug).
  */
 @Component({
   selector: 'marseilia-property-editor',
@@ -18,134 +22,216 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
     <section class="space-y-5">
       <header class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 class="font-display text-2xl font-bold text-ink-900">{{ id() ? 'تعديل عقار' : 'عقار جديد' }}</h1>
-          <p class="text-sm text-ink-600">الحفظ بيعمل مسودة بكود مرجعي، وبعدها ترفع الصور من صفحة العقار.</p>
+          <h1 class="font-display text-2xl font-bold text-ink-900">{{ editing() ? 'تعديل عقار' : 'عقار جديد' }}</h1>
+          <p class="text-sm text-ink-600">
+            @if (editing()) {
+              التعديل بيتسجل بتاريخه ومين عمله، وتغيير السعر بيدخل في تاريخ الأسعار.
+            } @else {
+              الحفظ بيعمل مسودة بكود مرجعي، وبعدها ترفع الصور من صفحة العقار.
+            }
+          </p>
         </div>
-        <a routerLink="/properties" class="btn-secondary">رجوع للقائمة</a>
+        <div class="flex gap-2">
+          @if (editing()) {
+            <a [routerLink]="['/properties', id(), 'media']" class="btn-secondary">الصور</a>
+          }
+          <a routerLink="/properties" class="btn-secondary">رجوع للقائمة</a>
+        </div>
       </header>
 
-      <ol class="flex flex-wrap gap-2 text-sm" aria-label="خطوات الإضافة">
-        @for (step of steps; track step.index) {
-          <li>
-            <button type="button" class="chip" [class.chip-active]="step.index === currentStep()" (click)="goTo(step.index)">
-              {{ step.index + 1 }}. {{ step.label }}
-            </button>
-          </li>
-        }
-      </ol>
+      @if (loading()) {
+        <div class="card space-y-3 p-6">
+          <div class="h-6 w-40 animate-pulse rounded-sm bg-ink-100"></div>
+          <div class="h-24 animate-pulse rounded-sm bg-ink-100"></div>
+        </div>
+      } @else {
+        <ol class="flex flex-wrap gap-2 text-sm" aria-label="خطوات الإضافة">
+          @for (step of steps; track step.index) {
+            <li>
+              <button
+                type="button"
+                class="chip"
+                [class.chip-active]="step.index === currentStep()"
+                [attr.aria-current]="step.index === currentStep() ? 'step' : null"
+                (click)="goTo(step.index)"
+              >
+                {{ step.index + 1 }}. {{ step.label }}
+              </button>
+            </li>
+          }
+        </ol>
 
-      <form class="card space-y-5 p-6" [formGroup]="form" (ngSubmit)="save()" novalidate>
-        @switch (currentStep()) {
-          @case (0) {
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div class="sm:col-span-2">
-                <label class="label" for="titleAr">عنوان العقار <span class="text-danger-700">مطلوب</span></label>
-                <input id="titleAr" class="field" formControlName="titleAr" (input)="markDirty()" />
-                @if (invalid('titleAr')) {
-                  <p class="mt-1 text-sm text-danger-700">العنوان مطلوب، ٨ حروف على الأقل.</p>
+        <form class="card space-y-5 p-4 sm:p-6" [formGroup]="form" (ngSubmit)="save()" novalidate>
+          @switch (currentStep()) {
+            @case (0) {
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                  <label class="label" for="titleAr">عنوان العقار <span class="text-danger-700">مطلوب</span></label>
+                  <input id="titleAr" class="field" formControlName="titleAr" autocomplete="off" />
+                  @if (invalid('titleAr')) {
+                    <p class="mt-1 text-sm text-danger-700">العنوان مطلوب، ٨ حروف على الأقل.</p>
+                  }
+                </div>
+                <div>
+                  <label class="label" for="propertyType">النوع</label>
+                  <select id="propertyType" class="field" formControlName="propertyType" [attr.disabled]="editing() ? true : null">
+                    @for (type of reference()?.propertyTypes ?? []; track type.code) {
+                      <option [value]="type.code">{{ type.labelAr }}</option>
+                    }
+                  </select>
+                  @if (editing()) {
+                    <p class="mt-1 text-xs text-ink-500">النوع مينفعش يتغير بعد الإنشاء: لو غلط، اعمل عقار جديد.</p>
+                  }
+                </div>
+                <div>
+                  <label class="label" for="listingType">العرض</label>
+                  <select id="listingType" class="field" formControlName="listingType">
+                    <option value="sale">بيع</option>
+                    <option value="rent">إيجار</option>
+                  </select>
+                </div>
+                @if (form.controls.listingType.value === 'rent') {
+                  <div>
+                    <label class="label" for="rentPeriod">دورة الإيجار</label>
+                    <select id="rentPeriod" class="field" formControlName="rentPeriod">
+                      <option value="month">شهري</option>
+                      <option value="year">سنوي</option>
+                    </select>
+                  </div>
+                }
+                <div class="sm:col-span-2">
+                  <label class="label" for="titleEn">العنوان بالإنجليزي (اختياري)</label>
+                  <input id="titleEn" class="field" formControlName="titleEn" dir="ltr" autocomplete="off" />
+                </div>
+              </div>
+            }
+            @case (1) {
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label class="label" for="locationId">المنطقة</label>
+                  <select id="locationId" class="field" formControlName="locationId">
+                    <option [ngValue]="0">اختر منطقة</option>
+                    @for (location of reference()?.locations ?? []; track location.id) {
+                      <option [ngValue]="location.id">{{ location.nameAr }}</option>
+                    }
+                  </select>
+                  @if (invalid('locationId')) {
+                    <p class="mt-1 text-sm text-danger-700">اختار المنطقة، هي اللي بتظهر على الموقع.</p>
+                  }
+                </div>
+                <div>
+                  <label class="label" for="addressText">العنوان التفصيلي (داخلي فقط)</label>
+                  <input id="addressText" class="field" formControlName="addressText" autocomplete="off" />
+                </div>
+                <div>
+                  <label class="label" for="areaSqm">المساحة (م²)</label>
+                  <input id="areaSqm" class="field" type="number" min="1" step="1" formControlName="areaSqm" inputmode="numeric" />
+                </div>
+                <div>
+                  <label class="label" for="bedrooms">عدد الغرف</label>
+                  <input id="bedrooms" class="field" type="number" min="0" max="20" formControlName="bedrooms" inputmode="numeric" />
+                </div>
+                <div>
+                  <label class="label" for="bathrooms">عدد الحمامات</label>
+                  <input id="bathrooms" class="field" type="number" min="0" max="20" formControlName="bathrooms" inputmode="numeric" />
+                </div>
+                <div>
+                  <label class="label" for="floor">الدور</label>
+                  <input id="floor" class="field" type="number" formControlName="floor" inputmode="numeric" />
+                </div>
+                <div>
+                  <label class="label" for="floorsTotal">عدد أدوار المبنى</label>
+                  <input id="floorsTotal" class="field" type="number" min="1" formControlName="floorsTotal" inputmode="numeric" />
+                </div>
+                <div>
+                  <label class="label" for="finishing">التشطيب</label>
+                  <select id="finishing" class="field" formControlName="finishing">
+                    @for (option of reference()?.finishing ?? []; track option.code) {
+                      <option [value]="option.code">{{ option.labelAr }}</option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="deliveryStatus">حالة التسليم</label>
+                  <select id="deliveryStatus" class="field" formControlName="deliveryStatus">
+                    <option value="">غير محدد</option>
+                    <option value="ready">جاهز للاستلام</option>
+                    <option value="semi_finished">نصف تشطيب</option>
+                    <option value="off_plan">على الخريطة</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label class="label" for="latitude">خط العرض</label>
+                    <input id="latitude" class="field" type="number" step="0.000001" formControlName="latitude" dir="ltr" />
+                  </div>
+                  <div>
+                    <label class="label" for="longitude">خط الطول</label>
+                    <input id="longitude" class="field" type="number" step="0.000001" formControlName="longitude" dir="ltr" />
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs text-ink-500">العنوان التفصيلي مش بيظهر على الموقع أبداً، الموقع بيعرض الشارع فقط.</p>
+            }
+            @case (2) {
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label class="label" for="price">السعر (ج.م)</label>
+                  <input id="price" class="field" type="number" min="0" step="1000" formControlName="price" inputmode="numeric" />
+                  <p class="mt-1 text-xs text-ink-500">
+                    لو السعر فاضي، الموقع بيعرض "السعر عند الطلب" بدل صفر. السعر الحالي:
+                    <bdi class="numeric">{{ priceLabel() }}</bdi>
+                  </p>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="label" for="descriptionAr">الوصف</label>
+                  <textarea id="descriptionAr" class="field" rows="6" formControlName="descriptionAr"></textarea>
+                </div>
+              </div>
+            }
+            @case (3) {
+              <div class="space-y-3">
+                @if (editing()) {
+                  <p class="text-sm text-ink-700">الصور بتترفع من صفحة الصور: أول صورة هي اللي بتظهر في الكارت ومعاينة واتساب.</p>
+                  <a [routerLink]="['/properties', id(), 'media']" class="btn-primary">افتح صفحة الصور</a>
+                } @else {
+                  <p class="text-sm text-ink-700">
+                    احفظ العقار الأول، وبعدها هتتحول لصفحة الصور على طول. التحويل لثلاث مقاسات WebP ومسح بيانات
+                    الموقع من الصورة بيحصل على السيرفر.
+                  </p>
                 }
               </div>
-              <div>
-                <label class="label" for="propertyType">النوع</label>
-                <select id="propertyType" class="field" formControlName="propertyType">
-                  @for (type of reference()?.propertyTypes ?? [] ; track type.code) {
-                    <option [value]="type.code">{{ type.labelAr }}</option>
-                  }
-                </select>
-              </div>
-              <div>
-                <label class="label" for="listingType">العرض</label>
-                <select id="listingType" class="field" formControlName="listingType">
-                  <option value="sale">بيع</option>
-                  <option value="rent">إيجار</option>
-                </select>
-              </div>
-            </div>
+            }
           }
-          @case (1) {
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label class="label" for="locationId">المنطقة</label>
-                <select id="locationId" class="field" formControlName="locationId">
-                  <option [value]="0">اختر منطقة</option>
-                  @for (location of reference()?.locations ?? []; track location.id) {
-                    <option [value]="location.id">{{ location.nameAr }}</option>
-                  }
-                </select>
-              </div>
-              <div>
-                <label class="label" for="addressText">العنوان التفصيلي (داخلي فقط)</label>
-                <input id="addressText" class="field" formControlName="addressText" />
-              </div>
-              <div>
-                <label class="label" for="areaSqm">المساحة (م²)</label>
-                <input id="areaSqm" class="field" type="number" formControlName="areaSqm" />
-              </div>
-              <div>
-                <label class="label" for="bedrooms">عدد الغرف</label>
-                <input id="bedrooms" class="field" type="number" formControlName="bedrooms" />
-              </div>
-              <div>
-                <label class="label" for="bathrooms">عدد الحمامات</label>
-                <input id="bathrooms" class="field" type="number" formControlName="bathrooms" />
-              </div>
-              <div>
-                <label class="label" for="finishing">التشطيب</label>
-                <select id="finishing" class="field" formControlName="finishing">
-                  @for (option of reference()?.finishing ?? []; track option.code) {
-                    <option [value]="option.code">{{ option.labelAr }}</option>
-                  }
-                </select>
-              </div>
-            </div>
-            <p class="text-xs text-ink-500">العنوان التفصيلي مش بيظهر على الموقع أبداً، الموقع بيعرض الشارع فقط.</p>
-          }
-          @case (2) {
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label class="label" for="price">السعر (ج.م)</label>
-                <input id="price" class="field" type="number" formControlName="price" />
-              </div>
-              <div>
-                <label class="label" for="rentPeriod">دورة الإيجار</label>
-                <select id="rentPeriod" class="field" formControlName="rentPeriod">
-                  <option value="month">شهري</option>
-                  <option value="year">سنوي</option>
-                </select>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="label" for="descriptionAr">الوصف</label>
-                <textarea id="descriptionAr" class="field" rows="4" formControlName="descriptionAr" (input)="markDirty()"></textarea>
-              </div>
-            </div>
-            <p class="text-xs text-ink-500">لو السعر فاضي، الصفحة بتعرض "السعر عند الطلب" بدل صفر.</p>
-          }
-          @case (3) {
-            <div class="space-y-2">
-              <p class="text-sm text-ink-700">بعد الحفظ هتتحول لصفحة الصور وترفع منها. الصورة الأولى هي الرئيسية.</p>
-              <p class="text-xs text-ink-500">التحويل لثلاث مقاسات WebP ومسح بيانات الموقع من الصورة بيحصل على السيرفر.</p>
-            </div>
-          }
-        }
 
-        @if (failure()) {
-          <p class="rounded-sm bg-danger-50 px-3 py-2 text-sm text-danger-700">{{ failure() }}</p>
-        }
+          @if (failure()) {
+            <div class="rounded-sm bg-danger-50 px-3 py-2">
+              <p class="text-sm text-danger-700">{{ failure() }}</p>
+              @if (conflict()) {
+                <button type="button" class="btn-secondary mt-2" (click)="reload()">حمّل آخر نسخة</button>
+              }
+            </div>
+          }
 
-        <div class="flex flex-wrap gap-2 border-t border-ink-100 pt-4">
-          @if (currentStep() > 0) {
-            <button type="button" class="btn-secondary" (click)="goTo(currentStep() - 1)">السابق</button>
-          }
-          @if (currentStep() < steps.length - 1) {
-            <button type="button" class="btn-primary" (click)="goTo(currentStep() + 1)">التالي</button>
-          } @else {
-            <button type="submit" class="btn-primary" [disabled]="busy()">{{ busy() ? 'بنحفظ...' : 'حفظ' }}</button>
-          }
-          @if (dirty()) {
-            <span class="self-center text-xs text-warning-700">فيه تعديلات مش محفوظة</span>
-          }
-        </div>
-      </form>
+          <div class="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+            @if (currentStep() > 0) {
+              <button type="button" class="btn-secondary" (click)="goTo(currentStep() - 1)">السابق</button>
+            }
+            @if (currentStep() < steps.length - 1) {
+              <button type="button" class="btn-primary" (click)="goTo(currentStep() + 1)">التالي</button>
+            }
+            <button type="submit" class="btn-primary" [disabled]="busy()">
+              {{ busy() ? 'بنحفظ...' : editing() ? 'حفظ التعديل' : 'حفظ وإنشاء' }}
+            </button>
+            @if (dirty()) {
+              <span class="text-xs text-warning-700">فيه تعديلات مش محفوظة</span>
+            }
+            @if (notice()) {
+              <span class="text-xs text-success-600">{{ notice() }}</span>
+            }
+          </div>
+        </form>
+      }
     </section>
   `,
 })
@@ -167,72 +253,70 @@ export class PropertyEditorPage implements HasUnsavedChanges {
   readonly currentStep = signal(0);
   readonly dirty = signal(false);
   readonly busy = signal(false);
+  readonly loading = signal(false);
   readonly failure = signal<string | null>(null);
+  readonly notice = signal<string | null>(null);
+  readonly conflict = signal(false);
   readonly reference = signal<ReferenceData | null>(null);
-  /** Set when an existing listing was loaded: PUT needs it back, unchanged. */
-  readonly rowVersion = signal<string | null>(null);
+  readonly rowVersion = signal<string>('');
+  readonly editing = computed(() => Number(this.id()) > 0);
 
-  readonly form = this.fb.nonNullable.group({
+  readonly form = this.fb.group({
     titleAr: ['', [Validators.required, Validators.minLength(8)]],
-    propertyType: ['apartment'],
+    titleEn: [''],
+    propertyType: ['apartment', [Validators.required]],
     listingType: ['sale'],
-    locationId: [0],
+    rentPeriod: ['month'],
+    locationId: [0, [Validators.required, Validators.min(1)]],
     addressText: [''],
     areaSqm: [null as number | null],
     bedrooms: [null as number | null],
     bathrooms: [null as number | null],
+    floor: [null as number | null],
+    floorsTotal: [null as number | null],
     finishing: ['unknown'],
+    deliveryStatus: [''],
+    latitude: [null as number | null],
+    longitude: [null as number | null],
     price: [null as number | null],
-    rentPeriod: ['month'],
     descriptionAr: [''],
   });
 
   constructor() {
-    const id = Number(this.id());
-    if (Number.isFinite(id) && id > 0) {
-      this.admin.getProperty(id).subscribe({
-        next: (property) => {
-          this.rowVersion.set(property.rowVersion || null);
-          this.form.patchValue({
-            titleAr: property.titleAr,
-            propertyType: property.propertyTypeCode,
-            listingType: property.listingType,
-            locationId: property.locationId,
-            addressText: property.addressText ?? '',
-            areaSqm: property.areaSqm,
-            bedrooms: property.bedrooms,
-            bathrooms: property.bathrooms,
-            finishing: property.finishing,
-            price: property.price,
-            rentPeriod: property.rentPeriod ?? 'month',
-            descriptionAr: property.descriptionAr ?? '',
-          });
-          this.dirty.set(false);
-        },
-        error: (error: { message?: string }) => this.failure.set(error.message ?? 'تعذر تحميل العقار للتعديل.'),
-      });
-    }
+    this.form.valueChanges.subscribe(() => {
+      if (!this.loading()) this.dirty.set(true);
+    });
 
     this.site.referenceData().subscribe({
       next: (data) => {
         this.reference.set(data);
-        if (data.finishing.length > 0) {
-          this.form.patchValue({ finishing: data.finishing[0].code });
+        // Defaults from the reference lists are not a user edit: emitEvent false keeps the
+        // "unsaved changes" guard honest on a form nobody has touched yet.
+        if (!this.editing() && data.finishing.length > 0 && !this.form.controls.finishing.value) {
+          this.form.patchValue({ finishing: data.finishing[0].code }, { emitEvent: false });
+        }
+        if (!this.editing() && data.propertyTypes.length > 0) {
+          this.form.patchValue({ propertyType: data.propertyTypes[0].code }, { emitEvent: false });
         }
       },
-      error: () => this.failure.set('تعذر تحميل قوائم النوع والمناطق. الحفظ ممكن، لكن هتحتاج تختار النوع يدوياً.'),
+      error: () =>
+        this.failure.set('تعذر تحميل قوائم النوع والمناطق. الحفظ ممكن، لكن هتحتاج تختار النوع والمنطقة يدوياً.'),
     });
+
+    if (this.editing()) this.reload();
   }
 
   hasUnsavedChanges(): boolean {
-    return this.dirty();
+    return this.dirty() && !this.busy();
   }
 
-  markDirty(): void {
-    this.dirty.set(true);
+  /** A method, not a computed: the control's value is not a signal, and the input event
+   *  already runs change detection, so this reads correctly on every keystroke. */
+  priceLabel(): string {
+    return formatPrice(this.form.controls.price.value ?? null);
   }
 
-  invalid(control: 'titleAr'): boolean {
+  invalid(control: 'titleAr' | 'locationId'): boolean {
     const c = this.form.controls[control];
     return c.touched && c.invalid;
   }
@@ -241,53 +325,108 @@ export class PropertyEditorPage implements HasUnsavedChanges {
     this.currentStep.set(Math.max(0, Math.min(this.steps.length - 1, step)));
   }
 
+  reload(): void {
+    const id = Number(this.id());
+    if (!Number.isFinite(id) || id <= 0) return;
+
+    this.loading.set(true);
+    this.failure.set(null);
+    this.admin.getProperty(id).subscribe({
+      next: (property) => {
+        this.loading.set(false);
+        this.rowVersion.set(property.rowVersion || '');
+        this.form.patchValue(
+          {
+            titleAr: property.titleAr,
+            titleEn: property.titleEn ?? '',
+            propertyType: property.propertyTypeCode,
+            listingType: property.listingType,
+            rentPeriod: property.rentPeriod ?? 'month',
+            locationId: property.locationId,
+            addressText: property.addressText ?? '',
+            areaSqm: property.areaSqm,
+            bedrooms: property.bedrooms,
+            bathrooms: property.bathrooms,
+            floor: property.floor,
+            floorsTotal: property.floorsTotal,
+            finishing: property.finishing,
+            deliveryStatus: '',
+            latitude: property.latitude,
+            longitude: property.longitude,
+            price: property.price,
+            descriptionAr: property.descriptionAr ?? '',
+          },
+          { emitEvent: false },
+        );
+        this.form.controls.propertyType.disable({ emitEvent: false });
+        this.dirty.set(false);
+        this.conflict.set(false);
+      },
+      error: (error: { message?: string }) => {
+        this.loading.set(false);
+        this.failure.set(error.message ?? 'تعذر تحميل العقار للتعديل.');
+      },
+    });
+  }
+
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.currentStep.set(0);
+      if (this.form.controls.titleAr.invalid) this.currentStep.set(0);
+      else if (this.form.controls.locationId.invalid) this.currentStep.set(1);
       return;
     }
 
     const value = this.form.getRawValue();
+    const number = (input: number | null) => (input === null || Number.isNaN(Number(input)) ? null : Number(input));
+
     const payload = {
-      titleAr: value.titleAr,
-      titleEn: null,
+      titleAr: value.titleAr ?? '',
+      titleEn: value.titleEn || null,
       descriptionAr: value.descriptionAr || null,
-      propertyType: value.propertyType,
-      listingType: value.listingType,
+      propertyType: value.propertyType ?? 'apartment',
+      listingType: value.listingType ?? 'sale',
       rentPeriod: value.listingType === 'rent' ? value.rentPeriod : null,
-      locationId: Number(value.locationId) || null,
+      locationId: Number(value.locationId) || 0,
       addressText: value.addressText || null,
-      areaSqm: value.areaSqm,
-      bedrooms: value.bedrooms,
-      bathrooms: value.bathrooms,
-      finishing: value.finishing,
-      price: value.price,
-      amenities: [],
-      assignedAgentId: null,
+      latitude: number(value.latitude),
+      longitude: number(value.longitude),
+      areaSqm: number(value.areaSqm),
+      bedrooms: number(value.bedrooms),
+      bathrooms: number(value.bathrooms),
+      floor: number(value.floor),
+      floorsTotal: number(value.floorsTotal),
+      finishing: value.finishing || 'unknown',
+      deliveryStatus: value.deliveryStatus || null,
+      price: number(value.price),
     };
 
     this.busy.set(true);
     this.failure.set(null);
+    this.notice.set(null);
+    this.conflict.set(false);
 
     const id = Number(this.id());
     const existing = Number.isFinite(id) && id > 0;
+
     const work = existing
-      ? this.admin.updateProperty(id, {
-          ...payload,
-          locationId: Number(value.locationId) || 0,
-          rowVersion: this.rowVersion() ?? '',
-        })
+      ? this.admin.updateProperty(id, { ...payload, rowVersion: this.rowVersion() })
       : this.admin.createProperty(payload);
 
     work.subscribe({
       next: (saved) => {
         this.busy.set(false);
         this.dirty.set(false);
-        void this.router.navigate(existing ? ['/properties'] : ['/properties', saved.id, 'media']);
+        if (existing) {
+          this.rowVersion.set(saved.rowVersion || this.rowVersion());
+          this.notice.set('التعديل اتحفظ.');
+        } else {
+          void this.router.navigate(['/properties', saved.id, 'media']);
+        }
       },
-      error: (error: { message?: string }) => {
+      error: (error: { status?: number; message?: string }) => {
         this.busy.set(false);
+        this.conflict.set(error.status === 409);
         this.failure.set(error.message ?? 'تعذر حفظ العقار.');
       },
     });

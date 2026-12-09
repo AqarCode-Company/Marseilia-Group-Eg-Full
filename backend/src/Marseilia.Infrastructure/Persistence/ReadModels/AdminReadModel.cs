@@ -348,12 +348,14 @@ public sealed class AdminReadModel(MarseiliaDbContext db, IMediaStorage storage)
             BudgetMin = lead.BudgetMin,
             BudgetMax = lead.BudgetMax,
             BedroomsWanted = lead.BedroomsWanted,
+            PropertyId = lead.PropertyId,
             PropertyReference = propertyReference,
             AssignedAgentName = agentName,
             NextActionAtUtc = lead.NextActionAtUtc,
             CreatedAtUtc = lead.CreatedAtUtc,
             FirstResponseAtUtc = lead.FirstResponseAtUtc,
             ConsentRecorded = lead.Contact?.ConsentAtUtc is not null,
+            RowVersion = Convert.ToBase64String(lead.RowVersion),
             Activities = activities,
             OpenTasks = tasks,
         };
@@ -399,6 +401,7 @@ public sealed class AdminReadModel(MarseiliaDbContext db, IMediaStorage storage)
         var now = DateTimeOffset.UtcNow;
         return rows.Select(r => new FollowUpItem
         {
+            TaskId = r.Id,
             LeadId = r.LeadId ?? 0,
             ContactName = r.ContactName ?? "بدون عميل مرتبط",
             Phone = r.Phone ?? string.Empty,

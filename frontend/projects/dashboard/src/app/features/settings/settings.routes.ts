@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
 
+/**
+ * One screen, because there is one settings API. Users, roles, content blocks, locations
+ * and the audit log have no admin endpoints yet; a page that says "coming soon" is a page
+ * that lies to the office, so those routes are gone until the API behind them exists.
+ */
 export const SETTINGS_ROUTES: Routes = [
   { path: '', loadComponent: () => import('./settings.page').then((m) => m.SettingsPage) },
-  { path: 'users', loadComponent: () => import('./users.page').then((m) => m.UsersPage) },
-  { path: 'roles', loadComponent: () => import('./roles.page').then((m) => m.RolesPage) },
-  { path: 'content', loadComponent: () => import('./content.page').then((m) => m.ContentPage) },
-  { path: 'locations', loadComponent: () => import('./locations.page').then((m) => m.LocationsPage) },
-  { path: 'audit', loadComponent: () => import('./audit.page').then((m) => m.AuditPage) },
 ];
