@@ -5,6 +5,7 @@ import { SiteBootstrapStore, I18nService } from '@marseilia/content';
 import { CreateInquiryResponse } from '@marseilia/models';
 import { WhatsAppButtonComponent } from '@marseilia/ui';
 import { arabicError, egyptianMobileValidator, trueValidator } from '@marseilia/util';
+import { newRequestId } from '../../shared/request-id';
 
 @Component({
   selector: 'marseilia-sell-or-rent',
@@ -13,11 +14,21 @@ import { arabicError, egyptianMobileValidator, trueValidator } from '@marseilia/
   template: `
     <section class="container-page grid gap-10 py-12 lg:grid-cols-2">
       <div class="space-y-4">
-        <h1 class="font-display text-3xl font-bold text-ink-900">{{ i18n.t('اعرض عقارك للبيع أو الإيجار') }}</h1>
+        <h1 class="font-display text-3xl font-bold text-ink-900">
+          {{ i18n.t('اعرض عقارك للبيع أو الإيجار') }}
+        </h1>
         <p class="max-w-prose text-ink-600">
-          {{ i18n.t('ابعت بيانات أساسية، وهنكلمك في نفس يوم العمل. العرض نفسه بدون رسوم، والعمولة بتتفق كتابةً قبل أي معاينة جدية.') }}
+          {{
+            i18n.t(
+              'ابعت بيانات أساسية، وهنكلمك في نفس يوم العمل. العرض نفسه بدون رسوم، والعمولة بتتفق كتابةً قبل أي معاينة جدية.'
+            )
+          }}
         </p>
-        <marseilia-whatsapp-button [phone]="phone()" message="السلام عليكم، عندي عقار أعرضه." [label]="i18n.t('كلمنا واتساب بدل الفورم')" />
+        <marseilia-whatsapp-button
+          [phone]="phone()"
+          message="السلام عليكم، عندي عقار أعرضه."
+          [label]="i18n.t('كلمنا واتساب بدل الفورم')"
+        />
       </div>
 
       <div class="card p-6">
@@ -32,8 +43,18 @@ import { arabicError, egyptianMobileValidator, trueValidator } from '@marseilia/
         } @else {
           <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
             <div>
-              <label class="label" for="phone">{{ i18n.t('رقم الموبايل') }} <span class="text-danger-700">{{ i18n.t('مطلوب') }}</span></label>
-              <input id="phone" class="field" type="tel" inputmode="tel" formControlName="phone" autocomplete="tel" />
+              <label class="label" for="phone"
+                >{{ i18n.t('رقم الموبايل') }}
+                <span class="text-danger-700">{{ i18n.t('مطلوب') }}</span></label
+              >
+              <input
+                id="phone"
+                class="field"
+                type="tel"
+                inputmode="tel"
+                formControlName="phone"
+                autocomplete="tel"
+              />
               @if (error('phone'); as message) {
                 <p class="mt-1 text-sm text-danger-700">{{ message }}</p>
               }
@@ -58,15 +79,20 @@ import { arabicError, egyptianMobileValidator, trueValidator } from '@marseilia/
             <div class="flex items-start gap-2">
               <input id="consent" type="checkbox" class="mt-1" formControlName="consent" />
               <label for="consent" class="text-sm text-ink-700">
-                {{ i18n.t('موافق إن المكتب يتواصل معايا على الرقم ده بخصوص العرض.') }} <span class="text-danger-700">{{ i18n.t('مطلوب') }}</span>
+                {{ i18n.t('موافق إن المكتب يتواصل معايا على الرقم ده بخصوص العرض.') }}
+                <span class="text-danger-700">{{ i18n.t('مطلوب') }}</span>
               </label>
             </div>
             @if (error('consent')) {
-              <p class="text-sm text-danger-700">{{ i18n.t('لازم توافق على التواصل قبل الإرسال.') }}</p>
+              <p class="text-sm text-danger-700">
+                {{ i18n.t('لازم توافق على التواصل قبل الإرسال.') }}
+              </p>
             }
 
             @if (failure()) {
-              <p class="rounded-sm bg-danger-50 px-3 py-2 text-sm text-danger-700">{{ failure() }}</p>
+              <p class="rounded-sm bg-danger-50 px-3 py-2 text-sm text-danger-700">
+                {{ failure() }}
+              </p>
             }
 
             <button type="submit" class="btn-primary w-full" [disabled]="busy()">
@@ -120,7 +146,7 @@ export class SellOrRentPage {
           consent: value.consent,
           source: 'website_form',
         },
-        crypto.randomUUID(),
+        newRequestId(),
       )
       .subscribe({
         next: (response) => {

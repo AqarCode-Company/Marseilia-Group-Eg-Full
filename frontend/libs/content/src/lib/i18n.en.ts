@@ -312,43 +312,30 @@ export const ENGLISH: Record<string, string> = {
   'كلم الفرع': 'Call the branch',
   'عن الفرع': 'About the branch',
   // ---- data-driven labels: property types, units, verification ----
-  'السعر عند الطلب':
-    'Price on request',
-  'ج.م':
-    'EGP',
-  'م²':
-    'm²',
-  'مليون ج.م':
-    'million EGP',
-  'ألف ج.م':
-    'k EGP',
-  'المساحة غير محددة':
-    'Area not specified',
-  'شهرياً':
-    'monthly',
-  'سنوياً':
-    'yearly',
-  'كل ٣ شهور':
-    'every 3 months',
-  'استوديو':
-    'Studio',
-  'غرفة واحدة':
-    '1 bedroom',
-  'غرف':
-    'bedrooms',
-  'حمام واحد':
-    '1 bathroom',
+  'السعر عند الطلب': 'Price on request',
+  'ج.م': 'EGP',
+  'م²': 'm²',
+  'مليون ج.م': 'million EGP',
+  'ألف ج.م': 'k EGP',
+  'المساحة غير محددة': 'Area not specified',
+  شهرياً: 'monthly',
+  سنوياً: 'yearly',
+  'كل ٣ شهور': 'every 3 months',
+  استوديو: 'Studio',
+  'غرفة واحدة': '1 bedroom',
+  غرف: 'bedrooms',
+  'حمام واحد': '1 bathroom',
 
   // ---- branches, projects and news ----
   'فروع المجموعة': 'Group branches',
   'فروع مجموعة مرسيليا زي ما هي منشورة على موقعها الرسمي. دي فروع المجموعة، والمكتب اللي فوق هو اللي بيخدم العملاء هنا.':
-    'Marseilia Group branches as published on the group\'s official site. These are the group\'s branches; the office above is the one that serves customers here.',
-  'فاكس': 'Fax',
+    "Marseilia Group branches as published on the group's official site. These are the group's branches; the office above is the one that serves customers here.",
+  فاكس: 'Fax',
   'الموقع على الخريطة': 'Location on the map',
   'قائمة المشروعات': 'Project list',
   'عن المشروع': 'About the project',
-  'المطور': 'Developer',
-  'التسليم': 'Delivery',
+  المطور: 'Developer',
+  التسليم: 'Delivery',
   'مهتم بالمشروع؟': 'Interested in the project?',
   'ابعتلنا اسم المشروع وهنرجعلك بالوحدات المتاحة والأسعار من المكتب.':
     'Send us the project name and we will come back with the units available and prices from the office.',
@@ -356,7 +343,7 @@ export const ENGLISH: Record<string, string> = {
   'كل المشاريع': 'All projects',
   'قبل ما تسأل': 'Before you ask',
   'المشروع ده من مشروعات المجموعة المنشورة على موقعها، ومكتبنا فرع تابع للمجموعة.':
-    'This project is one of the group\'s projects published on its site, and this office is a branch of the group.',
+    "This project is one of the group's projects published on its site, and this office is a branch of the group.",
   'الأسعار والوحدات المتاحة بتتأكد من المكتب قبل أي حجز.':
     'Prices and available units are confirmed by the office before any reservation.',
   'المجموعة بتعرض المشروع ده على موقعها، ومكتبنا مابينشرش تفاصيل زيادة عنه لحد ما يتأكد منها. لو مهتم، ابعتلنا وهنرجعلك بالمتاح.':
@@ -366,7 +353,7 @@ export const ENGLISH: Record<string, string> = {
     'This project is not published here. If you are interested in a particular project, send us its name and we will come back with what is actually available.',
   'أسماء المشروعات وأسعارها على صفحات المجموعة بتتحدّث من عندهم. اللي فوق صور منشورة على موقع المجموعة، والتفاصيل الرسمية بنرجعها لموقعهم.':
     'Project names and prices are updated on the group pages. The pictures above are published on the group site, and the official details are theirs to publish.',
-  'الأخبار': 'News',
+  الأخبار: 'News',
   'آخر المستجدات': 'Latest news',
   'أخبار مجموعة مرسيليا زي ما هي منشورة على موقعها، بتاريخ نشرها الأصلي، ومصدر كل خبر مذكور معاه.':
     'Marseilia Group news as published on the group site, with the original publication date and the source of each story.',
@@ -377,13 +364,15 @@ export const ENGLISH: Record<string, string> = {
   'الخبر منشور على موقع مجموعة مرسيليا، والصياغة بتاعتهم. التاريخ اللي فوق هو تاريخ النشر الأصلي.':
     'This story is published on the Marseilia Group site and the wording is theirs. The date above is the original publication date.',
   'الخبر على موقع المجموعة': 'The story on the group site',
+  'الخبر منشور على موقع مجموعة مرسيليا': 'This story is published on the Marseilia Group site',
+  'اقرأ الخبر على موقع المجموعة': "Read it on the group's site",
   'بنجهّز الخبر...': 'Preparing the story...',
   'الخبر مش موجود': 'Story not found',
   'الخبر ده مش منشور عندنا. الأخبار المنشورة كلها في صفحة الأخبار.':
     'This story is not published here. Every published story is on the news page.',
   'كل الأخبار': 'All news',
   // ---- achievements ----
-  'إنجازاتنا': 'Our record',
+  إنجازاتنا: 'Our record',
   'مشروعات المجموعة المنجزة': 'Projects the group has delivered',
   'المشروعات اللي المجموعة بتعرضها في قسم إنجازاتها، بأسمائها ووصفها زي ما هي منشورة عندهم، ومن غير صور لحد ما ناخد إذن استخدام العلامات.':
     'The projects the group presents in its achievements section, with the names and descriptions exactly as published there, and without images until we are given permission to use the marks.',
@@ -391,8 +380,8 @@ export const ENGLISH: Record<string, string> = {
   'بنراجع بنود قسم الإنجازات على موقع المجموعة بند بند، وهننشرها هنا بأسمائها ومصدرها.':
     'We are going through the achievements section on the group site item by item, and will publish them here with their names and their source.',
   'على موقع المجموعة': 'On the group site',
-  'مشروع': 'Project',
-  'مول': 'Mall',
-  'علامة': 'Brand',
+  مشروع: 'Project',
+  مول: 'Mall',
+  علامة: 'Brand',
   'غير مصنف': 'Unclassified',
 };
