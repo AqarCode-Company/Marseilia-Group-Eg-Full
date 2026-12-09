@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:public-site": "node dist/public-site/server/server.mjs",
-    "build:public": "ng build public-site",
+    "build:public": "ng build public-site && node scripts/client-routes.mjs",
     "build:dashboard": "ng build dashboard",
     "test:web": "ng test --watch=false",
     "lint": "eslint ."
