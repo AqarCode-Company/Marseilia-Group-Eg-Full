@@ -95,6 +95,7 @@ public sealed class CreateLeadHandler(
             currentUser.UserId,
             request.PropertyId,
             request.AssignedAgentId);
+        lead.AttachContact(contact);
 
         lead.SetRequirements(
             request.BudgetMin,

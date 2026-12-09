@@ -16,6 +16,71 @@ public sealed class CrmWriteHandlerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 9, 9, 30, 0, TimeSpan.Zero);
 
+    /// <summary>
+    /// The identity column decides the contact's id, so at the moment the lead is built that id is
+    /// still 0. What makes the two rows land in the right order is the lead holding the contact
+    /// itself: the persistence layer then writes the contact first and fills the foreign key from
+    /// the row it just created. Without it the insert reaches SQL Server as ContactId = 0 and the
+    /// foreign key refuses it, which is exactly what happened on the live dashboard.
+    /// </summary>
+    [Fact]
+    public async Task CreateLead_OnANewPhone_HandsTheContactItselfToTheLead()
+    {
+        var harness = new Harness();
+
+        var result = await harness.CreateLead.HandleAsync(
+            new CreateLeadRequest(
+                "سيد إبراهيم",
+                "+201000000001",
+                null,
+                "buy",
+                "walk_in",
+                null,
+                PropertyId: null,
+                BudgetMin: null,
+                BudgetMax: null,
+                BedroomsWanted: null,
+                Requirements: null,
+                AssignedAgentId: null),
+            CancellationToken.None);
+
+        result.IsSuccess.ShouldBeTrue();
+        var contact = harness.Contacts.Added.Single();
+        var lead = harness.Crm.AddedLeads.Single();
+
+        lead.Contact.ShouldBeSameAs(contact);
+    }
+
+    /// <summary>
+    /// A failed save must reach the caller rather than looking like a created lead. Both rows go in
+    /// on one save, so the database commits them together or writes neither.
+    /// </summary>
+    [Fact]
+    public async Task CreateLead_WhenTheSaveFails_DoesNotReportSuccess()
+    {
+        var harness = new Harness();
+        harness.UnitOfWork.FailWith = new InvalidOperationException("FK_Leads_Contacts");
+
+        await Should.ThrowAsync<InvalidOperationException>(() =>
+            harness.CreateLead.HandleAsync(
+                new CreateLeadRequest(
+                    "سيد إبراهيم",
+                    "+201000000001",
+                    null,
+                    "buy",
+                    "walk_in",
+                    null,
+                    PropertyId: null,
+                    BudgetMin: null,
+                    BudgetMax: null,
+                    BedroomsWanted: null,
+                    Requirements: null,
+                    AssignedAgentId: null),
+                CancellationToken.None));
+
+        harness.UnitOfWork.SaveCount.ShouldBe(1);
+    }
+
     [Fact]
     public async Task CreateLead_OnANewPhone_CreatesTheContactAndTheLeadWithTheRequirements()
     {
