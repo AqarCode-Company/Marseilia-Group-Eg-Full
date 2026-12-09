@@ -1,4 +1,21 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  contentChild,
+  Directive,
+  input,
+} from '@angular/core';
+
+/**
+ * Marks the markup a screen hands the page header as its explanation.
+ *
+ * An explanation is not always a sentence: a count that follows the filter, a reference code that
+ * needs bidi isolation inside Arabic, a stage badge. Those cannot travel through a string input, so
+ * a screen projects them and this directive is how the header knows to render the line around them.
+ */
+@Directive({ selector: '[pageHeaderNote]' })
+export class PageHeaderNoteDirective {}
 
 /**
  * A screen's title, its one line of explanation, and the actions that belong to the screen.
@@ -6,6 +23,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  * Every dashboard screen had the same three lines of markup, with the same classes, and one of
  * them had already drifted to a smaller heading. The heading level is fixed at one because a page
  * has one h1; a section inside the page uses its own heading.
+ *
+ * The explanation arrives in one of two shapes, never both: a plain sentence through `description`,
+ * or the screen's own markup on an element carrying `pageHeaderNote`.
  */
 @Component({
   selector: 'marseilia-page-header',
@@ -16,6 +36,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         <h1 class="font-display text-2xl font-bold text-ink-900">{{ title() }}</h1>
         @if (description()) {
           <p class="text-sm text-ink-600">{{ description() }}</p>
+        } @else if (hasNote()) {
+          <p class="text-sm text-ink-600"><ng-content select="[pageHeaderNote]" /></p>
         }
       </div>
       <div class="flex flex-wrap gap-2">
@@ -27,4 +49,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class PageHeaderComponent {
   readonly title = input.required<string>();
   readonly description = input<string | null>(null);
+
+  private readonly note = contentChild(PageHeaderNoteDirective);
+
+  /** Whether the screen projected its own explanation. Without one, the line is not rendered. */
+  readonly hasNote = computed(() => this.note() !== undefined);
 }
