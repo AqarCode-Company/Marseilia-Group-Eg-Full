@@ -78,11 +78,11 @@ import { formatEgyptianPhone } from '@marseilia/util';
           }
         </nav>
 
-        <div class="ms-auto flex items-center gap-2">
+        <div class="ms-auto flex items-center gap-1 sm:gap-1.5 lg:gap-2">
           @if (store.canSwitchLanguage()) {
             <button
               type="button"
-              class="btn-ghost px-2 text-sm font-semibold"
+              class="btn-ghost px-1.5 text-sm font-semibold sm:px-2"
               (click)="switchLanguage()"
               [attr.aria-label]="language.isArabic() ? 'English version' : 'النسخة العربية'"
               [appTooltip]="language.isArabic() ? 'English version' : 'النسخة العربية'"
@@ -92,7 +92,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
           }
           <button
             type="button"
-            class="btn-ghost px-2"
+            class="btn-ghost px-1.5 sm:px-2"
             (click)="authOpen.set(true)"
             [attr.aria-label]="account.isSignedIn() ? i18n.t('حسابي') : i18n.t('تسجيل الدخول أو حساب جديد')"
             [appTooltip]="account.isSignedIn() ? i18n.t('حسابي') : i18n.t('تسجيل الدخول')"
@@ -104,7 +104,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
           </button>
           <button
             type="button"
-            class="btn-ghost px-2"
+            class="btn-ghost px-1.5 sm:px-2"
             (click)="openSearch()"
             [attr.aria-label]="i18n.t('ابحث في العقارات')"
             [appTooltip]="i18n.t('ابحث في العقارات')"
@@ -116,7 +116,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
           </button>
           <button
             type="button"
-            class="btn-ghost px-2"
+            class="btn-ghost px-1.5 sm:px-2"
             (click)="theme.toggle()"
             [attr.aria-label]="isDark() ? i18n.t('الوضع الفاتح') : i18n.t('الوضع الداكن')"
             [attr.aria-pressed]="isDark()"
@@ -134,14 +134,14 @@ import { formatEgyptianPhone } from '@marseilia/util';
             }
           </button>
           @if (phone()) {
-            <a [href]="'tel:' + phone()" class="btn-secondary hidden whitespace-nowrap sm:inline-flex">
+            <a [href]="'tel:' + phone()" class="btn-secondary hidden whitespace-nowrap px-3 sm:inline-flex lg:px-4">
               <bdi class="numeric">{{ phoneLabel() }}</bdi>
             </a>
           }
-          <a routerLink="/request-property" class="btn-primary hidden shrink-0 whitespace-nowrap px-3 text-sm sm:inline-flex sm:px-5 sm:text-base">{{ i18n.t('اطلب عقار') }}</a>
+          <a routerLink="/request-property" class="btn-primary hidden shrink-0 whitespace-nowrap px-3 text-sm sm:inline-flex sm:px-4 sm:text-base lg:px-5">{{ i18n.t('اطلب عقار') }}</a>
           <button
             type="button"
-            class="btn-ghost xl:hidden"
+            class="btn-ghost px-1.5 xl:hidden sm:px-2"
             [attr.aria-expanded]="menuOpen()"
             aria-controls="mobile-nav"
             [attr.aria-label]="i18n.t('القائمة')"
