@@ -44,7 +44,7 @@ function setup(options: { id?: string } = {}) {
   };
 
   const projectsApi = {
-    list: vi.fn(() => of([{ id: 7, nameAr: 'مشروع العرب' }])),
+    allForAchievements: vi.fn(() => of([{ id: 7, nameAr: 'مشروع العرب' }])),
   };
 
   TestBed.configureTestingModule({
@@ -72,7 +72,7 @@ describe('the achievement editor', () => {
     const { fixture, projectsApi, created } = setup();
     const page = fixture.componentInstance;
 
-    expect(projectsApi.list).toHaveBeenCalled();
+    expect(projectsApi.allForAchievements).toHaveBeenCalled();
     expect(page.projects()).toHaveLength(1);
     expect(page.draft.projectId).toBeNull();
 
