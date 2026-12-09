@@ -1,186 +1,189 @@
 # Marseilia Real Estate Platform
 
-A scaffold of the approved blueprint: one .NET 10 solution on Clean Architecture, one SQL
-Server schema, and one Angular 22 workspace with a public SSR site and an internal dashboard.
+The website and the internal workspace for the Marseilia Group office in El Mahalla El Kubra:
+a public property site for visitors, and a CRM for the team that answers them.
 
-Nothing here is a demo. The pieces that exist are wired; the pieces that do not exist are
-listed at the bottom instead of being faked.
+One .NET 10 solution on Clean Architecture, one SQL Server schema, one Angular 22 workspace with
+a server-rendered public site and an internal dashboard.
 
-## Branding
+Nothing here is a demo. The pieces that exist are wired; the pieces that do not exist are listed
+in [Not built yet](#not-built-yet) instead of being faked.
 
-The platform ships as **Marseilia**, the El Mahalla El Kubra branch. Project names, namespaces,
-npm packages, settings, page titles and the Arabic copy all say Marseilia.
+## Contents
 
-- **Delta survives only as an alternative trading name**, in settings and content, never in
-  code. The research found a Delta sign on the same street, so the name may still be in use,
-  and `identity.tradingNameAr` has room for it, but nothing in the code depends on it.
-- **No logo ships with this repo.** There is no written permission from Marseilia Group to use
-  their mark, so the header and the dashboard use the typographic wordmark in the site's own
-  typeface. Adding the logo later is a file plus one setting, once permission exists.
-- **The relation to Marseilia Group is confirmed by the owner**, so
-  `identity.marseiliaRelation` seeds as `Confirmed` rather than `Unverified`. Whether the office
-  is a branch or an agent is still his to pin down, and `flags.identityConfirmed` stays `false`
-  until the identity details themselves are confirmed.
+- [What it does](#what-it-does)
+- [Stack](#stack)
+- [Repository map](#repository-map)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Database](#database)
+- [Tests and quality gates](#tests-and-quality-gates)
+- [Brand, type and images](#brand-type-and-images)
+- [Decisions worth knowing](#decisions-worth-knowing)
+- [Not built yet](#not-built-yet)
+- [Documentation](#documentation)
 
-- **The palette comes from the group's own site**, sampled on 2026-12-09 from
-  https://marseiliagp.com, which was the group's site at the time; the group's site is now
-  https://marseilia.com and it uses the same gold `#CF9C54`. Sampled: charcoal `#3D3832`, gold
-  `#CF9C54`, warm paper `#FAF8F5`. The Delta green from the
-  map listing is not in the palette. Gold is a fill and accent colour only, because `#CF9C54` on
-  white is 2.46:1; text accents use `#8A6430` (5.32:1). Radii are 2-12px, matching the site's
-  square controls.
-- **Type is self-hosted**: Cairo for display, IBM Plex Sans Arabic for body, WOFF2 under
-  `frontend/projects/*/public/fonts`, declared in `tokens.css` with `unicode-range`, preloaded in
-  both `index.html` files. No CDN and no system fallback for Arabic.
+## What it does
 
-### Photographs
+**Public site.** A visitor searches the published listings by type, price, area, bedrooms and
+sort order, opens a property by its reference code, reads the group's projects and branches, and
+asks about a property or lists their own. The property pages carry the reference code and the
+price, or say the price is on request rather than printing zero.
 
-Every image slot is a setting, and an empty setting is a valid state: the site draws a branded
-surface from the tokens (charcoal panel, gold lattice, hairline frame) instead of a grey box.
+**Dashboard.** The team signs in and works the same data: today's follow-ups, the property list
+and editor with media and price history, the CRM pipeline, leads, inquiries, viewings and tasks,
+reports, and the site settings that drive the public copy.
 
-| Setting | Where | Shoot at |
-| --- | --- | --- |
-| `media.heroImageUrl` | home hero | 3:2, 2400x1600 |
-| `media.aboutImageUrl` | about page | 4:3, 1600x1200 |
-| `media.ogImageUrl` | social share card | 1.91:1, 1200x630 |
-| property media | listing cards and detail | 4:3, 1600x1200 |
+## Stack
 
-Set the setting and the photograph replaces the drawn surface on the next request; no deploy.
+| Layer | What it is |
+| --- | --- |
+| Backend | .NET 10, Clean Architecture: `Domain`, `Application`, `Infrastructure`, `Api` |
+| Data | SQL Server, EF Core migrations plus a reviewed DDL script in `sql/` |
+| Frontend | Angular 22, standalone components, signals, Tailwind v4 with a CSS-first token file |
+| Public site | Angular SSR, static routes prerendered, inventory routes rendered per request |
+| Auth | JWT access token in memory, refresh token in an HttpOnly cookie, single-flight refresh |
+| Tests | xUnit (domain, application, architecture, API integration), Vitest, Playwright with axe |
 
-The build prerenders the static routes, so run `ng build public-site` with
-`MARSEILIA_API_URL` pointing at a reachable API or the prerendered HTML goes out without the
-contact details. The SSR server renders per request when the prerendered file is absent.
+## Repository map
 
-## What actually runs
-
-| Piece | State |
-|---|---|
-| `dotnet build Marseilia.sln` | builds, zero warnings (warnings are errors) |
-| `dotnet test` - Domain | 37 tests pass (media rules included) |
-| `dotnet test` - Application | 10 tests pass (media handlers against fakes, no database) |
-| `dotnet test` - Architecture | 5 tests pass (layer rules, handler naming, admin policy coverage) |
-| `dotnet test` - Api integration | 10 tests: 2 pass without a database, **8 skip on a machine without Docker** |
-| EF migration `InitialCreate` + `AddSchemaObjects` | generated, not yet applied to a live SQL Server; `scripts/db-apply.sh` is the one command that does it |
-| `npx ng build public-site` | builds, prerenders 6 static routes, 94 kB gzipped initial JS |
-| `npx ng build dashboard` | builds, 82 kB gzipped initial JS |
-
-## Layout
-
-```
-backend/src/Marseilia.Domain          entities, value objects, invariants, no framework
-backend/src/Marseilia.Application     use cases, ports, validators, DTOs
-backend/src/Marseilia.Infrastructure  EF Core, repositories, JWT, media, jobs
-backend/src/Marseilia.Api             controllers, auth policies, middleware, health
-backend/tests/*                   domain, application, architecture, api integration
-frontend/projects/public-site     SSR marketing site
-frontend/projects/dashboard       SPA for the office
-frontend/libs/{ui,models,data-access,content,util}
-sql/schema.sql                    the reviewed DDL (single source of the database shape)
-sql/seed/001_schema_objects.sql   triggers, the public view, and the researched reference data
-docs/adr                          decisions, starting with one solution / two apps
+```text
+backend/
+  src/Marseilia.Api             controllers, auth, middleware
+  src/Marseilia.Application     use cases, one folder per feature, handlers and validators
+  src/Marseilia.Domain          entities, value objects, domain rules
+  src/Marseilia.Infrastructure  EF Core, configurations, migrations, repositories, jobs
+  tests/                        four test projects
+frontend/
+  projects/public-site          the public Angular app, SSR
+  projects/dashboard            the internal Angular app
+  libs/                         ui, models, data-access, content, util
+  tokens.css                    the one token file both apps import
+sql/                            schema and seed, runnable on an empty database
+docs/                           runbook, palette, assets, group content inventory, ADR, guides
 ```
 
-## Run it
-
-### Backend
+## Quick start
 
 ```bash
-export DOTNET_ROOT="$HOME/.dotnet"; export PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
+# 1. database
+./scripts/db-apply.sh                 # see docs/runbook.md for the server details it needs
+
+# 2. api
 dotnet build Marseilia.sln
-dotnet run --project backend/src/Marseilia.Api          # http://localhost:5222, /scalar/v1
-```
+dotnet run --project backend/src/Marseilia.Api
 
-The API needs a database. Two equivalent routes:
-
-```bash
-# A. the reviewed DDL, runnable as-is on an empty database
-sqlcmd -S localhost -U sa -P 'Your_password123' -C -i sql/schema.sql
-sqlcmd -S localhost -U sa -P 'Your_password123' -C -i sql/seed/001_schema_objects.sql
-
-# B. EF migrations (what the code uses)
-dotnet ef database update --project backend/src/Marseilia.Infrastructure --startup-project backend/src/Marseilia.Api
-```
-
-Both produce the same tables. The migration also creates the two triggers, the
-`vw_PublicProperties` view and the reference seed rows, because EF cannot express them;
-that is why `AddSchemaObjects` exists and why it contains SQL rather than model changes.
-
-Configuration comes from `appsettings.json` plus user secrets or environment variables:
-`ConnectionStrings:MarseiliaDb`, `Jwt:SigningKey`, `Storage:LocalRoot`. `Jwt:SigningKey` has no
-default outside Development on purpose: the API refuses to start without it.
-
-### Apply the database in one command
-
-```bash
-export MARSEILIA_DB_CONNECTION="Server=...;Database=MarseiliaRealEstate;User Id=...;Password=...;TrustServerCertificate=True"
-./scripts/db-apply.sh            # EF migrations + seed, then the verification queries
-./scripts/db-apply.sh --sql      # sqlcmd: sql/schema.sql then sql/seed/001_schema_objects.sql
-./scripts/db-apply.sh --verify   # counts only
-```
-
-The connection string is read from the environment and never from a file in this repository.
-`docs/runbook.md` has the prerequisites, the verification queries, the least-privilege app
-login, rollback and the failure table.
-
-### Frontend
-
-```bash
+# 3. frontend
 cd frontend
-npm install
-npx ng serve public-site --port 4200     # SSR dev server
-npx ng serve dashboard --port 4300
-npx ng build public-site && npx ng build dashboard
-node scripts/check-budgets.mjs
+npm ci
+npm start -- --port 4200              # public site
+npx ng serve dashboard --port 4300    # dashboard
 ```
 
-Both apps expect the API at `/api/v1` (proxied in dev; see `frontend/proxy.conf.json`).
+The browser build asks its own origin for `/api/v1`, and the SSR server reads
+`MARSEILIA_API_URL`. There is no dev proxy in `angular.json` yet, so a local run needs the API
+behind the same origin as the dev server, or a proxy entry added to the `serve` target.
+
+## Configuration
+
+No secrets are in this repository. The API reads its connection string and JWT settings from
+configuration or environment variables; the frontend reads one variable.
+
+| Variable | Read by | What it does |
+| --- | --- | --- |
+| `ConnectionStrings__Marseilia` | API | SQL Server connection string |
+| `Jwt__SigningKey`, `Jwt__Issuer`, `Jwt__Audience` | API | Token signing and validation |
+| `MARSEILIA_API_URL` | public site build and SSR server | The API address the server calls, for example `http://127.0.0.1:5199/api/v1` |
+
+When `MARSEILIA_API_URL` is unreachable the requests fail fast and the prerendered pages go out
+with their honest empty states instead of hanging the build.
+
+## Database
+
+Two paths, one schema. `sql/` holds the reviewed DDL and the seed, applied by
+`./scripts/db-apply.sh`; the API uses the EF Core migrations in
+`backend/src/Marseilia.Infrastructure/Persistence/Migrations`. `docs/runbook.md` is the whole
+procedure for an empty server.
+
+## Tests and quality gates
+
+```bash
+dotnet test Marseilia.sln                 # domain, application, architecture, API integration
+cd frontend && npm run test:web           # Vitest
+cd frontend && npm run lint               # ESLint plus the import boundary check
+cd frontend && npm run e2e                # responsive, RTL/LTR and axe matrix
+```
+
+`.github/workflows/ci.yml` builds the solution with warnings as errors, runs the backend suites,
+runs the frontend lint, builds both apps and checks the bundle budgets.
+
+| Suite | State |
+| --- | --- |
+| Domain | 37 tests |
+| Application | 10 tests, handlers against fakes, no database |
+| Architecture | layer dependencies enforced |
+| API integration | needs Docker for the database |
+| Frontend unit | the shared helpers and three UI primitives (#5); page coverage is still thin |
+| Frontend matrix | nine routes, two directions, two themes, three widths, axe at two of them (#5) |
+
+## Brand, type and images
+
+- **The group's logo ships.** `frontend/projects/public-site/public/img/brand/marseilia-logo.png`
+  is the file marseilia.com serves in its own header, committed unmodified, used by the site
+  header and footer at 67x56 and 53x44, never upscaled, redrawn or cropped. The source URL, the
+  measurements and the usage rule are in `docs/assets.md`. The written permission question is
+  recorded there too and stays open until the owner answers it.
+- **Type is self-hosted, not Rubik.** Cairo for display, IBM Plex Sans Arabic for Arabic body and
+  Montserrat for Latin, all WOFF2 under `frontend/projects/*/public/fonts`, declared in
+  `tokens.css` with `unicode-range`, preloaded in both `index.html` files, no CDN and no system
+  fallback for Arabic.
+- **The palette comes from the group's site**, sampled on 2026-12-09 from
+  https://marseilia.com: charcoal `#292828`, gold `#CF9C54`, second gold `#DAB200`, paper
+  `#F6F8F5`. Gold is a fill and an accent; text accents use a darker shade because `#CF9C54` on
+  white is 2.46:1. Every pair is recorded in `docs/palette.md`.
+- **Every image slot is a setting**, and an empty setting is a valid state: the site draws a
+  branded surface from the tokens instead of a grey box. Set the value and the photograph
+  replaces the drawn surface on the next request, with no deploy.
+- **Project photography is the group's own.** The renders in `public/img/projects/` come from
+  marseilia.com's project pages and are recorded in `docs/assets.md`.
 
 ## Decisions worth knowing
 
-- **Identity is Probable, not Confirmed.** `flags.identityConfirmed` is `false` in the seed,
-  even though the brand is now decided and the relation to the group is confirmed.
-  The site publishes the street, the phones the research found, and a visible "data pending
-  confirmation" note; it does not publish projects, opening hours, a WhatsApp number, or the
-  logo. That is a setting, not a code change.
-- **Prices are on request by default** (`flags.showPrices = false`). Every card has a
-  first-class price-on-request state instead of an empty field.
-- **`brand-500 #00A549` is not used for text or interactive surfaces** (3.24:1 fails AA).
-- **The UTC defaults live in the model, not only in sql/schema.sql.** The DbContext gives every
-  `CreatedAtUtc` and `UpdatedAtUtc` property `DEFAULT SYSUTCDATETIME()`, and
-  `AddUtcTimestampDefaults` puts that on the existing tables. A database built from the
-  migrations otherwise rejects any insert that leaves those columns out, which is exactly how
-  the content seed failed on a fresh database. The SaveChanges interceptor still stamps both
-  columns for every audited entity.
-  Buttons and links use `brand-700 #007735`; `brand-500` is for fills and accents.
-- **Arabic RTL from the first line.** `dir="rtl"`, logical properties only, numbers and
-  phone numbers isolated in `<bdi class="numeric">`, `letter-spacing: 0` for Arabic.
-- **The refresh token is an HttpOnly cookie**, the access token lives in memory only, and
-  refresh is single-flight so five simultaneous 401s cannot look like token reuse.
+- **Delta survives only as an alternative trading name**, in settings and content, never in code.
+- **Arabic RTL from the first line.** `dir="rtl"`, logical properties only, numbers and phone
+  numbers isolated in `<bdi class="numeric">`, `letter-spacing: 0` for Arabic.
+- **The refresh token is an HttpOnly cookie**, the access token lives in memory only, and refresh
+  is single-flight so five simultaneous 401s cannot look like token reuse.
 - **Public inquiries** carry consent, a honeypot, a 3-second minimum form time and an
   `Idempotency-Key`, so a double tap creates one lead.
+- **An unconfirmed fact is labelled or hidden.** `VerificationStatus` travels with the settings
+  and content the owner has not confirmed, and `libs/content/verification.ts` decides what may be
+  published.
+- **The office is a branch of the group, not one of the branches the group lists.** Group facts
+  and the office's own contact facts are stored and rendered separately.
 
-## Deliberately stubbed (and why)
+## Not built yet
 
-| Stub | What is missing |
-|---|---|
-| Deals and contracts | the `Deals` table exists; no endpoints and no screen. The blueprint defers the deal flow, so nothing pretends to sell |
-| Sending email and WhatsApp | `OutboxMessages` and the dispatcher job exist; no provider is configured, so nothing leaves the building |
-| Users and permissions screens | users, roles and permissions are seeded and enforced by policy; there is no admin UI to edit them |
+| Missing | What exists instead |
+| --- | --- |
+| Deals and contracts | the `Deals` table exists; no endpoints and no screen |
+| Sending email and WhatsApp | `OutboxMessages` and the dispatcher job exist; no provider is configured |
+| Users and permissions screens | roles and permissions are seeded and enforced by policy; no admin UI |
 | Audit log screen | `AuditLog` rows are written by every write path; nothing reads them yet |
-| Sitemap / robots | `SeoService` sets canonical, OG and JSON-LD; `/sitemap.xml` is not generated yet |
-| Transloco | installed and pinned, but the Arabic copy is inline for now: one dictionary file is the next refactor, not a half-wired provider |
-| Fonts | the tokens name Rubik and IBM Plex Sans Arabic; the WOFF2 files are not committed, so the site falls back to `system-ui` until they are added to `frontend/public/fonts` |
-| Frontend unit tests | the workspace runs Vitest, but only the generated smoke specs existed and they were removed with the default components; formatter/validator specs are the first thing to add |
-| ESLint | the flat config and the RTL rule from doc 05 are not written yet |
+| Sitemap and robots | `SeoService` sets canonical, OG and JSON-LD; `/sitemap.xml` is not generated |
+| Translations | the Arabic copy is inline; the English locale has no content rows yet |
+| Projects and news as data | a published content block carries the group's projects; there is no project or news entity |
+| Page level test coverage | the helpers and three primitives are covered; pages are not |
 
-## First three things I would do next
+## Documentation
 
-1. **Run `./scripts/db-apply.sh` against the real server and then the integration suite with
-   Docker.** The DDL has never executed against a live engine here, so the triggers, the view,
-   the seed and the reports queries are compile-verified only.
-2. **Seed one real login and one real listing, then walk the three acceptance criteria** from
-   `website_requirements.md`: home to WhatsApp in three taps, reference code visible on the
-   listing, no empty category or placeholder price. Then use the same login to log a call and
-   move a stage, which is the first time the CRM write path runs end to end.
-3. **Decide the deal flow** (`Deals` table, offer to contract), because it is the one part of
-   the blueprint with a schema and no product behind it.
+| Document | What it covers |
+| --- | --- |
+| `docs/runbook.md` | Putting the schema, the reference data and the seed on an empty SQL Server |
+| `docs/palette.md` | The palette, both themes and every contrast pair |
+| `docs/assets.md` | Every image and font asset, its source, its size and how it is used |
+| `docs/group-content-inventory.md` | What the group's own sites say, and where each fact went |
+| `docs/seed-audit-2026-12-09.md` | Every seeded setting and block checked against the official sources |
+| `docs/adr/0001-one-solution-two-apps.md` | Why one solution holds two Angular apps and five libraries |
+| `docs/frontend-architecture.md` | Dependency direction, ownership and the rules the lint enforces |
+| `frontend/README.md` | The workspace, its commands and where new frontend code goes |
