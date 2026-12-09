@@ -11,11 +11,13 @@
     "build:public": "ng build public-site",
     "build:dashboard": "ng build dashboard",
     "test:web": "ng test --watch=false",
-    "lint": "eslint ."
+    "lint": "eslint . && node scripts/check-boundaries.mjs",
+    "lint:fix": "eslint . --fix"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
   "dependencies": {
+    "@angular/cdk": "^22.3.0",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
@@ -24,25 +26,28 @@
     "@angular/platform-server": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@angular/ssr": "^22.3.0",
+    "@jsverse/transloco": "8.4.0",
     "express": "^5.1.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "@angular/cdk": "^22.3.0",
-    "@jsverse/transloco": "8.4.0"
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/forms": "0.5.11",
+    "@tailwindcss/postcss": "4.3.5",
+    "@tailwindcss/typography": "0.5.20",
     "@types/express": "^5.0.1",
     "@types/node": "^22.12.0",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.16.0",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
-    "typescript": "~6.0.3",
-    "vitest": "^5.0.0",
     "tailwindcss": "4.3.5",
-    "@tailwindcss/postcss": "4.3.5",
-    "@tailwindcss/forms": "0.5.11",
-    "@tailwindcss/typography": "0.5.20"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.0.0"
   }
 }
