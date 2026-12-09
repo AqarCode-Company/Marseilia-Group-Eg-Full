@@ -95,7 +95,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("smallint");
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("LastError")
                         .HasMaxLength(1000)
@@ -150,7 +152,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
@@ -190,7 +194,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(true);
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
@@ -234,7 +240,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -293,7 +301,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -338,7 +348,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("rowversion");
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
@@ -378,7 +390,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -422,7 +436,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(24)");
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
@@ -473,7 +489,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("decimal(5,2)");
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -505,7 +523,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("rowversion");
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
@@ -553,7 +573,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -676,7 +698,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -746,7 +770,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(24)");
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
@@ -801,7 +827,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime2(3)");
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -853,7 +881,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -887,7 +917,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("rowversion");
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
@@ -949,7 +981,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("CreatedByIpHash")
                         .HasColumnType("char(64)");
@@ -1048,7 +1082,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(0);
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -1113,7 +1149,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasDefaultValueSql("NEWID()");
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
@@ -1174,7 +1212,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("tinyint");
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -1286,7 +1326,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
@@ -1387,7 +1429,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(64)");
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -1511,7 +1555,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -1535,7 +1581,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(20)");
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("Website")
                         .HasMaxLength(300)
@@ -1597,7 +1645,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -1634,7 +1684,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasDefaultValue((short)0);
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("VerificationStatus")
                         .IsRequired()
@@ -1665,7 +1717,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("CreatedByUserId")
                         .HasColumnType("int");
@@ -1721,7 +1775,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnName("StatusCode");
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");

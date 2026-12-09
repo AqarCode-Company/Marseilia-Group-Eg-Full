@@ -83,6 +83,19 @@ public sealed class MarseiliaDbContext(DbContextOptions<MarseiliaDbContext> opti
         modelBuilder.Entity<Lead>().HasQueryFilter(l => !l.IsDeleted);
         modelBuilder.Entity<Contact>().HasQueryFilter(c => !c.IsDeleted);
         modelBuilder.Entity<Project>().HasQueryFilter(p => !p.IsDeleted);
+
+        // sql/schema.sql gives CreatedAtUtc and UpdatedAtUtc a default of SYSUTCDATETIME(), and the
+        // model has to say the same thing. Without it a database built from the migrations rejects
+        // any insert that leaves the column out, which is how the content seed failed on a fresh
+        // database. The SaveChanges interceptor still stamps both columns on every audited entity;
+        // this default is what covers raw SQL and any future table that forgets to set them.
+        foreach (var property in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetProperties()))
+        {
+            if (property.Name is "CreatedAtUtc" or "UpdatedAtUtc")
+            {
+                property.SetDefaultValueSql("SYSUTCDATETIME()");
+            }
+        }
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

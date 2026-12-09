@@ -143,6 +143,12 @@ Both apps expect the API at `/api/v1` (proxied in dev; see `frontend/proxy.conf.
 - **Prices are on request by default** (`flags.showPrices = false`). Every card has a
   first-class price-on-request state instead of an empty field.
 - **`brand-500 #00A549` is not used for text or interactive surfaces** (3.24:1 fails AA).
+- **The UTC defaults live in the model, not only in sql/schema.sql.** The DbContext gives every
+  `CreatedAtUtc` and `UpdatedAtUtc` property `DEFAULT SYSUTCDATETIME()`, and
+  `AddUtcTimestampDefaults` puts that on the existing tables. A database built from the
+  migrations otherwise rejects any insert that leaves those columns out, which is exactly how
+  the content seed failed on a fresh database. The SaveChanges interceptor still stamps both
+  columns for every audited entity.
   Buttons and links use `brand-700 #007735`; `brand-500` is for fills and accents.
 - **Arabic RTL from the first line.** `dir="rtl"`, logical properties only, numbers and
   phone numbers isolated in `<bdi class="numeric">`, `letter-spacing: 0` for Arabic.

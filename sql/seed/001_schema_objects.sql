@@ -1,3 +1,7 @@
+/* Run with sqlcmd, which splits this file on GO. Each CREATE OR ALTER TRIGGER and the view
+   must be the first statement in its own batch, so a GO follows each of them, and the file
+   ends with one. scripts/db-apply.sh --sql runs the file exactly as it stands. */
+
 /* ---- integrity rules ---- */
 CREATE OR ALTER TRIGGER dbo.TR_Properties_BlockHardDelete
 ON dbo.Properties
@@ -15,6 +19,8 @@ BEGIN
     END;
     DELETE p FROM dbo.Properties p JOIN deleted d ON d.Id = p.Id;
 END;
+
+GO
 
 CREATE OR ALTER TRIGGER dbo.TR_Tasks_SyncLeadNextAction
 ON dbo.Tasks
@@ -38,6 +44,8 @@ BEGIN
                    WHERE t.LeadId = l.Id AND t.Status = 'open'
                    ORDER BY t.DueAtUtc) x;
 END;
+
+GO
 
 /* ---- public read model ---- */
 CREATE OR ALTER VIEW dbo.vw_PublicProperties
@@ -77,6 +85,8 @@ SELECT p.Id,
  WHERE p.IsDeleted = 0
    AND p.Status IN ('available','reserved')
    AND p.PublishedAtUtc IS NOT NULL;
+
+GO
 
 /* ---- reference data the research actually supports ---- */
 IF NOT EXISTS (SELECT 1 FROM dbo.Roles)
@@ -323,3 +333,5 @@ SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.Verifi
          N'عنوان الهيرو على الصفحة الرئيسية للموقع الرسمي، مش شعار مسجل')
        ) AS v (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
  WHERE NOT EXISTS (SELECT 1 FROM dbo.SiteSettings s WHERE s.SettingKey = v.SettingKey);
+
+GO
