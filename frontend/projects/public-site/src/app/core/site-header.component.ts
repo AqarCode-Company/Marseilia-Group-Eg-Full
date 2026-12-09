@@ -42,17 +42,21 @@ import { formatEgyptianPhone } from '@marseilia/util';
     <header class="sticky top-0 z-40 border-b border-ink-200 site-header backdrop-blur">
       <div class="container-page flex h-20 items-center gap-4">
         <a routerLink="/" class="flex items-center gap-2.5" [attr.aria-label]="siteName() + ' - ' + i18n.t('الصفحة الرئيسية')">
-          <!-- The group's own logo, the exact file their site serves, drawn at 84x70 CSS pixels:
-               exactly 2x its 168x140 source, so it stays sharp and is never upscaled. -->
-          <img
-            src="/img/brand/marseilia-logo.png"
-            width="67"
-            height="56"
-            alt=""
-            loading="eager"
-            decoding="async"
-            class="h-[44px] w-[53px] shrink-0 object-contain sm:h-[56px] sm:w-[67px]"
-          />
+          <!-- The group's own logo, the exact file their site serves, at 67x56 CSS pixels (half of
+               its 168x140 source, so it is only ever scaled down and never redrawn). The file is a
+               light grey mark on transparency, so it sits on a dark plate: the plate is ours, the
+               mark is theirs, untouched. -->
+          <span class="grid shrink-0 place-items-center rounded-lg bg-ink-950 p-1.5">
+            <img
+              src="/img/brand/marseilia-logo.png"
+              width="67"
+              height="56"
+              alt=""
+              loading="eager"
+              decoding="async"
+              class="h-[44px] w-[53px] object-contain sm:h-[56px] sm:w-[67px]"
+            />
+          </span>
           <!-- On a phone the logo carries the brand on its own, and in English the logo's own wordmark
                does, which leaves the row room for the longer English navigation. -->
           @if (language.isArabic()) {
