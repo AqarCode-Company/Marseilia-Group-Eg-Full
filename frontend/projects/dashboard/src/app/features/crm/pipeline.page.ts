@@ -25,7 +25,9 @@ interface Column {
       <header class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="font-display text-2xl font-bold text-ink-900">خط سير الطلبات</h1>
-          <p class="text-sm text-ink-600">الطلبات المفتوحة بس. المرحلة بتتغير من صفحة العميل، ومعاها السبب والملاحظة.</p>
+          <p class="text-sm text-ink-600">
+            الطلبات المفتوحة بس. المرحلة بتتغير من صفحة العميل، ومعاها السبب والملاحظة.
+          </p>
         </div>
         <div class="flex gap-2">
           <a routerLink="/crm" class="btn-secondary">قائمة العملاء</a>
@@ -34,7 +36,9 @@ interface Column {
       </header>
 
       @if (error()) {
-        <div class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3">
+        <div
+          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
+        >
           <p class="text-sm text-danger-700">{{ error() }}</p>
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
         </div>
@@ -49,7 +53,9 @@ interface Column {
       } @else if (total() === 0) {
         <div class="card p-8 text-center">
           <p class="font-display text-lg font-bold text-ink-900">مفيش طلبات مفتوحة</p>
-          <p class="mt-1 text-sm text-ink-600">أول طلب من الموقع أو من إضافة عميل يدوي هيظهر هنا في عموده.</p>
+          <p class="mt-1 text-sm text-ink-600">
+            أول طلب من الموقع أو من إضافة عميل يدوي هيظهر هنا في عموده.
+          </p>
           <a routerLink="/crm" class="btn-primary mt-4">أضف عميل</a>
         </div>
       } @else {
@@ -58,19 +64,26 @@ interface Column {
             <div class="card flex min-w-44 flex-col p-3">
               <div class="mb-2 flex items-center justify-between">
                 <p class="text-sm font-semibold text-ink-900">{{ column.label }}</p>
-                <span class="badge bg-ink-100 text-ink-700"><bdi class="numeric">{{ n(column.items.length) }}</bdi></span>
+                <span class="badge bg-ink-100 text-ink-700"
+                  ><bdi class="numeric">{{ n(column.items.length) }}</bdi></span
+                >
               </div>
               <ul class="space-y-2">
                 @for (lead of column.items; track lead.id) {
                   <li class="rounded-sm border border-line p-2">
-                    <a [routerLink]="['/crm', lead.id]" class="block truncate text-sm font-medium text-brand-800 hover:underline">
+                    <a
+                      [routerLink]="['/crm', lead.id]"
+                      class="block truncate text-sm font-medium text-brand-800 hover:underline"
+                    >
                       {{ lead.contactName }}
                     </a>
                     <p class="truncate text-xs text-ink-500">
                       <bdi class="numeric" dir="ltr">{{ lead.phone }}</bdi>
                     </p>
                     @if (lead.propertyReference) {
-                      <p class="truncate text-xs text-ink-500" dir="ltr">{{ lead.propertyReference }}</p>
+                      <p class="truncate text-xs text-ink-500" dir="ltr">
+                        {{ lead.propertyReference }}
+                      </p>
                     }
                     <p class="mt-1 text-xs" [class.text-danger-700]="overdue(lead.nextActionAtUtc)">
                       {{ lead.nextActionAtUtc ? next(lead.nextActionAtUtc) : 'مفيش إجراء تالي' }}
@@ -84,8 +97,8 @@ interface Column {
           }
         </div>
         <p class="text-xs text-ink-500">
-          بيظهر هنا <bdi class="numeric">{{ n(total()) }}</bdi> طلب مفتوح من أصل آخر تحميل. الصفقات المكسوبة والمغلقة
-          بتتشوف في التقارير.
+          بيظهر هنا <bdi class="numeric">{{ n(total()) }}</bdi> طلب مفتوح من أصل آخر تحميل. الصفقات
+          المكسوبة والمغلقة بتتشوف في التقارير.
         </p>
       }
     </section>
@@ -102,7 +115,7 @@ export class PipelinePage {
   readonly next = (value: string) => `${relativeArabic(value)} (${formatDate(value)})`;
   readonly overdue = (value: string | null) => !!value && new Date(value).getTime() < Date.now();
 
-  private readonly openStages: LeadStage[] = ['new', 'contacted', 'qualified', 'viewing', 'negotiating'];
+  private readonly openStages: LeadStage[] = ['new', 'contacted', 'qualified', 'viewing', 'offer'];
 
   readonly columns = computed<Column[]>(() =>
     this.openStages.map((stage) => ({
