@@ -1,4 +1,4 @@
-using Marseilia.Domain.Common;
+﻿using Marseilia.Domain.Common;
 using Marseilia.Domain.Common.ValueObjects;
 
 namespace Marseilia.Domain.Properties;
@@ -298,6 +298,21 @@ public sealed partial class Property : Entity<long>, IAuditableEntity, ISoftDele
     {
         _media.Add(media);
         NormaliseMediaOrder();
+    }
+
+    /// <summary>
+    /// Replaces the amenity set with exactly what the form sent. The editor shows every amenity a
+    /// listing can carry, so an unticked box is a decision to remove, not a field it left out.
+    /// </summary>
+    public void SetAmenities(IEnumerable<byte> amenityIds)
+    {
+        var wanted = amenityIds.ToHashSet();
+        _amenities.RemoveAll(existing => !wanted.Contains(existing.AmenityId));
+
+        foreach (var amenityId in wanted.Where(id => _amenities.All(a => a.AmenityId != id)))
+        {
+            _amenities.Add(new PropertyAmenity { PropertyId = Id, AmenityId = amenityId });
+        }
     }
 
     public void AddAmenities(IEnumerable<byte> amenityIds)

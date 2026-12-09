@@ -4,6 +4,7 @@ import { Observable, catchError, throwError } from 'rxjs';
 import {
   AdminPropertyListItem,
   AgentOption,
+  AmenityOption,
   ChangeStagePayload,
   CreateLeadPayload,
   CreateTaskPayload,
@@ -43,6 +44,14 @@ export class AdminApiService {
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
   }
 
+  /**
+   * The amenities a listing can carry, by code. The public reference data carries amenity labels
+   * only, and a form cannot send a label back to an endpoint that expects a code.
+   */
+  amenityOptions(): Observable<AmenityOption[]> {
+    return this.http.get<AmenityOption[]>(`${this.base}/admin/properties/amenities`);
+  }
+
   createProperty(payload: Record<string, unknown>): Observable<AdminPropertyListItem> {
     return this.http
       .post<AdminPropertyListItem>(`${this.base}/admin/properties`, payload)
@@ -57,7 +66,10 @@ export class AdminApiService {
   }
 
   /** Publish, withdraw, reserve or close a listing. Publishing needs properties.publish. */
-  changePropertyStatus(id: number, payload: ChangePropertyStatusPayload): Observable<AdminPropertyListItem> {
+  changePropertyStatus(
+    id: number,
+    payload: ChangePropertyStatusPayload,
+  ): Observable<AdminPropertyListItem> {
     return this.http
       .patch<AdminPropertyListItem>(`${this.base}/admin/properties/${id}/status`, payload)
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
@@ -99,13 +111,22 @@ export class AdminApiService {
 
   reorderMedia(propertyId: number, mediaIds: number[]): Observable<PropertyMediaItem[]> {
     return this.http
-      .put<PropertyMediaItem[]>(`${this.base}/admin/properties/${propertyId}/media/order`, { mediaIds })
+      .put<PropertyMediaItem[]>(`${this.base}/admin/properties/${propertyId}/media/order`, {
+        mediaIds,
+      })
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
   }
 
-  setMediaAlt(propertyId: number, mediaId: number, altAr: string | null): Observable<PropertyMediaItem[]> {
+  setMediaAlt(
+    propertyId: number,
+    mediaId: number,
+    altAr: string | null,
+  ): Observable<PropertyMediaItem[]> {
     return this.http
-      .patch<PropertyMediaItem[]>(`${this.base}/admin/properties/${propertyId}/media/${mediaId}/alt`, { altAr })
+      .patch<PropertyMediaItem[]>(
+        `${this.base}/admin/properties/${propertyId}/media/${mediaId}/alt`,
+        { altAr },
+      )
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
   }
 
@@ -139,7 +160,11 @@ export class AdminApiService {
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
   }
 
-  changeLeadStage(leadId: number, payload: ChangeStagePayload, rowVersion?: string | null): Observable<LeadDetail> {
+  changeLeadStage(
+    leadId: number,
+    payload: ChangeStagePayload,
+    rowVersion?: string | null,
+  ): Observable<LeadDetail> {
     const headers = rowVersion ? { 'If-Match': `"${rowVersion}"` } : undefined;
     return this.http
       .patch<LeadDetail>(`${this.base}/admin/leads/${leadId}/stage`, payload, { headers })
@@ -154,7 +179,10 @@ export class AdminApiService {
 
   completeTask(taskId: number, status: string, snoozeReason?: string | null): Observable<void> {
     return this.http
-      .patch<void>(`${this.base}/admin/tasks/${taskId}`, { status, snoozeReason: snoozeReason ?? null })
+      .patch<void>(`${this.base}/admin/tasks/${taskId}`, {
+        status,
+        snoozeReason: snoozeReason ?? null,
+      })
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
   }
 
@@ -172,7 +200,9 @@ export class AdminApiService {
 
   inquiries(filters: Record<string, unknown>): Observable<PagedResult<InquiryListItem>> {
     return this.http
-      .get<PagedResult<InquiryListItem>>(`${this.base}/admin/inquiries`, { params: toHttpParams(filters) })
+      .get<PagedResult<InquiryListItem>>(`${this.base}/admin/inquiries`, {
+        params: toHttpParams(filters),
+      })
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
   }
 

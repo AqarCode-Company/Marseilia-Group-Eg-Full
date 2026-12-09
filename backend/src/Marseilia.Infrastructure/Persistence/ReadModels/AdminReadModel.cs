@@ -161,6 +161,7 @@ public sealed class AdminReadModel(MarseiliaDbContext db, IMediaStorage storage)
                 p.Latitude,
                 p.Longitude,
                 p.ProjectId,
+                p.OwnerContactId,
                 p.RowVersion,
                 MediaCount = p.Media.Count,
                 PrimaryKey = p.Media.OrderBy(m => m.SortOrder).Select(m => m.StorageKey).FirstOrDefault(),
@@ -174,6 +175,20 @@ public sealed class AdminReadModel(MarseiliaDbContext db, IMediaStorage storage)
 
         var typeCode = await db.PropertyTypes.Where(t => t.Id == row.PropertyTypeId).Select(t => t.Code).FirstOrDefaultAsync(cancellationToken);
         var locationName = await db.Locations.Where(l => l.Id == row.LocationId).Select(l => l.NameAr).FirstOrDefaultAsync(cancellationToken);
+        var amenityCodes = await db.PropertyAmenities
+            .AsNoTracking()
+            .Where(pa => pa.PropertyId == id)
+            .Join(db.Amenities, pa => pa.AmenityId, a => a.Id, (_, a) => a.Code)
+            .ToListAsync(cancellationToken);
+
+        var owner = row.OwnerContactId is { } ownerContactId
+            ? await db.Contacts
+                .AsNoTracking()
+                .Where(c => c.Id == ownerContactId)
+                .Select(c => new { c.FullName, c.PhoneRaw })
+                .FirstOrDefaultAsync(cancellationToken)
+            : null;
+
         var agentName = row.AssignedAgentId is { } agentId
             ? await db.Agents.Where(a => a.Id == agentId).Select(a => a.DisplayNameAr).FirstOrDefaultAsync(cancellationToken)
             : null;
@@ -209,6 +224,9 @@ public sealed class AdminReadModel(MarseiliaDbContext db, IMediaStorage storage)
             Longitude = row.Longitude,
             ProjectId = row.ProjectId,
             AssignedAgentId = row.AssignedAgentId,
+            Amenities = amenityCodes,
+            OwnerContactName = owner?.FullName,
+            OwnerContactPhone = owner?.PhoneRaw,
             RowVersion = row.RowVersion.Length == 0 ? string.Empty : Convert.ToBase64String(row.RowVersion),
         };
     }

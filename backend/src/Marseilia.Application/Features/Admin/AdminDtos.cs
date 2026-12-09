@@ -70,6 +70,14 @@ public sealed record AdminPropertyListItem
     /// </summary>
     public int? AssignedAgentId { get; init; }
 
+    /// <summary>The amenity codes the listing carries, in the same codes the write forms send.</summary>
+    public IReadOnlyList<string> Amenities { get; init; } = [];
+
+    /// <summary>Who owns the unit, as recorded on the contact. Null when no owner is on file.</summary>
+    public string? OwnerContactName { get; init; }
+
+    public string? OwnerContactPhone { get; init; }
+
     public string RowVersion { get; init; } = string.Empty;
 }
 

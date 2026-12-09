@@ -1,7 +1,10 @@
-using Marseilia.Application.Common;
+﻿using Marseilia.Application.Common;
 using Marseilia.Application.Common.Ports;
 using Marseilia.Application.Features.Admin;
+using Marseilia.Application.Features.Properties.CreateProperty;
 using Marseilia.Domain.Common;
+using Marseilia.Domain.Common.ValueObjects;
+using Marseilia.Domain.Crm;
 using Marseilia.Domain.Properties;
 
 namespace Marseilia.Application.Features.Properties.UpdateProperty;
@@ -53,12 +56,22 @@ public sealed record UpdatePropertyRequest
 
     public int? AssignedAgentId { get; init; }
 
+    /// <summary>
+    /// The whole amenity set, not a delta: the form shows every amenity it can attach, so what it
+    /// sends is what the listing carries afterwards. An empty list clears them.
+    /// </summary>
+    public IReadOnlyList<string> Amenities { get; init; } = [];
+
+    /// <summary>The owner on file. Null leaves the owner untouched; a phone re-points the listing.</summary>
+    public OwnerContactRequest? OwnerContact { get; init; }
+
     public string RowVersion { get; init; } = string.Empty;
 }
 
 public sealed class UpdatePropertyHandler(
     IPropertyRepository properties,
     IReferenceDataRepository referenceData,
+    IContactRepository contacts,
     IAdminReadModel readModel,
     IUnitOfWork unitOfWork,
     IClock clock,
@@ -130,6 +143,32 @@ public sealed class UpdatePropertyHandler(
         property.SetListingType(
             PropertyEnumCodes.ListingTypeFromCode(request.ListingType),
             PropertyEnumCodes.RentPeriodFromCode(request.RentPeriod));
+
+        property.SetAmenities(await referenceData.GetAmenityIdsAsync(request.Amenities, cancellationToken));
+
+        if (request.OwnerContact is not null)
+        {
+            var phone = PhoneNumber.Create(request.OwnerContact.Phone);
+            if (phone.IsFailure)
+            {
+                return Result<AdminPropertyListItem>.Failure(phone.Error);
+            }
+
+            var owner = await contacts.FindByPhoneAsync(phone.Value.E164, cancellationToken);
+            if (owner is null)
+            {
+                owner = Contact.Create(
+                    request.OwnerContact.FullName,
+                    request.OwnerContact.Phone,
+                    phone.Value,
+                    email: null,
+                    now,
+                    currentUser.UserId);
+                await contacts.AddAsync(owner, cancellationToken);
+            }
+
+            property.SetOwnerContact(owner.Id);
+        }
 
         if (property.Price != request.Price)
         {
