@@ -295,17 +295,13 @@ export interface AdminNewsDetail {
   sortOrder: number;
   verificationStatus: string;
   rowVersion: string;
-  /** Who wrote the story and who last touched it. The archive keeps the trail; the editor shows it. */
   createdAtUtc: string;
   createdByName: string | null;
   updatedAtUtc: string;
   updatedByName: string | null;
 }
 
-/**
- * What the office types. The slug is the story's address and is never derived from the Arabic
- * title; publishing is not part of this payload, because going live has its own rules.
- */
+/** What the office types for a news story. */
 export interface SaveNewsPayload {
   slug: string;
   titleAr: string;
@@ -319,3 +315,47 @@ export interface SaveNewsPayload {
   verificationStatus: string;
   rowVersion: string | null;
 }
+
+/** One item in the achievements section as the office manages it, drafts included. */
+export interface AdminAchievement {
+  id: number;
+  slug: string;
+  nameAr: string;
+  nameEn: string | null;
+  kind: string;
+  locationLineAr: string | null;
+  descriptionAr: string | null;
+  sourceUrl: string | null;
+  imageUrl: string | null;
+  imageRightsNote: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  verificationStatus: string;
+  lastVerifiedAtUtc: string | null;
+  updatedAtUtc: string;
+  rowVersion: string;
+}
+
+/** What the office types for an achievement. */
+export interface SaveAchievementPayload {
+  slug: string;
+  nameAr: string;
+  nameEn: string | null;
+  kind: string;
+  locationLineAr: string | null;
+  descriptionAr: string | null;
+  sourceUrl: string | null;
+  imageUrl: string | null;
+  imageRightsNote: string | null;
+  sortOrder: number;
+  verificationStatus: string;
+  rowVersion: string | null;
+}
+
+/** The item kinds the section publishes, in the codes the API reads. */
+export const ACHIEVEMENT_KIND_LABELS: Record<string, string> = {
+  project: 'مشروع',
+  mall: 'مول',
+  brand: 'علامة',
+  other: 'أخرى',
+};

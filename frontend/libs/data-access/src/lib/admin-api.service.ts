@@ -4,6 +4,8 @@ import { Observable, catchError, throwError } from 'rxjs';
 import {
   AdminPropertyListItem,
   AdminNewsDetail,
+  AdminAchievement,
+  SaveAchievementPayload,
   AdminNewsListItem,
   SaveNewsPayload,
   AgentOption,
@@ -175,6 +177,30 @@ export class AdminApiService {
   /** Saves an edited story. The row version is what the editor loaded. */
   updateNews(id: number, payload: SaveNewsPayload): Observable<AdminNewsListItem> {
     return this.http.put<AdminNewsListItem>(`${this.base}/admin/news/${id}`, payload);
+  }
+
+  adminAchievements(): Observable<AdminAchievement[]> {
+    return this.http.get<AdminAchievement[]>(`${this.base}/admin/achievements`);
+  }
+
+  adminAchievement(id: number): Observable<AdminAchievement> {
+    return this.http.get<AdminAchievement>(`${this.base}/admin/achievements/${id}`);
+  }
+
+  createAchievement(payload: SaveAchievementPayload): Observable<AdminAchievement> {
+    return this.http.post<AdminAchievement>(`${this.base}/admin/achievements`, payload);
+  }
+
+  updateAchievement(id: number, payload: SaveAchievementPayload): Observable<AdminAchievement> {
+    return this.http.put<AdminAchievement>(`${this.base}/admin/achievements/${id}`, payload);
+  }
+
+  setAchievementPublished(id: number, isPublished: boolean, rowVersion: string): Observable<AdminAchievement> {
+    return this.http.post<AdminAchievement>(`${this.base}/admin/achievements/${id}/published`, { isPublished, rowVersion });
+  }
+
+  moveAchievement(id: number, moveUp: boolean): Observable<AdminAchievement[]> {
+    return this.http.post<AdminAchievement[]>(`${this.base}/admin/achievements/${id}/move`, { moveUp });
   }
 
   agents(): Observable<AgentOption[]> {

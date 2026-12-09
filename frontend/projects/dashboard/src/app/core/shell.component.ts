@@ -171,6 +171,13 @@ export class ShellComponent {
       exact: false,
     },
     {
+      path: '/content/achievements',
+      label: 'الإنجازات',
+      icon: '🏆',
+      permission: 'settings.manage',
+      exact: false,
+    },
+    {
       path: '/directory/branches',
       label: 'فروع المجموعة',
       icon: '⌖',
