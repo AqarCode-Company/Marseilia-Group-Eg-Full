@@ -7,3 +7,4 @@ export * from './site-api.service';
 export * from './inquiries-api.service';
 export * from './auth-api.service';
 export * from './settings-api.service';
+export * from './content-api.service';

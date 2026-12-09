@@ -28,6 +28,11 @@ export const routes: Routes = [
         canActivate: [permissionGuard('reports.read')],
       },
       {
+        path: 'content',
+        loadChildren: () => import('./features/content/content.routes').then((m) => m.CONTENT_ROUTES),
+        canActivate: [permissionGuard('settings.manage')],
+      },
+      {
         path: 'settings',
         loadChildren: () => import('./features/settings/settings.routes').then((m) => m.SETTINGS_ROUTES),
         canActivate: [permissionGuard('settings.manage')],

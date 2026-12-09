@@ -121,6 +121,7 @@ export class ShellComponent {
     { path: '/properties', label: 'العقارات', icon: '⌂', permission: 'properties.read', exact: false },
     { path: '/crm', label: 'العملاء والطلبات', icon: '☏', permission: 'leads.read', exact: false },
     { path: '/reports', label: 'التقارير', icon: '◔', permission: 'reports.read', exact: false },
+    { path: '/content', label: 'المحتوى', icon: '📝', permission: 'settings.manage', exact: false },
     { path: '/settings', label: 'الإعدادات', icon: '⚙', permission: 'settings.manage', exact: false },
   ];
 
