@@ -1,4 +1,4 @@
-using FluentValidation;
+﻿using FluentValidation;
 
 namespace Marseilia.Application.Features.Properties.CreateProperty;
 
@@ -13,6 +13,15 @@ public sealed class CreatePropertyRequestValidator : AbstractValidator<CreatePro
         RuleFor(x => x.TitleAr).NotEmpty().MaximumLength(200).WithMessage("اكتب عنوان العقار");
         RuleFor(x => x.PropertyType).NotEmpty();
         RuleFor(x => x.ListingType).Must(v => v is "sale" or "rent").WithMessage("نوع العرض لازم يكون بيع أو إيجار");
+        RuleFor(x => x.Finishing)
+            .Must(v => v is "unknown" or "none" or "semi" or "fully" or "super_lux" or "ultra_lux")
+            .WithMessage("حالة التشطيب لازم تكون واحدة من: unknown, none, semi, fully, super_lux, ultra_lux");
+        RuleFor(x => x.DeliveryStatus)
+            .Must(v => v is null or "ready" or "semi_finished" or "off_plan")
+            .WithMessage("حالة التسليم لازم تكون واحدة من: ready, semi_finished, off_plan");
+        RuleFor(x => x.RentPeriod)
+            .Must(v => v is null or "month" or "year")
+            .WithMessage("مدة الإيجار لازم تكون month أو year");
         RuleFor(x => x.AreaSqm).GreaterThan(0).When(x => x.AreaSqm.HasValue).WithMessage("المساحة لازم تكون أكبر من صفر");
         RuleFor(x => x.Bedrooms).InclusiveBetween((byte)0, (byte)20).When(x => x.Bedrooms.HasValue);
         RuleFor(x => x.Bathrooms).InclusiveBetween((byte)0, (byte)20).When(x => x.Bathrooms.HasValue);

@@ -35,6 +35,13 @@ public sealed class CreatePropertyHandler(
                 Error.Validation("propertyType", "نوع العقار غير معروف"));
         }
 
+        var codeRefusal = PropertyCodeChecks.Check(
+            request.ListingType, request.Finishing, request.DeliveryStatus, request.RentPeriod);
+        if (codeRefusal is not null)
+        {
+            return Result<AdminPropertyResponse>.Failure(codeRefusal);
+        }
+
         var amenityIds = await referenceData.GetAmenityIdsAsync(request.Amenities, cancellationToken);
         var referenceCode = await referenceCodes.NextPropertyReferenceAsync(cancellationToken);
         var slug = SlugBuilder.Build(referenceCode, request.PropertyType, request.Bedrooms, null);
