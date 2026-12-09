@@ -22,6 +22,33 @@ npm packages, settings, page titles and the Arabic copy all say Marseilia.
   is a branch or an agent is still his to pin down, and `flags.identityConfirmed` stays `false`
   until the identity details themselves are confirmed.
 
+- **The palette comes from the group's own site**, https://marseiliagp.com, sampled on
+  2026-12-09: charcoal `#3D3832`, gold `#CF9C54`, warm paper `#FAF8F5`. The Delta green from the
+  map listing is not in the palette. Gold is a fill and accent colour only, because `#CF9C54` on
+  white is 2.46:1; text accents use `#8A6430` (5.32:1). Radii are 2-12px, matching the site's
+  square controls.
+- **Type is self-hosted**: Cairo for display, IBM Plex Sans Arabic for body, WOFF2 under
+  `frontend/projects/*/public/fonts`, declared in `tokens.css` with `unicode-range`, preloaded in
+  both `index.html` files. No CDN and no system fallback for Arabic.
+
+### Photographs
+
+Every image slot is a setting, and an empty setting is a valid state: the site draws a branded
+surface from the tokens (charcoal panel, gold lattice, hairline frame) instead of a grey box.
+
+| Setting | Where | Shoot at |
+| --- | --- | --- |
+| `media.heroImageUrl` | home hero | 3:2, 2400x1600 |
+| `media.aboutImageUrl` | about page | 4:3, 1600x1200 |
+| `media.ogImageUrl` | social share card | 1.91:1, 1200x630 |
+| property media | listing cards and detail | 4:3, 1600x1200 |
+
+Set the setting and the photograph replaces the drawn surface on the next request; no deploy.
+
+The build prerenders the static routes, so run `ng build public-site` with
+`MARSEILIA_API_URL` pointing at a reachable API or the prerendered HTML goes out without the
+contact details. The SSR server renders per request when the prerendered file is absent.
+
 ## What actually runs
 
 | Piece | State |
