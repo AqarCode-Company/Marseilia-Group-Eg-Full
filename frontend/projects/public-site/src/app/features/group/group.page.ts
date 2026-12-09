@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore, I18nService } from '@marseilia/content';
+import { SiteBootstrapStore, I18nService, LanguageService } from '@marseilia/content';
 import { GROUP_PROJECT_SHOTS } from '../../shared/group-projects';
 import { SeoService } from '../../shared/seo.service';
 
@@ -29,10 +29,43 @@ import { SeoService } from '../../shared/seo.service';
           <p class="mt-4 max-w-prose text-sm text-ink-600">{{ relation() }}</p>
         }
         @if (groupWebsite()) {
-          <a [href]="groupWebsite()" target="_blank" rel="noopener" class="btn-secondary mt-6">
+          <a [href]="groupWebsite()" target="_blank" rel="noopener noreferrer" class="btn-secondary mt-6">
             <bdi>{{ groupWebsiteLabel() }}</bdi>
           </a>
         }
+
+        <!-- The group's governance and investor-relations material is the issuer's own disclosure,
+             published on the corporate site. This site links to it and stores none of it: a second
+             copy here would be a copy the office cannot vouch for, and one that goes stale the day
+             a restatement is published. -->
+        <div class="mt-6 max-w-prose rounded-lg border border-ink-200 bg-ink-50 p-4 text-sm text-ink-700">
+          <p class="font-semibold text-ink-900">{{ i18n.t('الحوكمة وعلاقات المستثمرين') }}</p>
+          <p class="mt-1 text-xs text-ink-600">
+            {{ i18n.t('القوائم المالية والحوكمة بتتنشر على موقع المجموعة الرسمي، والموقع ده بيلينك ليها وبيحفظش نسخة منها.') }}
+          </p>
+          <ul class="mt-3 space-y-2">
+            <li>
+              <a
+                [href]="governanceUrl()"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-semibold text-accent-700 hover:underline"
+              >
+                {{ i18n.t('الحوكمة والقوائم المالية على موقع المجموعة') }} ↗
+              </a>
+            </li>
+            <li>
+              <a
+                [href]="investorRelationsUrl()"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-semibold text-accent-700 hover:underline"
+              >
+                {{ i18n.t('علاقات المستثمرين على موقع المجموعة') }} ↗
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -89,6 +122,7 @@ import { SeoService } from '../../shared/seo.service';
 })
 export class GroupPage {
   readonly i18n = inject(I18nService);
+  private readonly language = inject(LanguageService);
   private readonly store = inject(SiteBootstrapStore);
   private readonly seo = inject(SeoService);
 
@@ -100,6 +134,22 @@ export class GroupPage {
   readonly slogan = computed(() => this.store.identity()?.groupSloganAltAr ?? null);
   readonly relation = this.store.relation;
   readonly groupWebsite = this.store.groupWebsite;
+
+  /**
+   * The group's own pages, in the visitor's language. Both are the issuer's, on the corporate
+   * domain: this site never stores or re-serves a statement.
+   */
+  readonly governanceUrl = computed(() =>
+    this.language.isArabic()
+      ? 'https://marseilia.com/ar/marseilia-governance/'
+      : 'https://marseilia.com/marseilia-governance/',
+  );
+
+  readonly investorRelationsUrl = computed(() =>
+    this.language.isArabic()
+      ? 'https://marseilia.com/ar/investor-relations/'
+      : 'https://marseilia.com/investor-relations/',
+  );
   readonly groupWebsiteLabel = this.store.groupWebsiteLabel;
 
   /** Fixed order, and only the blocks that are published and non-empty. */

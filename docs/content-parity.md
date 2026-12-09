@@ -45,8 +45,8 @@ group block says so in its opening line.
 | Achievements, past projects and malls | ar | `group.projects` block | Corporate | Verified |
 | Project detail pages, 11 of them | ar | nothing: `/projects/:slug` is a placeholder | Corporate | Missing |
 | Media centre: gallery, videos, Marseilia parties, events | ar, en | nothing | Corporate | Missing |
-| Investor relations | ar, en | nothing | Corporate | Out of scope, pending the owner's answer |
-| Governance and financial statements | ar, en | nothing | Corporate | Out of scope, pending the owner's answer |
+| Investor relations | ar, en | `/group` link to the group's own page | Corporate | Out of scope: linked outbound, nothing stored |
+| Governance and financial statements | ar, en | `/group` link to the group's own page | Corporate | Out of scope: linked outbound, nothing stored |
 | News | ar, en | nothing | Corporate | Missing |
 | Contact us, the branch directory | ar, en | `group.branches` block, rendered on `/group` | Corporate | Verified |
 | Contact us, the hotline 19071 | ar, en | `contact.hotline` setting | Corporate number, shown as the office's | Needs confirmation: it is the group's hotline, not a line that rings only in the office |
