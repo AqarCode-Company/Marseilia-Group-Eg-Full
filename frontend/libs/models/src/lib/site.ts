@@ -78,6 +78,8 @@ export interface SiteBootstrap {
   seo: SiteSeo;
   media: SiteMedia;
   content: SiteContentBlock[];
+  /** The languages the database can actually serve. English only appears once rows exist. */
+  availableLocales?: string[];
 }
 
 export interface ReferenceData {

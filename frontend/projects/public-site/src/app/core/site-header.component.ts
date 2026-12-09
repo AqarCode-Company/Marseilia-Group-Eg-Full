@@ -1,7 +1,7 @@
 
 import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { SiteBootstrapStore, ThemeService } from '@marseilia/content';
+import { LanguageService, SiteBootstrapStore, ThemeService } from '@marseilia/content';
 import { TooltipDirective } from '@marseilia/ui';
 import { AuthModalComponent } from './auth-modal.component';
 import { AccountService } from './account.service';
@@ -65,6 +65,17 @@ import { formatEgyptianPhone } from '@marseilia/util';
         </nav>
 
         <div class="ms-auto flex items-center gap-2">
+          @if (store.canSwitchLanguage()) {
+            <button
+              type="button"
+              class="btn-ghost px-2 text-sm font-semibold"
+              (click)="switchLanguage()"
+              [attr.aria-label]="language.isArabic() ? 'English version' : 'النسخة العربية'"
+              [appTooltip]="language.isArabic() ? 'English version' : 'النسخة العربية'"
+            >
+              {{ language.otherLabel() }}
+            </button>
+          }
           <button
             type="button"
             class="btn-ghost px-2"
@@ -204,7 +215,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
   `,
 })
 export class SiteHeaderComponent {
-  private readonly store = inject(SiteBootstrapStore);
+  readonly store = inject(SiteBootstrapStore);
   private readonly router = inject(Router);
   readonly theme = inject(ThemeService);
   readonly isDark = this.theme.isDark;
@@ -212,6 +223,7 @@ export class SiteHeaderComponent {
   readonly searchOpen = signal(false);
   readonly authOpen = signal(false);
   readonly account = inject(AccountService);
+  readonly language = inject(LanguageService);
   private readonly searchText = signal('');
   readonly siteName = this.store.siteName;
   readonly branchName = this.store.branchName;
@@ -259,6 +271,10 @@ export class SiteHeaderComponent {
   onEscape(): void {
     this.closeSearch();
     this.close();
+  }
+
+  switchLanguage(): void {
+    void this.store.switchLanguage(this.language.isArabic() ? 'en' : 'ar');
   }
 
   toggle(): void {

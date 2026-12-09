@@ -10,9 +10,10 @@ export class SiteApiService {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE_URL);
 
-  bootstrap(): Observable<SiteBootstrap> {
+  bootstrap(lang?: string): Observable<SiteBootstrap> {
+    const query = lang && lang !== 'ar' ? `?lang=${encodeURIComponent(lang)}` : '';
     return this.http
-      .get<SiteBootstrap>(`${this.base}/public/site`)
+      .get<SiteBootstrap>(`${this.base}/public/site${query}`)
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
   }
 

@@ -5,6 +5,18 @@
     <title>مرسيليا | عقارات للبيع والإيجار</title>
     <base href="/" />
     <script>
+      // The saved language, before the first paint: Arabic is the document default, so only an
+      // English choice has anything to apply.
+      (function () {
+        try {
+          if (localStorage.getItem('marseilia.lang') === 'en') {
+            document.documentElement.setAttribute('lang', 'en');
+            document.documentElement.setAttribute('dir', 'ltr');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script>
       // Set the theme before the first paint so a saved dark theme never flashes white.
       (function () {
         try {

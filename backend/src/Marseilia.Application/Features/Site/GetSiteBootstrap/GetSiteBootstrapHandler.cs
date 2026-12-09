@@ -75,7 +75,8 @@ public sealed record SiteBootstrapResponse(
     SiteFlagsResponse Flags,
     SiteSeoResponse Seo,
     SiteMediaResponse Media,
-    IReadOnlyList<SiteContentBlockResponse> Content);
+    IReadOnlyList<SiteContentBlockResponse> Content,
+    IReadOnlyList<string> AvailableLocales);
 
 /// <summary>
 /// The language the shell is being rendered in. Arabic when nothing is asked for, and the
@@ -108,11 +109,25 @@ public sealed class GetSiteBootstrapHandler(
 
         // One entry per block key in the language asked for, falling back to the Arabic block so a
         // page never renders a heading with nothing under it.
-        var blocks = (await content.GetPublishedAsync(cancellationToken))
+        var blockRows = (await content.GetPublishedAsync(cancellationToken)).ToList();
+        var blocks = blockRows
             .GroupBy(b => b.BlockKey, StringComparer.OrdinalIgnoreCase)
             .Select(g => ResolveBlock(g, locale))
             .OrderBy(b => b.BlockKey, StringComparer.Ordinal)
             .ToList();
+
+        // A language is only offered when the database actually holds something in it. The switch
+        // stays hidden rather than shown, because an English page built entirely of Arabic
+        // fallbacks reads worse than an Arabic page.
+        var availableLocales = new List<string> { Locales.Arabic };
+        var englishExists =
+            rows.Any(r => r.Locale == Locales.English && !string.IsNullOrWhiteSpace(r.ValueText))
+            || blockRows.Any(b => b.Locale == Locales.English
+                                  && (!string.IsNullOrWhiteSpace(b.Title) || !string.IsNullOrWhiteSpace(b.BodyHtml)));
+        if (englishExists)
+        {
+            availableLocales.Add(Locales.English);
+        }
 
         var response = new SiteBootstrapResponse(
             new SiteIdentityResponse(
@@ -166,7 +181,8 @@ public sealed class GetSiteBootstrapHandler(
                 Empty(Value(SiteSetting.Keys.HeroImageAlt)),
                 Empty(Value(SiteSetting.Keys.AboutImageUrl)),
                 Empty(Value(SiteSetting.Keys.OgImageUrl))),
-            blocks.Select(b => new SiteContentBlockResponse(b.BlockKey, b.Title, b.BodyHtml)).ToList());
+            blocks.Select(b => new SiteContentBlockResponse(b.BlockKey, b.Title, b.BodyHtml)).ToList(),
+            availableLocales);
 
         return Result<SiteBootstrapResponse>.Success(response);
     }

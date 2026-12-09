@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { SiteApiService } from '@marseilia/data-access';
 import { SiteBootstrap, SiteContentBlock, SiteMedia } from '@marseilia/models';
+import { LanguageService, SiteLanguage } from './language.service';
 
 /**
  * Loaded once before the first render (APP_INITIALIZER on the public site), so the
@@ -11,11 +12,16 @@ import { SiteBootstrap, SiteContentBlock, SiteMedia } from '@marseilia/models';
 @Injectable({ providedIn: 'root' })
 export class SiteBootstrapStore {
   private readonly api = inject(SiteApiService);
+  private readonly language = inject(LanguageService);
   private readonly _site = signal<SiteBootstrap | null>(null);
   private readonly _error = signal<string | null>(null);
 
   readonly site = this._site.asReadonly();
   readonly error = this._error.asReadonly();
+
+  /** The languages the API can actually serve. English appears here only once its rows exist. */
+  readonly availableLocales = computed(() => this._site()?.availableLocales ?? ['ar']);
+  readonly canSwitchLanguage = computed(() => this.availableLocales().includes('en'));
 
   readonly identity = computed(() => this._site()?.identity ?? null);
   readonly contact = computed(() => this._site()?.contact ?? null);
@@ -90,12 +96,21 @@ export class SiteBootstrapStore {
     }
   }
 
+  /** Switch language and refetch, so the page never mixes two languages from two responses. */
+  async switchLanguage(lang: SiteLanguage): Promise<void> {
+    if (lang === this.language.lang()) return;
+    this.language.set(lang);
+    this._site.set(null);
+    this._error.set(null);
+    await this.attempt();
+  }
+
   private inFlight?: Promise<void>;
 
   private attempt(): Promise<void> {
     this.inFlight ??= (async () => {
       try {
-        const site = await firstValueFrom(this.api.bootstrap());
+        const site = await firstValueFrom(this.api.bootstrap(this.language.lang()));
         this._site.set(site);
         this._error.set(null);
       } catch {
