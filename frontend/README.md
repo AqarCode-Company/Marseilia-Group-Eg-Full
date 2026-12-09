@@ -1,59 +1,103 @@
-# DreWeb
+# Marseilia frontend workspace
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Two Angular 22 applications and five shared libraries in one workspace.
 
-## Development server
+| Project | What it is | How it is served |
+| --- | --- | --- |
+| `projects/public-site` | The public real estate site: home, properties, property detail, projects, group, services, about, contact, sell-or-rent, request-property, privacy, terms | Server side rendered, with the static routes prerendered at build time |
+| `projects/dashboard` | The internal workspace: login, today, properties and media, CRM (leads, pipeline, inquiries), reports, settings | Single page application, no SSR |
+| `libs/ui` | Presentational components with no HTTP, routing or auth | Library |
+| `libs/models` | Shared contracts: API DTOs and the view models the apps render | Library |
+| `libs/data-access` | Typed HTTP clients, the API base URL token, interceptors, error mapping | Library |
+| `libs/content` | Theme, language and site bootstrap state | Library |
+| `libs/util` | Pure helpers: dates, formatting, phone numbers, validators | Library |
 
-To start a local development server, run:
+The dependency direction, the ownership of each area and the rules that are enforced are in
+[`docs/frontend-architecture.md`](../docs/frontend-architecture.md).
 
-```bash
-ng serve
-```
+## Prerequisites
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node 22.22 or newer, npm 10 or newer.
+- The API running and reachable. The browser build asks its own origin for `/api/v1`, and the
+  SSR server reads `MARSEILIA_API_URL`. There is no dev proxy in `angular.json` yet, so a local
+  run needs the API behind the same origin as the dev server, or a proxy entry added to the
+  `serve` target.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Install
 
 ```bash
-ng build
+npm ci
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Run
 
 ```bash
-ng test
+npm start -- --port 4200                    # public site, with SSR
+npx ng serve dashboard --port 4300          # dashboard
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+## Build
 
 ```bash
-ng e2e
+npm run build:public      # SSR bundle plus the prerendered routes
+npm run build:dashboard   # static SPA bundle
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+`npm run build:public` prerenders the static routes listed in
+`projects/public-site/src/app/app.routes.server.ts`. Set `MARSEILIA_API_URL` when building or the
+prerendered HTML goes out without the contact details and identity values. Routes that depend on
+live inventory (`/properties`, `/property/:slug`, `/projects`, `/projects/:slug`,
+`/sell-or-rent`, `/request-property`) are rendered on the server per request instead.
 
-## Additional Resources
+Serving the built site:
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+npm run serve:ssr:public-site     # node dist/public-site/server/server.mjs, port 4000 or $PORT
+```
+
+The SSR server rejects a `Host` header it does not allow, so a local check goes through
+`http://localhost:4000` rather than a bare IP.
+
+## Test and lint
+
+```bash
+npm run lint          # ESLint plus the import boundary check
+npm run test:web      # ng test --watch=false
+npm run e2e           # Playwright: responsive, RTL/LTR and axe matrix
+npm run e2e:baseline  # regenerate the screenshot baselines
+```
+
+Unit specs sit beside the file they test as `<name>.spec.ts`. The matrix covers nine public
+routes in four projects (RTL and LTR, light and dark) at 390, 768 and 1440 pixels; the details
+are in `e2e/`.
+
+## Styling, themes and direction
+
+- One token file: `tokens.css`, imported by both apps. It holds the palette, the light and dark
+  mappings, the type scale, radii, motion and the shared component classes (`.btn-*`, `.field`,
+  `.card`, `.chip`, `.section`).
+- Arabic is the document default: `lang="ar" dir="rtl"` in `index.html`. The language service in
+  `libs/content` switches to English and LTR from the saved choice, applied before the first
+  paint by the inline script in each `index.html`.
+- The theme is applied the same way, from the saved choice, the system preference or a
+  `?theme=dark` query parameter.
+- Layout uses logical properties (`ms-`, `me-`, `ps-`, `pe-`, `border-s`) so one rule serves both
+  directions. Numbers and phone numbers are isolated in `<bdi class="numeric">`.
+
+## Where to add things
+
+| You are adding | Put it in |
+| --- | --- |
+| A route | `projects/<app>/src/app/features/<feature>/<name>.page.ts`, registered in that app's routes |
+| A feature-only component | Beside the page that uses it |
+| A component both apps need | `libs/ui`, exported from `libs/ui/src/public-api.ts` |
+| An HTTP call | A service in `libs/data-access` returning a typed `Observable` |
+| A shared type | `libs/models` |
+| A pure helper | `libs/util`, with a spec beside it |
+| A test | Beside the file it tests, as `<name>.spec.ts` |
+
+## Further reading
+
+- [Frontend architecture and boundaries](../docs/frontend-architecture.md)
+- [Root README](../README.md) for the solution, the database and the API
+- `libs/*/README.md` for each library's contract

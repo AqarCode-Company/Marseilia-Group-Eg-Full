@@ -1,64 +1,68 @@
-# Ui
+# @marseilia/ui
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+The presentational component library shared by the public site and the dashboard.
 
-## Code scaffolding
+## What belongs here
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+A component that renders and emits, with no HTTP, no routing assumptions, no authentication
+state and no business rules. Data comes in through typed inputs, intent goes out through
+outputs. If a component needs the API, it takes the data as an input instead.
 
-```bash
-ng generate component component-name
+A component belongs here when at least two real screens use it. A widget that only the property
+list needs stays in that feature.
+
+## Public API
+
+`libs/ui/src/public-api.ts` is the only entry point. Nothing outside this library imports from
+`libs/ui/src/lib/*` directly, and `npm run lint` fails if it does.
+
+| Export | What it does |
+| --- | --- |
+| `PropertyCardComponent` | One property summary: image, price, area, bedrooms, reference code |
+| `VerificationBadgeComponent` | The small honesty label for a value that is not confirmed |
+| `WhatsAppButtonComponent` | A WhatsApp link that normalises the number before it builds the URL |
+| `EmptyStateComponent` | Title, message and projected actions for an empty list |
+| `SkeletonComponent` | A loading placeholder at a given height |
+| `DropdownComponent` | The product's one dropdown: panel, chevron, keyboard behaviour |
+| `RevealDirective` | Entrance animation on scroll, skipped under `prefers-reduced-motion` |
+| `CountUpDirective` | Counts a figure up once it scrolls into view |
+| `TooltipDirective` | The accessible title/hint treatment |
+
+## Usage
+
+```ts
+import { EmptyStateComponent } from '@marseilia/ui';
+
+@Component({
+  imports: [EmptyStateComponent],
+  template: `
+    <marseilia-empty-state title="لا توجد نتائج" message="جرّب فلاتر تانية">
+      <a routerLink="/properties" class="btn-primary">كل العقارات</a>
+    </marseilia-empty-state>
+  `,
+})
+export class Example {}
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Conventions
+
+- Standalone components, `ChangeDetectionStrategy.OnPush`, signal inputs and outputs.
+- Semantic HTML first. ARIA only where native semantics cannot express the state.
+- Visible focus, a real accessible name, and keyboard operation for anything interactive.
+- Logical properties for RTL and LTR: `ms-`, `me-`, `ps-`, `pe-`, never `left` or `right`.
+- Colours and spacing come from the shared tokens in `frontend/tokens.css`, never a literal.
+
+## Tests
 
 ```bash
-ng generate --help
+npx ng test ui --watch=false
 ```
 
-## Building
+Specs sit beside each component. They cover the default and set states, and the behaviour that
+can regress without a browser, such as which statuses render a badge at all.
 
-To build the library, run:
+## Known gaps
 
-```bash
-ng build ui
-```
-
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
-
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-
-   ```bash
-   cd dist/ui
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+There is no button, field, dialog, tabs or pagination primitive yet, so the apps use the `.btn-*`
+and `.field` classes directly. The auth modal in the public site is a hand-written dialog. Those
+are recorded in `docs/frontend-architecture.md` under known exceptions.

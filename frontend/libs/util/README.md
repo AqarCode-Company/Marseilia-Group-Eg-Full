@@ -1,64 +1,39 @@
-# Util
+# @marseilia/util
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Pure functions used by both applications. No Angular services, no state, no side effects.
 
-## Code scaffolding
+## What belongs here
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Module | Responsibility |
+| --- | --- |
+| `format.ts` | Numbers, prices, areas, bedrooms, bathrooms and rent periods, in Arabic |
+| `date.ts` | Arabic dates and times, the relative form ("اليوم", "بعد 5 يوم"), and a local-safe ISO date |
+| `phone.ts` | Egyptian phone normalisation, formatting, the mobile and landline checks, and the WhatsApp URL |
+| `validators.ts` | The Angular validators the forms share, plus the Arabic message for a validation error |
 
-```bash
-ng generate component component-name
+## Rules
+
+- A function here takes values and returns a value. If it needs `inject`, it belongs in a service.
+- Formatting that both the site and the dashboard print lives here, so a price cannot be
+  formatted two ways. Templates still wrap a number in `<bdi class="numeric">`, because a currency
+  suffix jumps sides in RTL without isolation.
+- No hardcoded country data beyond what the product supports today. The phone helpers are
+  Egyptian only.
+
+## Usage
+
+```ts
+import { formatPrice, normalizeEgyptianPhone } from '@marseilia/util';
+
+formatPrice(1_250_000);                    // "١٬٢٥٠٬٠٠٠ ج.م"
+normalizeEgyptianPhone('0106 667 5512');   // "+201066675512"
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Tests
 
 ```bash
-ng generate --help
+npx ng test util --watch=false
 ```
 
-## Building
-
-To build the library, run:
-
-```bash
-ng build util
-```
-
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
-
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-
-   ```bash
-   cd dist/util
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Every exported function has a spec beside it, including the edge cases: an empty value, an
+unparseable value, and the calendar day a date field must not shift.

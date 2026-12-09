@@ -1,64 +1,38 @@
-# Content
+# @marseilia/content
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+The state every screen depends on before it can render: who the company is, which language the
+visitor reads, and which theme they chose.
 
-## Code scaffolding
+## What belongs here
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| Export | Responsibility |
+| --- | --- |
+| `SiteBootstrapStore` | Loads `/api/v1/public/site` once and exposes the identity, the contact values, the published content blocks and the flags |
+| `LanguageService` | The saved language, the `lang` and `dir` attributes, and the switch between Arabic and English |
+| `ThemeService` | The saved theme, the system preference and the `?theme=` override |
+| `verification.ts` | `VERIFICATION_LABELS`, `isPublishable` and `verificationHint`: the rule that an unconfirmed fact is labelled or hidden, never presented as fact |
 
-```bash
-ng generate component component-name
+## Rules
+
+- The bootstrap is loaded in `provideAppInitializer`, so the header cannot flash an empty phone
+  number and the SSR HTML carries the real values.
+- A value that is missing is a valid state: the screen draws a token-based surface or hides the
+  block. Nothing here invents a placeholder.
+- The language and theme are applied before the first paint by the inline script in each
+  `index.html`. The services own the same keys (`marseilia.lang`, `marseilia.theme`), so the two
+  cannot disagree.
+- No page copy lives here. Copy comes from the API as content blocks.
+
+## Usage
+
+```ts
+const store = inject(SiteBootstrapStore);
+readonly phone = store.hotline;
+readonly intro = store.block('about.intro');
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Tests
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the library, run:
-
-```bash
-ng build content
-```
-
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
-
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-
-   ```bash
-   cd dist/content
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The pure parts (`verification.ts`) are tested directly. The stores are exercised through the
+pages that consume them and through the Playwright matrix, which runs each route in both
+directions and both themes.

@@ -1,64 +1,39 @@
-# DataAccess
+# @marseilia/data-access
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Every HTTP call the frontend makes, and nothing else.
 
-## Code scaffolding
+## What belongs here
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+One service per API area: `PropertiesApiService`, `InquiriesApiService`, `SettingsApiService`,
+`AdminApiService`, `AuthApiService`, `SiteApiService`. Each one builds its URLs from
+`API_BASE_URL`, returns a typed `Observable`, and maps errors through `api-error.mapper.ts` so a
+screen never parses a status code itself.
 
-```bash
-ng generate component component-name
+## Rules
+
+- No component builds a URL or reads a base address. It calls a method here.
+- No UI state, no templates, no routing. A service returns data or an error.
+- `API_BASE_URL` is provided once per application: `/api/v1` in the browser, and
+  `MARSEILIA_API_URL` on the SSR server (see `app.config.server.ts`).
+- Interceptors live with the app that needs them (the dashboard has auth, loading and unsaved
+  changes); this library only carries the shared error mapping.
+
+## Public API
+
+```ts
+import { PropertiesApiService } from '@marseilia/data-access';
+
+export class Example {
+  private readonly api = inject(PropertiesApiService);
+  readonly page = toSignal(this.api.search({ listingType: 'sale', page: 1 }));
+}
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+`http-params.ts` holds the helper that turns a filter object into query parameters and drops the
+empty ones, so two screens cannot serialise the same filter differently.
 
-```bash
-ng generate --help
-```
+## Tests
 
-## Building
-
-To build the library, run:
-
-```bash
-ng build data-access
-```
-
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
-
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-
-   ```bash
-   cd dist/data-access
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The mapping helpers are pure and can be tested directly. Services are exercised through the
+integration tests in `backend/tests/Marseilia.Api.IntegrationTests` and through the Playwright
+matrix, which serves a fixture API.
