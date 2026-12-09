@@ -227,10 +227,10 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
  ('flags.identityConfirmed',      'flags',    N'false',              'boolean', 1, 'Confirmed',  N'مفتاح إخفاء كل ما هو غير مؤكد'),
  ('flags.showPrices',             'flags',    N'false',              'boolean', 1, 'Confirmed',  N'السعر عند الطلب حتى يثبت العكس'),
  ('flags.showProjects',           'flags',    N'false',              'boolean', 1, 'Confirmed',  N'المشاريع مخفية لحد تأكيد العلاقة'),
- ('media.heroImageUrl',           'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة الهيرو: فاضي يعني السطح البراندي المرسوم من التوكنز'),
- ('media.heroImageAlt',           'media',    NULL,                  'string',  1, 'Confirmed',  N'نص بديل لصورة الهيرو'),
- ('media.aboutImageUrl',          'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة صفحة عن مرسيليا'),
- ('media.ogImageUrl',             'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة المشاركة على السوشيال (١٢٠٠×٦٣٠)'),
+ ('media.heroImageUrl',           'media',    N'/img/hero-beach5.webp',                  'string',  1, 'Confirmed',  N'صورة الهيرو: فاضي يعني السطح البراندي المرسوم من التوكنز'),
+ ('media.heroImageAlt',           'media',    N'مرسيليا بيتش ٥، الساحل الشمالي',                  'string',  1, 'Confirmed',  N'نص بديل لصورة الهيرو'),
+ ('media.aboutImageUrl',          'media',    N'/img/about-florence.webp',                  'string',  1, 'Confirmed',  N'صورة صفحة عن مرسيليا'),
+ ('media.ogImageUrl',             'media',    N'/img/hero-beach5.webp',                  'string',  1, 'Confirmed',  N'صورة المشاركة على السوشيال (١٢٠٠×٦٣٠)'),
  ('seo.siteName',                 'seo',      N'مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء'),
  ('seo.titleSuffix',              'seo',      N'| مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'لاحقة عنوان الصفحة');
 
@@ -251,6 +251,32 @@ INSERT INTO dbo.ContentBlocks (BlockKey, Locale, Title, BodyHtml, IsPublished, V
             
             IF NOT EXISTS (SELECT 1 FROM dbo.NumberSequences)
             INSERT INTO dbo.NumberSequences (Name, NextValue) VALUES ('property_reference', 1001), ('inquiry_reference', 1);
+
+/* The group inventory blocks and the two slogan variants, guarded per key, same as the seed script. */
+/* The three inventory blocks. Guarded per key, so an existing ContentBlocks table still gets them. */
+INSERT INTO dbo.ContentBlocks (BlockKey, Locale, Title, BodyHtml, IsPublished, VerificationStatus, UpdatedAtUtc)
+SELECT v.BlockKey, N'ar', v.Title, v.BodyHtml, 1, N'Confirmed', SYSUTCDATETIME()
+  FROM (VALUES
+        (N'group.projects', N'مشروعات مجموعة مرسيليا',
+         N'<p>المشروعات اللي مجموعة مرسيليا منشوراها على موقعها الرسمي، بالموقع والمساحة زي ما مكتوبين هناك. دي مشروعات المجموعة، ومش عقارات معروضة للبيع من مكتب المحلة.</p><h3>مشروعات حالية</h3><ul><li><strong>مرسيليا بيتش 5</strong> - رأس الحكمة، الكيلو 210 على الساحل الشمالي. المشروع على مساحة 140 فداناً، وبأكثر من 500 متر مطلة على البحر. مرافقه: حمامات سباحة، نهر هادئ، شاطئ خاص، مسجد، مركز تسوق، فندق عالمي، بيتش كلوب، منطقة رياضية، أنظمة أمن وسلامة، وخدمات صيانة.</li><li><strong>حياة مرسيليا</strong> - الإسكندرية، تقاطع شارع مصطفى كامل مع الطريق الدولي الساحلي. أول مدينة رأسية، ونسبة المباني فيها لا تتعدى 60٪. مرافقه: مسجد، مركز تسوق، فندق، عيادة طبية، جيم وسبا، جراج خاص، مداخل فندقية، وخدمات غسيل وتنظيف وتوصيل وتموين وصيانة.</li><li><strong>جولدن يارد</strong> - قلب العاصمة الإدارية الجديدة. مرافقه: حمامات سباحة، نادي رياضي، مركز تسوق، مساحات خضراء، تراك للجرى، حديقة للعائلة، ومنطقة ألعاب للأطفال.</li><li><strong>كاسكاديا</strong> - 124.5 كم غرب الإسكندرية.</li><li><strong>شاطئ مرسيليا 5</strong> - رأس الحكمة، على طريق الإسكندرية - مطروح.</li></ul><h3>إنجازات ومشروعات سابقة</h3><ul><li><strong>مرسيليا بيتش 4</strong> - خليج سيدي عبد الرحمن، 124.5 كم غرب الإسكندرية و24 كم غرب العلمين، على مساحة 140 فداناً. مرافقه: حمامات سباحة، حاجز أمواج، شاطئ خاص، مسجد، مركز تسوق، شقق فندقية، كافيهات ومطاعم، منطقة رياضية، وأمن وحراسة.</li><li><strong>مرسيليا بوكيه</strong> - الكيلو 75 على طريق الإسكندرية - مطروح. مرافقه: حمامات سباحة، إطلالة مباشرة على البحر، سوبر ماركت، كافيتيريا، مساحات خضراء، ومنطقة ألعاب للأطفال.</li><li><strong>منتجع مرسيليا علم الروم</strong> - مرسى مطروح، 290 كم غرب الإسكندرية و429 كم من القاهرة. مرافقه: حمامات سباحة، شاطئ خاص، شقق فندقية، خدمات فندقية، كافيهات ومطاعم، أكوا بارك، منطقة رياضية، مسجد، وخدمات صيانة.</li><li><strong>منتجع بلو باي آسيا</strong> - العين السخنة، 58 فداناً، 140 كم من القاهرة عبر طريق القاهرة - العين السخنة. مرافقه: إطلالة مباشرة على البحر، بحيرة صناعية، شلالات مياه، مغامرات في الغابة، أكوا بارك، نادي صحي، مركز تسوق، خدمات فندقية، كافيهات ومطاعم، ومنطقة تصوير.</li><li><strong>فلورنس ميجا مول</strong> - جوه مشروع مرسيليا فلورنسا المنتزه في الإسكندرية، على شارع الملك. فيه: هايبر ماركت، محلات تجارية، منطقة مطاعم وكافيهات ومطاعم فاخرة، سينما، وفندق.</li><li><strong>مرسيليا فلورانس المنتزه</strong> - الإسكندرية، شارع الملك بجوار قصر وحدائق المنتزه، 3 دقائق من الكورنيش. مرافقه: مول تجاري، هايبر ماركت، سينمات، فندق، مسجد، حمامات سباحة، صيدلية ومركز طبي، قاعة احتفالات ومؤتمرات، وأمن وخدمات صيانة.</li><li><strong>مرسيليا لاند العلمين</strong> - الكيلو 107 على طريق الإسكندرية - مطروح، 159,600 متر مربع، والمساحات الخضراء 80٪ من المساحة. مرافقه: مول تجاري، موتيل، أكوا بارك، بحيرة صناعية، نافورة راقصة، حمامات سباحة، منطقة رياضية، ومنطقة ألعاب للأطفال.</li><li><strong>مولات مرسيليا - الساحل الشمالي</strong>: مول مرسيليا لاند عند الكيلو 73 بيخدم أكتر من 881 أسرة في مرسيليا بيتش 2، ومول مرسيليا بيتش 3 عند الكيلو 71 بيخدم أكتر من 706 أسرة. فيها محلات تجارية وكافيهات ومطاعم وأمن وحراسة.</li></ul>'),
+        (N'group.branches', N'فروع مجموعة مرسيليا',
+         N'<p>فروع مجموعة مرسيليا زي ما هي منشورة على موقعها الرسمي. دي فروع المجموعة، ومكتب المحلة الكبرى مش واحد منهم.</p><ul><li><strong>الإسكندرية (الفرع الرئيسي)</strong>: 17 شارع سوريا، فوق البنك التجاري الدولي (CIB)، رشدي. تليفون 03 5414202 / 03 5414203 / 03 5414204، موبايل 01001772467، فاكس 03 5414205.</li><li><strong>القاهرة - مصر الجديدة</strong>: 154 شارع العروبة. تليفون 02 24199213 / 02 24199215، موبايل 01000074712.</li><li><strong>القاهرة - الشيخ زايد</strong>: طريق وصلة دهشور، بيفرلي هيلز، ذا ستريب مول، متجر F11. تليفون 02 38863820 / 02 38863821، موبايل 01061111137.</li><li><strong>القاهرة - التجمع</strong>: 76 شارع جامع الدول العربية، فوق المصرف المتحد. تليفون 02 33365102 / 02 33352198، موبايل 01002590278.</li><li><strong>المملكة العربية السعودية - جدة</strong>: الموقع منشور على الخريطة عند إحداثيات 21.521561, 39.156177، ومفيش عنوان أو تليفون منشور.</li></ul><p>الخط الساخن للمجموعة: 19071.</p>'),
+        (N'group.companies', N'شركات مجموعة مرسيليا',
+         N'<p>شركات مجموعة مرسيليا زي ما هي معرّفة على موقع المجموعة.</p><ul><li><strong>مرسيليا للاستثمار العقاري ش.م.م</strong>: شركة مساهمة مصرية، اتبنت برؤية مستقبلية لحاجات المجتمع ومتطلبات نموه وبخبرات في مجال الاستثمار العقاري.</li><li><strong>مرسيليا تورز</strong>: بوابتك السياحية لاكتشاف العالم، ببرامج سياحية متنوعة.</li><li><strong>مرسيليا بيتش للاستثمار السياحي ش.م.م</strong>: القائمة على إدارة سلسلة فنادق المجموعة والإدارة الفندقية لوحدات العملاء، وإدارة القرى والمنتجعات السياحية.</li><li><strong>مرسيليا لإدارة الأصول</strong>.</li><li><strong>أهداف للتنمية والمشروعات السياحية</strong>: خبرة طويلة في مجال الأغذية والمشروبات.</li><li><strong>البنيان المرصوص - المسؤولية الاجتماعية</strong>: مؤسسة خيرية تابعة للمجموعة.</li><li><strong>مدينة عمر سعادة</strong>: مدينة لرعاية متحدي الإعاقة وخدمتهم تعليمياً وطبياً وتأهيلياً.</li><li><strong>فندق ايسترن المنتزه</strong>.</li></ul>')
+       ) AS v (BlockKey, Title, BodyHtml)
+ WHERE NOT EXISTS (SELECT 1 FROM dbo.ContentBlocks c WHERE c.BlockKey = v.BlockKey AND c.Locale = N'ar');
+
+/* The two slogan variants, same guard. */
+INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr, UpdatedAtUtc)
+SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.VerificationStatus, v.DescriptionAr, SYSUTCDATETIME()
+  FROM (VALUES
+        (N'identity.groupSloganAltAr', N'identity', N'نشيّد لنبني حياة', N'string', 1, N'Confirmed',
+         N'صيغة تانية لنفس الشعار كما هي مكتوبة على الصفحة الرئيسية للموقع الرسمي'),
+        (N'identity.groupTaglineAr', N'identity', N'اعثر على منزل أحلامك', N'string', 1, N'Confirmed',
+         N'عنوان الهيرو على الصفحة الرئيسية للموقع الرسمي، مش شعار مسجل')
+       ) AS v (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
+ WHERE NOT EXISTS (SELECT 1 FROM dbo.SiteSettings s WHERE s.SettingKey = v.SettingKey);
+
 ");
         }
 

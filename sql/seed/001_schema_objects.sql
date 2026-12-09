@@ -219,10 +219,10 @@ INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPub
  ('flags.identityConfirmed',      'flags',    N'false',              'boolean', 1, 'Confirmed',  N'مفتاح إخفاء كل ما هو غير مؤكد', SYSUTCDATETIME()),
  ('flags.showPrices',             'flags',    N'false',              'boolean', 1, 'Confirmed',  N'السعر عند الطلب حتى يثبت العكس', SYSUTCDATETIME()),
  ('flags.showProjects',           'flags',    N'false',              'boolean', 1, 'Confirmed',  N'المشاريع مخفية لحد تأكيد العلاقة', SYSUTCDATETIME()),
- ('media.heroImageUrl',           'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة الهيرو: فاضي يعني السطح البراندي المرسوم من التوكنز', SYSUTCDATETIME()),
- ('media.heroImageAlt',           'media',    NULL,                  'string',  1, 'Confirmed',  N'نص بديل لصورة الهيرو', SYSUTCDATETIME()),
- ('media.aboutImageUrl',          'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة صفحة عن مرسيليا', SYSUTCDATETIME()),
- ('media.ogImageUrl',             'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة المشاركة على السوشيال (١٢٠٠×٦٣٠)', SYSUTCDATETIME()),
+ ('media.heroImageUrl',           'media',    N'/img/hero-beach5.webp', 'string', 1, 'Confirmed', N'صورة الهيرو من موقع المجموعة', SYSUTCDATETIME()),
+ ('media.heroImageAlt',           'media',    N'مرسيليا بيتش ٥، الساحل الشمالي', 'string', 1, 'Confirmed', N'نص بديل لصورة الهيرو', SYSUTCDATETIME()),
+ ('media.aboutImageUrl',          'media',    N'/img/about-florence.webp', 'string', 1, 'Confirmed', N'صورة صفحة عن مرسيليا', SYSUTCDATETIME()),
+ ('media.ogImageUrl',             'media',    N'/img/hero-beach5.webp', 'string', 1, 'Confirmed', N'صورة المشاركة على السوشيال (١٢٠٠×٦٣٠)', SYSUTCDATETIME()),
  ('seo.siteName',                 'seo',      N'مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء', SYSUTCDATETIME()),
  ('seo.titleSuffix',              'seo',      N'| مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'لاحقة عنوان الصفحة', SYSUTCDATETIME());
 

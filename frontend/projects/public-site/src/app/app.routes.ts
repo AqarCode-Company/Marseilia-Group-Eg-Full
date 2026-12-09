@@ -25,6 +25,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/projects/projects.routes').then((m) => m.PROJECT_ROUTES),
   },
   {
+    path: 'group',
+    loadComponent: () => import('./features/group/group.page').then((m) => m.GroupPage),
+    title: 'مرسيليا جروب',
+    data: { description: 'مشاريع وشركات وفروع مرسيليا جروب، وموقع فرع المحلة الكبرى منها.' },
+  },
+  {
     path: 'services',
     loadComponent: () => import('./features/services/services.page').then((m) => m.ServicesPage),
     title: 'خدماتنا',

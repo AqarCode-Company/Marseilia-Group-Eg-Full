@@ -85,7 +85,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
                 <p class="max-w-sm font-display text-lg font-bold leading-relaxed text-white">{{ addressFull() }}</p>
               }
               @if (plusCode()) {
-                <p class="text-xs text-ink-200">
+                <p class="text-xs text-white/75">
                   بلك كود <bdi class="numeric">{{ plusCode() }}</bdi>
                 </p>
               }

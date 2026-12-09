@@ -4,12 +4,29 @@
     <meta charset="utf-8" />
     <title>مرسيليا المحلة الكبرى | عقارات للبيع والإيجار</title>
     <base href="/" />
+    <script>
+      // Set the theme before the first paint so a saved dark theme never flashes white.
+      (function () {
+        try {
+          var saved = localStorage.getItem('marseilia.theme');
+          var forced = /[?&]theme=(dark|light)/.exec(window.location.search);
+          var mode = forced
+            ? forced[1]
+            : (saved === 'dark' || saved === 'light'
+              ? saved
+              : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+          document.documentElement.setAttribute('data-theme', mode);
+          document.documentElement.style.colorScheme = mode;
+        } catch (e) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#3D3832" />
     <meta name="description" content="مرسيليا جروب - فرع المحلة الكبرى. عقارات للبيع والإيجار في المحلة الكبرى والغربية." />
     <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/cairo-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

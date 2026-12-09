@@ -34,7 +34,7 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
             <span class="pointer-events-none absolute inset-3 rounded-xs border border-accent-500/40" aria-hidden="true"></span>
             <div class="relative space-y-0.5">
               <p class="font-display text-2xl font-bold text-white">{{ typeLabel() }}</p>
-              <p class="text-xs text-ink-300">كود <bdi class="numeric">{{ property().referenceCode }}</bdi></p>
+              <p class="text-xs text-white/65">كود <bdi class="numeric">{{ property().referenceCode }}</bdi></p>
             </div>
           </div>
         }

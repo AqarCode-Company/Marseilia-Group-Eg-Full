@@ -40,6 +40,12 @@ import { VerificationBadgeComponent } from '@marseilia/ui';
                 <dd class="font-semibold text-ink-900">{{ linkedProject() }}</dd>
               </div>
             }
+            <div class="flex flex-wrap items-center justify-between gap-2 p-4">
+              <dt class="text-ink-600">المجموعة</dt>
+              <dd>
+                <a routerLink="/group" class="font-semibold text-accent-700 hover:underline">مشاريع وشركات وفروع مرسيليا جروب</a>
+              </dd>
+            </div>
             @if (groupWebsite()) {
               <div class="flex flex-wrap items-center justify-between gap-2 p-4">
                 <dt class="text-ink-600">موقع المجموعة</dt>
@@ -60,7 +66,7 @@ import { VerificationBadgeComponent } from '@marseilia/ui';
             <div class="brand-pattern frame-gold relative flex aspect-[4/3] flex-col justify-end p-6">
               <p class="eyebrow text-accent-300">مرسيليا · المحلة الكبرى</p>
               <p class="mt-2 font-display text-2xl font-bold text-white">فرع المحلة الكبرى</p>
-              <p class="mt-1 text-sm text-ink-200">شارع شكري القواتلي، فوق البنك العربي الأفريقي الدولي</p>
+              <p class="mt-1 text-sm text-white/75">شارع شكري القواتلي، فوق البنك العربي الأفريقي الدولي</p>
             </div>
           }
 

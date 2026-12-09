@@ -52,6 +52,8 @@ public sealed class SiteSetting
         public const string ServicesAr = "identity.servicesAr";
         public const string CategoryAr = "identity.categoryAr";
         public const string LinkedProjectAr = "identity.linkedProjectAr";
+        public const string GroupSloganAltAr = "identity.groupSloganAltAr";
+        public const string GroupTaglineAr = "identity.groupTaglineAr";
 
         public const string PhoneMobileAlt = "contact.phoneMobileAlt";
         public const string PhoneMobileAlt2 = "contact.phoneMobileAlt2";

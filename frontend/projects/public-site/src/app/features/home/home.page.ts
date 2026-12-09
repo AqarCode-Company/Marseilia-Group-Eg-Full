@@ -27,7 +27,7 @@ import { SeoService } from '../../shared/seo.service';
           <h1 class="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight text-white sm:text-5xl">
             {{ heroTitle() }}
           </h1>
-          <div class="mt-5 max-w-2xl text-lg text-ink-100 [&_p]:m-0" [innerHTML]="heroBody()"></div>
+          <div class="mt-5 max-w-2xl text-lg text-white/85 [&_p]:m-0" [innerHTML]="heroBody()"></div>
 
           <form class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" (submit)="search($event)">
             <label class="sr-only" for="home-q">بتدور على إيه؟</label>
@@ -46,18 +46,18 @@ import { SeoService } from '../../shared/seo.service';
             <a
               routerLink="/properties"
               [queryParams]="{ listingType: 'sale' }"
-              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-ink-100 transition-colors hover:border-accent-400 hover:text-white"
+              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
               >عقارات للبيع</a
             >
             <a
               routerLink="/properties"
               [queryParams]="{ listingType: 'rent' }"
-              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-ink-100 transition-colors hover:border-accent-400 hover:text-white"
+              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
               >عقارات للإيجار</a
             >
             <a
               routerLink="/sell-or-rent"
-              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-ink-100 transition-colors hover:border-accent-400 hover:text-white"
+              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
               >اعرض عقارك</a
             >
           </div>

@@ -9,7 +9,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <footer class="mt-16 border-t border-ink-200 bg-brand-900 text-ink-100">
+    <footer class="mt-16 border-t border-ink-200 bg-brand-900 text-white/85">
       <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div class="space-y-3">
           <div class="flex items-center gap-2.5">
@@ -21,56 +21,56 @@ import { formatEgyptianPhone } from '@marseilia/util';
             <span class="font-display text-lg font-bold text-white">مرسيليا</span>
           </div>
           @if (relation()) {
-            <p class="text-sm text-ink-200">{{ relation() }}</p>
+            <p class="text-sm text-white/75">{{ relation() }}</p>
           }
           @if (services()) {
-            <p class="text-xs leading-relaxed text-ink-300">{{ services() }}</p>
+            <p class="text-xs leading-relaxed text-white/65">{{ services() }}</p>
           }
         </div>
 
         <nav aria-label="روابط الموقع" class="space-y-2 text-sm">
           <p class="font-semibold text-white">الموقع</p>
-          <a routerLink="/properties" class="block text-ink-200 hover:text-accent-300">العقارات</a>
-          <a routerLink="/projects" class="block text-ink-200 hover:text-accent-300">المشاريع</a>
-          <a routerLink="/services" class="block text-ink-200 hover:text-accent-300">خدماتنا</a>
-          <a routerLink="/sell-or-rent" class="block text-ink-200 hover:text-accent-300">اعرض عقارك</a>
-          <a routerLink="/about" class="block text-ink-200 hover:text-accent-300">عن مرسيليا</a>
+          <a routerLink="/properties" class="block text-white/75 hover:text-accent-300">العقارات</a>
+          <a routerLink="/projects" class="block text-white/75 hover:text-accent-300">المشاريع</a>
+          <a routerLink="/services" class="block text-white/75 hover:text-accent-300">خدماتنا</a>
+          <a routerLink="/sell-or-rent" class="block text-white/75 hover:text-accent-300">اعرض عقارك</a>
+          <a routerLink="/about" class="block text-white/75 hover:text-accent-300">عن مرسيليا</a>
         </nav>
 
         <div class="space-y-2 text-sm">
           <p class="font-semibold text-white">تواصل</p>
           @if (hotline()) {
-            <a [href]="'tel:' + hotline()" class="block text-ink-200 hover:text-accent-300">
+            <a [href]="'tel:' + hotline()" class="block text-white/75 hover:text-accent-300">
               الخط الساخن <bdi class="numeric">{{ hotline() }}</bdi>
             </a>
           }
           @for (number of mobiles(); track number) {
-            <a [href]="'tel:' + number" class="block text-ink-200 hover:text-accent-300">
+            <a [href]="'tel:' + number" class="block text-white/75 hover:text-accent-300">
               <bdi class="numeric">{{ format(number) }}</bdi>
             </a>
           }
           @if (landline()) {
-            <a [href]="'tel:' + landline()" class="block text-ink-200 hover:text-accent-300">
+            <a [href]="'tel:' + landline()" class="block text-white/75 hover:text-accent-300">
               <bdi class="numeric">{{ landline() }}</bdi>
             </a>
           }
           @if (email()) {
-            <a [href]="'mailto:' + email()" class="block text-ink-200 hover:text-accent-300">
+            <a [href]="'mailto:' + email()" class="block text-white/75 hover:text-accent-300">
               <bdi>{{ email() }}</bdi>
             </a>
           }
           @if (addressFull()) {
-            <p class="text-ink-300">{{ addressFull() }}</p>
+            <p class="text-white/65">{{ addressFull() }}</p>
           }
           @if (hours()) {
-            <p class="text-ink-300">{{ hours() }}</p>
+            <p class="text-white/65">{{ hours() }}</p>
           }
         </div>
 
         <div class="space-y-2 text-sm">
           <p class="font-semibold text-white">قانوني</p>
-          <a routerLink="/privacy" class="block text-ink-200 hover:text-accent-300">سياسة الخصوصية</a>
-          <a routerLink="/terms" class="block text-ink-200 hover:text-accent-300">الشروط والأحكام</a>
+          <a routerLink="/privacy" class="block text-white/75 hover:text-accent-300">سياسة الخصوصية</a>
+          <a routerLink="/terms" class="block text-white/75 hover:text-accent-300">الشروط والأحكام</a>
           @if (groupWebsite()) {
             <a [href]="groupWebsite()" target="_blank" rel="noopener" class="block text-accent-300 hover:text-accent-200">
               <bdi>marseiliagp.com</bdi>
@@ -80,7 +80,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
       </div>
 
       <div class="border-t border-white/10">
-        <div class="container-page flex flex-wrap items-center justify-between gap-2 py-4 text-xs text-ink-400">
+        <div class="container-page flex flex-wrap items-center justify-between gap-2 py-4 text-xs text-white/55">
           <p>© {{ year }} مرسيليا جروب – فرع المحلة الكبرى</p>
           @if (groupWebsite()) {
             <a [href]="groupWebsite()" target="_blank" rel="noopener" class="hover:text-accent-300">

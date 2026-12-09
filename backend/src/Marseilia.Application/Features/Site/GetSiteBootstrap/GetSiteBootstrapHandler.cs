@@ -14,6 +14,8 @@ public sealed record SiteIdentityResponse(
     string? ServicesAr,
     string? CategoryAr,
     string? LinkedProjectAr,
+    string? GroupSloganAltAr,
+    string? GroupTaglineAr,
     string CityAr,
     string VerificationStatus,
     bool IdentityConfirmed);
@@ -105,6 +107,8 @@ public sealed class GetSiteBootstrapHandler(
                 Value(SiteSetting.Keys.ServicesAr),
                 Value(SiteSetting.Keys.CategoryAr),
                 Value(SiteSetting.Keys.LinkedProjectAr),
+                Value(SiteSetting.Keys.GroupSloganAltAr),
+                Value(SiteSetting.Keys.GroupTaglineAr),
                 CityAr,
                 Status(SiteSetting.Keys.IdentityStatus),
                 IsTrue(Value(SiteSetting.Keys.IdentityConfirmed))),

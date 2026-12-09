@@ -9,6 +9,8 @@ export interface SiteIdentity {
   servicesAr: string | null;
   categoryAr: string | null;
   linkedProjectAr: string | null;
+  groupSloganAltAr: string | null;
+  groupTaglineAr: string | null;
   cityAr: string;
   verificationStatus: VerificationStatus;
   identityConfirmed: boolean;

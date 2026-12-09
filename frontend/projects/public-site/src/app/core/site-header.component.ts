@@ -1,7 +1,7 @@
 
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { SiteBootstrapStore } from '@marseilia/content';
+import { SiteBootstrapStore, ThemeService } from '@marseilia/content';
 import { formatEgyptianPhone } from '@marseilia/util';
 
 @Component({
@@ -9,16 +9,16 @@ import { formatEgyptianPhone } from '@marseilia/util';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <div class="bg-brand-900 text-ink-100">
+    <div class="bg-brand-900 text-white/70">
       <div class="container-page flex h-9 items-center justify-between gap-4 text-xs">
         <div class="flex items-center gap-4">
           @if (hotline()) {
-            <a [href]="'tel:' + hotline()" class="hover:text-accent-300">
+            <a [href]="'tel:' + hotline()" class="text-white/70 transition hover:text-white">
               الخط الساخن <bdi class="numeric font-semibold">{{ hotline() }}</bdi>
             </a>
           }
           @if (email()) {
-            <a [href]="'mailto:' + email()" class="hidden hover:text-accent-300 sm:inline">
+            <a [href]="'mailto:' + email()" class="hidden text-white/70 transition hover:text-white sm:inline">
               <bdi>{{ email() }}</bdi>
             </a>
           }
@@ -28,7 +28,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
             <span class="hidden md:inline">{{ hours() }}</span>
           }
           @if (groupWebsite()) {
-            <a [href]="groupWebsite()" target="_blank" rel="noopener" class="text-accent-300 hover:text-accent-200">
+            <a [href]="groupWebsite()" target="_blank" rel="noopener" class="text-white/70 transition hover:text-white">
               <bdi>marseiliagp.com</bdi>
             </a>
           }
@@ -36,7 +36,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
       </div>
     </div>
 
-    <header class="sticky top-0 z-40 border-b border-ink-200 bg-white/95 backdrop-blur">
+    <header class="sticky top-0 z-40 border-b border-ink-200 site-header backdrop-blur">
       <div class="container-page flex h-16 items-center gap-4">
         <a routerLink="/" class="flex items-center gap-2.5" aria-label="مرسيليا المحلة الكبرى - الصفحة الرئيسية">
           <span
@@ -60,6 +60,25 @@ import { formatEgyptianPhone } from '@marseilia/util';
         </nav>
 
         <div class="ms-auto flex items-center gap-2">
+          <button
+            type="button"
+            class="btn-ghost px-2"
+            (click)="theme.toggle()"
+            [attr.aria-label]="isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'"
+            [attr.aria-pressed]="isDark()"
+            [attr.title]="isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'"
+          >
+            @if (isDark()) {
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2" />
+                <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5 8.6 8.6 0 1 0 20.5 14.6Z" />
+              </svg>
+            }
+          </button>
           @if (phone()) {
             <a [href]="'tel:' + phone()" class="btn-secondary hidden sm:inline-flex">
               <bdi class="numeric">{{ phoneLabel() }}</bdi>
@@ -96,6 +115,8 @@ import { formatEgyptianPhone } from '@marseilia/util';
 })
 export class SiteHeaderComponent {
   private readonly store = inject(SiteBootstrapStore);
+  readonly theme = inject(ThemeService);
+  readonly isDark = this.theme.isDark;
   readonly menuOpen = signal(false);
   readonly phone = this.store.phone;
   readonly phoneLabel = () => formatEgyptianPhone(this.phone());
