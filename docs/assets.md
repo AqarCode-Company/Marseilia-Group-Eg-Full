@@ -99,6 +99,18 @@ Used in `group.page.ts` (the six-figure project gallery, `srcset` at 800 and 140
 Source pages: https://marseilia.com/project/marseilia-beach-5-ras-el-hekma/ and
 https://marseilia.com/project/hayat-marseilia/.
 
+## Brand logo: rights and usage record
+
+| Item | Record |
+| --- | --- |
+| File | `frontend/projects/public-site/public/img/brand/marseilia-logo.png`, 168x140, 11 KB, PNG |
+| Source | `https://marseilia.com/wp-content/uploads/2024/11/marseilia-real-estate-investment-logo.png`, downloaded unmodified on 2026-12-09 |
+| Where it renders | `core/site-header.component.ts` at 67x56 (53x44 on a phone), `core/site-footer.component.ts` at 67x56 |
+| Written permission | **Not recorded.** No written authorization from Marseilia Group is held in this repository. The owner's confirmation is what would close this row, and it has not been given in writing. |
+| Usage rule | Never upscale, redraw, recolour, crop or re-encode. Always keep the file's own 168:140 ratio and stay at or below 2x the source size. The header keeps 12px clear above and below the mark on desktop. |
+| Accessible naming | The image is decorative (`alt=""`); the link around it carries the accessible name, and the Arabic name sits beside it as text. |
+| Known defect | The mark is written out twice, once in the header and once in the footer, so the two can drift. One shared component or setting is the fix, and it belongs with the header and footer work. |
+
 ## Brand logo
 
 `frontend/projects/public-site/public/img/brand/marseilia-logo.png` is the group's own logo, the
