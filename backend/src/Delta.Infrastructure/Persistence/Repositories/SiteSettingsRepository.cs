@@ -1,0 +1,65 @@
+using Delta.Application.Common.Ports;
+using Delta.Domain.Content;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+
+namespace Delta.Infrastructure.Persistence.Repositories;
+
+/// <summary>
+/// Settings change once a month and are read on every request, so they sit in a
+/// five-minute memory cache that a settings write evicts.
+/// </summary>
+public sealed class SiteSettingsRepository(DeltaDbContext db, IMemoryCache cache) : ISiteSettingsRepository
+{
+    private const string CacheKey = "site-settings:all";
+
+    public async Task<IReadOnlyList<SiteSetting>> GetAsync(bool publicOnly, CancellationToken cancellationToken)
+    {
+        var all = await GetAllCachedAsync(cancellationToken);
+        return publicOnly ? all.Where(s => s.IsPublic).ToList() : all;
+    }
+
+    public async Task<IReadOnlyList<SiteSetting>> GetGroupAsync(string group, CancellationToken cancellationToken)
+    {
+        var all = await GetAllCachedAsync(cancellationToken);
+        return all.Where(s => string.Equals(s.GroupName, group, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    public async Task<SiteSetting?> GetAsync(string key, CancellationToken cancellationToken)
+    {
+        var all = await GetAllCachedAsync(cancellationToken);
+        return all.FirstOrDefault(s => string.Equals(s.SettingKey, key, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public async Task UpsertAsync(IEnumerable<SiteSetting> settings, CancellationToken cancellationToken)
+    {
+        foreach (var setting in settings)
+        {
+            var entry = await db.SiteSettings.FirstOrDefaultAsync(s => s.SettingKey == setting.SettingKey, cancellationToken);
+            if (entry is null)
+            {
+                await db.SiteSettings.AddAsync(setting, cancellationToken);
+                continue;
+            }
+
+            entry.ValueText = setting.ValueText;
+            entry.VerificationStatus = setting.VerificationStatus;
+            entry.UpdatedAtUtc = setting.UpdatedAtUtc;
+            entry.UpdatedByUserId = setting.UpdatedByUserId;
+        }
+
+        cache.Remove(CacheKey);
+    }
+
+    private async Task<IReadOnlyList<SiteSetting>> GetAllCachedAsync(CancellationToken cancellationToken)
+    {
+        if (cache.TryGetValue(CacheKey, out IReadOnlyList<SiteSetting>? cached) && cached is not null)
+        {
+            return cached;
+        }
+
+        var rows = await db.SiteSettings.AsNoTracking().ToListAsync(cancellationToken);
+        cache.Set(CacheKey, (IReadOnlyList<SiteSetting>)rows, TimeSpan.FromMinutes(5));
+        return rows;
+    }
+}

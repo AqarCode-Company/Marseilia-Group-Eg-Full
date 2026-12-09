@@ -1,0 +1,134 @@
+# Delta Real Estate Platform
+
+A scaffold of the approved blueprint: one .NET 10 solution on Clean Architecture, one SQL
+Server schema, and one Angular 22 workspace with a public SSR site and an internal dashboard.
+
+Nothing here is a demo. The pieces that exist are wired; the pieces that do not exist are
+listed at the bottom instead of being faked.
+
+## What actually runs
+
+| Piece | State |
+|---|---|
+| `dotnet build Delta.sln` | builds, zero warnings (warnings are errors) |
+| `dotnet test` - Domain | 37 tests pass (media rules included) |
+| `dotnet test` - Application | 10 tests pass (media handlers against fakes, no database) |
+| `dotnet test` - Architecture | 5 tests pass (layer rules, handler naming, admin policy coverage) |
+| `dotnet test` - Api integration | 10 tests: 2 pass without a database, **8 skip on a machine without Docker** |
+| EF migration `InitialCreate` + `AddSchemaObjects` | generated, not yet applied to a live SQL Server; `scripts/db-apply.sh` is the one command that does it |
+| `npx ng build public-site` | builds, prerenders 6 static routes, 94 kB gzipped initial JS |
+| `npx ng build dashboard` | builds, 82 kB gzipped initial JS |
+
+## Layout
+
+```
+backend/src/Delta.Domain          entities, value objects, invariants, no framework
+backend/src/Delta.Application     use cases, ports, validators, DTOs
+backend/src/Delta.Infrastructure  EF Core, repositories, JWT, media, jobs
+backend/src/Delta.Api             controllers, auth policies, middleware, health
+backend/tests/*                   domain, application, architecture, api integration
+frontend/projects/public-site     SSR marketing site
+frontend/projects/dashboard       SPA for the office
+frontend/libs/{ui,models,data-access,content,util}
+sql/schema.sql                    the reviewed DDL (single source of the database shape)
+sql/seed/001_schema_objects.sql   triggers, the public view, and the researched reference data
+docs/adr                          decisions, starting with one solution / two apps
+```
+
+## Run it
+
+### Backend
+
+```bash
+export DOTNET_ROOT="$HOME/.dotnet"; export PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
+dotnet build Delta.sln
+dotnet run --project backend/src/Delta.Api          # http://localhost:5222, /scalar/v1
+```
+
+The API needs a database. Two equivalent routes:
+
+```bash
+# A. the reviewed DDL, runnable as-is on an empty database
+sqlcmd -S localhost -U sa -P 'Your_password123' -C -i sql/schema.sql
+sqlcmd -S localhost -U sa -P 'Your_password123' -C -i sql/seed/001_schema_objects.sql
+
+# B. EF migrations (what the code uses)
+dotnet ef database update --project backend/src/Delta.Infrastructure --startup-project backend/src/Delta.Api
+```
+
+Both produce the same tables. The migration also creates the two triggers, the
+`vw_PublicProperties` view and the reference seed rows, because EF cannot express them;
+that is why `AddSchemaObjects` exists and why it contains SQL rather than model changes.
+
+Configuration comes from `appsettings.json` plus user secrets or environment variables:
+`ConnectionStrings:DeltaDb`, `Jwt:SigningKey`, `Storage:LocalRoot`. `Jwt:SigningKey` has no
+default outside Development on purpose: the API refuses to start without it.
+
+### Apply the database in one command
+
+```bash
+export DELTA_DB_CONNECTION="Server=...;Database=DeltaRealEstate;User Id=...;Password=...;TrustServerCertificate=True"
+./scripts/db-apply.sh            # EF migrations + seed, then the verification queries
+./scripts/db-apply.sh --sql      # sqlcmd: sql/schema.sql then sql/seed/001_schema_objects.sql
+./scripts/db-apply.sh --verify   # counts only
+```
+
+The connection string is read from the environment and never from a file in this repository.
+`docs/runbook.md` has the prerequisites, the verification queries, the least-privilege app
+login, rollback and the failure table.
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npx ng serve public-site --port 4200     # SSR dev server
+npx ng serve dashboard --port 4300
+npx ng build public-site && npx ng build dashboard
+node scripts/check-budgets.mjs
+```
+
+Both apps expect the API at `/api/v1` (proxied in dev; see `frontend/proxy.conf.json`).
+
+## Decisions worth knowing
+
+- **Identity is Probable, not Confirmed.** `flags.identityConfirmed` is `false` in the seed.
+  The site publishes the street, the phones the research found, and a visible "data pending
+  confirmation" note; it does not publish projects, opening hours, a WhatsApp number, or the
+  logo. That is a setting, not a code change.
+- **Prices are on request by default** (`flags.showPrices = false`). Every card has a
+  first-class price-on-request state instead of an empty field.
+- **`delta-500 #00A549` is not used for text or interactive surfaces** (3.24:1 fails AA).
+  Buttons and links use `delta-700 #007735`; `delta-500` is for fills and accents.
+- **Arabic RTL from the first line.** `dir="rtl"`, logical properties only, numbers and
+  phone numbers isolated in `<bdi class="numeric">`, `letter-spacing: 0` for Arabic.
+- **The refresh token is an HttpOnly cookie**, the access token lives in memory only, and
+  refresh is single-flight so five simultaneous 401s cannot look like token reuse.
+- **Public inquiries** carry consent, a honeypot, a 3-second minimum form time and an
+  `Idempotency-Key`, so a double tap creates one lead.
+
+## Deliberately stubbed (and why)
+
+| Stub | What is missing |
+|---|---|
+| Deals and contracts | the `Deals` table exists; no endpoints and no screen. The blueprint defers the deal flow, so nothing pretends to sell |
+| Sending email and WhatsApp | `OutboxMessages` and the dispatcher job exist; no provider is configured, so nothing leaves the building |
+| Users and permissions screens | users, roles and permissions are seeded and enforced by policy; there is no admin UI to edit them |
+| Audit log screen | `AuditLog` rows are written by every write path; nothing reads them yet |
+| Sitemap / robots | `SeoService` sets canonical, OG and JSON-LD; `/sitemap.xml` is not generated yet |
+| Transloco | installed and pinned, but the Arabic copy is inline for now: one dictionary file is the next refactor, not a half-wired provider |
+| Fonts | the tokens name Rubik and IBM Plex Sans Arabic; the WOFF2 files are not committed, so the site falls back to `system-ui` until they are added to `frontend/public/fonts` |
+| Frontend unit tests | the workspace runs Vitest, but only the generated smoke specs existed and they were removed with the default components; formatter/validator specs are the first thing to add |
+| ESLint | the flat config and the RTL rule from doc 05 are not written yet |
+
+## First three things I would do next
+
+1. **Run `./scripts/db-apply.sh` against the real server and then the integration suite with
+   Docker.** The DDL has never executed against a live engine here, so the triggers, the view,
+   the seed and the reports queries are compile-verified only.
+2. **Seed one real login and one real listing, then walk the three acceptance criteria** from
+   `website_requirements.md`: home to WhatsApp in three taps, reference code visible on the
+   listing, no empty category or placeholder price. Then use the same login to log a call and
+   move a stage, which is the first time the CRM write path runs end to end.
+3. **Decide the deal flow** (`Deals` table, offer to contract), because it is the one part of
+   the blueprint with a schema and no product behind it.

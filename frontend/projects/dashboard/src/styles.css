@@ -1,0 +1,16 @@
+@import "../../../tokens.css";
+
+@source "../../../libs/ui/src";
+@source "../../../libs/content/src";
+
+/* Dense tables are the point of this app; the public site's generous leading wastes rows. */
+.table-dense th,
+.table-dense td {
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  text-align: start;
+  font-size: var(--text-sm);
+}
+.table-dense tbody tr:nth-child(even) {
+  background: var(--color-ink-50);
+}

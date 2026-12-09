@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Delta.Domain</RootNamespace>
+    <AssemblyName>Delta.Domain</AssemblyName>
+  </PropertyGroup>
+  <!-- The Domain layer references nothing. If this ItemGroup ever grows, the
+       dependency rule in 01_solution_structure.md has been broken. -->
+</Project>

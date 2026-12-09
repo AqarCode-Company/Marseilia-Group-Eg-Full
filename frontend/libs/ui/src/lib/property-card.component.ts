@@ -1,0 +1,92 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { PropertySummary } from '@dre/models';
+import { formatArea, formatBedrooms, formatPriceShort } from '@dre/util';
+
+/**
+ * The one listing card in the product. Price-on-request is a first-class state, not an
+ * empty string: a card with a blank price reads as broken, and a card with a fake price
+ * is worse.
+ */
+@Component({
+  selector: 'dre-property-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink],
+  template: `
+    <article class="card card-hover group flex h-full flex-col overflow-hidden">
+      <a
+        [routerLink]="['/property', property().slug]"
+        class="relative block aspect-[4/3] overflow-hidden bg-ink-100"
+        [attr.aria-label]="property().titleAr"
+      >
+        @if (property().primaryImageUrl) {
+          <img
+            [src]="property().primaryImageUrl"
+            [alt]="property().titleAr"
+            width="800"
+            height="600"
+            loading="lazy"
+            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        } @else {
+          <div class="flex h-full items-center justify-center text-sm text-ink-500">لا توجد صورة بعد</div>
+        }
+        <span class="badge absolute end-3 top-3 bg-white/95 text-ink-800 shadow-xs">
+          {{ listingLabel() }}
+        </span>
+      </a>
+
+      <div class="flex flex-1 flex-col gap-3 p-4">
+        <h3 class="text-lg font-semibold leading-snug text-ink-900">
+          <a [routerLink]="['/property', property().slug]" class="hover:text-delta-800">{{ property().titleAr }}</a>
+        </h3>
+
+        <p class="text-sm text-ink-600">
+          {{ property().locationNameAr ?? 'المحلة الكبرى' }} · {{ typeLabel() }}
+        </p>
+
+        <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-700">
+          <li><bdi class="numeric">{{ areaLabel() }}</bdi></li>
+          <li>{{ bedroomLabel() }}</li>
+          @if (property().bathrooms) {
+            <li>{{ property().bathrooms }} حمام</li>
+          }
+        </ul>
+
+        <div class="mt-auto flex items-end justify-between gap-2 border-t border-ink-100 pt-3">
+          <p class="font-display text-lg font-bold text-ink-900">
+            <bdi class="numeric">{{ priceLabel() }}</bdi>
+          </p>
+          <span class="text-xs text-ink-500">
+            كود <bdi class="numeric">{{ property().referenceCode }}</bdi>
+          </span>
+        </div>
+      </div>
+    </article>
+  `,
+})
+export class PropertyCardComponent {
+  readonly property = input.required<PropertySummary>();
+
+  readonly listingLabel = computed(() => (this.property().listingType === 'rent' ? 'للإيجار' : 'للبيع'));
+  readonly priceLabel = computed(() =>
+    formatPriceShort(this.property().priceOnRequest ? null : this.property().price),
+  );
+  readonly areaLabel = computed(() => formatArea(this.property().areaSqm));
+  readonly bedroomLabel = computed(() => formatBedrooms(this.property().bedrooms));
+  readonly typeLabel = computed(() => PROPERTY_TYPE_LABELS[this.property().propertyType] ?? 'عقار');
+}
+
+const PROPERTY_TYPE_LABELS: Record<string, string> = {
+  apartment: 'شقة',
+  villa: 'فيلا',
+  townhouse: 'تاون هاوس',
+  duplex: 'دوبلكس',
+  building: 'عمارة',
+  commercial: 'تجاري',
+  office: 'مكتب إداري',
+  shop: 'محل',
+  land: 'أرض',
+  chalet: 'شاليه',
+  other: 'أخرى',
+};

@@ -1,0 +1,87 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "paths": {
+      "@dre/ui": [
+        "./libs/ui/src/public-api.ts"
+      ],
+      "@dre/models": [
+        "./libs/models/src/public-api.ts"
+      ],
+      "@dre/data-access": [
+        "./libs/data-access/src/public-api.ts"
+      ],
+      "@dre/content": [
+        "./libs/content/src/public-api.ts"
+      ],
+      "@dre/util": [
+        "./libs/util/src/public-api.ts"
+      ],
+      "@dre/*": [
+        "./libs/*/src/public-api.ts"
+      ]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/public-site/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/public-site/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/dashboard/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/dashboard/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/ui/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/ui/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/models/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/models/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/data-access/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/data-access/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/content/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/content/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/util/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/util/tsconfig.spec.json"
+    }
+  ]
+}

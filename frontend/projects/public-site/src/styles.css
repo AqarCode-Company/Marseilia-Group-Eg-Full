@@ -1,0 +1,19 @@
+@import "../../../tokens.css";
+
+/* Tailwind v4 finds sources next to the CSS file; the shared libs live three levels up. */
+@source "../../../libs/ui/src";
+@source "../../../libs/content/src";
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+  background: var(--color-delta-700);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus {
+  inset-inline-start: 0.5rem;
+}

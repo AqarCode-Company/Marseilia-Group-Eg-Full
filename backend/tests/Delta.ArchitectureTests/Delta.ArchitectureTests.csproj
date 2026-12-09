@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Delta.ArchitectureTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Delta.Domain\Delta.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Delta.Application\Delta.Application.csproj" />
+    <ProjectReference Include="..\..\src\Delta.Infrastructure\Delta.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Delta.Api\Delta.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="Shouldly" Version="4.3.0" />
+    <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
+  </ItemGroup>
+</Project>

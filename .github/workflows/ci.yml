@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore
+        run: dotnet restore Delta.sln
+      - name: Build (warnings are errors)
+        run: dotnet build Delta.sln --no-restore --configuration Release
+      - name: Unit and architecture tests
+        run: |
+          dotnet test backend/tests/Delta.Domain.Tests --no-build --configuration Release
+          dotnet test backend/tests/Delta.Application.Tests --no-build --configuration Release
+          dotnet test backend/tests/Delta.ArchitectureTests --no-build --configuration Release
+      - name: Integration tests (needs Docker on the runner)
+        run: dotnet test backend/tests/Delta.Api.IntegrationTests --no-build --configuration Release
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Build public site (SSR + prerender)
+        run: npx ng build public-site
+      - name: Build dashboard
+        run: npx ng build dashboard
+      - name: Bundle budget check
+        run: node scripts/check-budgets.mjs
