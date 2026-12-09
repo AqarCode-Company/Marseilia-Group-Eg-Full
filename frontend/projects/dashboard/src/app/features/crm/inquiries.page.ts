@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
-import { INQUIRY_KIND_LABELS, InquiryKind, InquiryListItem, PagedResult } from '@marseilia/models';
+import { InquiryListItem, PagedResult, inquiryKindLabel } from '@marseilia/models';
 import { formatDateTime, formatEgyptianPhone, formatNumber } from '@marseilia/util';
 
 @Component({
@@ -121,7 +121,7 @@ export class InquiriesPage {
   readonly phone = (value: string | null) => formatEgyptianPhone(value);
   readonly when = (value: string) => formatDateTime(value);
   readonly n = (value: number) => formatNumber(value);
-  readonly kindLabel = (kind: string) => INQUIRY_KIND_LABELS[kind as InquiryKind] ?? kind;
+  readonly kindLabel = (kind: string) => inquiryKindLabel(kind);
 
   private current = 1;
 
