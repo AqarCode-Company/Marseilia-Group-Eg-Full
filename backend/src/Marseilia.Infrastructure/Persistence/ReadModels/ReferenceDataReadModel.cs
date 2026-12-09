@@ -1,4 +1,5 @@
-using Marseilia.Application.Common.Ports;
+﻿using Marseilia.Application.Common.Ports;
+using Marseilia.Application.Features.Properties.AmenityOptions;
 using Marseilia.Application.Features.ReferenceData;
 using Marseilia.Domain.Properties;
 using Marseilia.Domain.Reference;
@@ -8,6 +9,14 @@ namespace Marseilia.Infrastructure.Persistence.ReadModels;
 
 public sealed class ReferenceDataReadModel(MarseiliaDbContext db) : IReferenceDataReadModel
 {
+    public async Task<IReadOnlyList<AmenityOption>> GetAmenityOptionsAsync(CancellationToken cancellationToken) =>
+        await db.Amenities
+            .AsNoTracking()
+            .Where(a => a.IsActive)
+            .OrderBy(a => a.LabelAr)
+            .Select(a => new AmenityOption(a.Code, a.LabelAr))
+            .ToListAsync(cancellationToken);
+
     public async Task<ReferenceDataResponse> GetPublicAsync(CancellationToken cancellationToken)
     {
         var propertyTypes = await db.PropertyTypes

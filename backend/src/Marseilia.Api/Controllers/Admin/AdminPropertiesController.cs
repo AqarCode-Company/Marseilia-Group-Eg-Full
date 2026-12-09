@@ -1,9 +1,10 @@
-using Marseilia.Api.Auth;
+﻿using Marseilia.Api.Auth;
 using Marseilia.Api.Middleware;
 using Marseilia.Application.Common;
 using Marseilia.Application.Common.Models;
 using Marseilia.Application.Features.Admin;
 using Marseilia.Application.Features.Properties;
+using Marseilia.Application.Features.Properties.AmenityOptions;
 using Marseilia.Application.Features.Properties.ArchiveProperty;
 using Marseilia.Application.Features.Properties.ChangePropertyStatus;
 using Marseilia.Application.Features.Properties.CreateProperty;
@@ -26,7 +27,8 @@ public sealed class AdminPropertiesController(
     IUseCaseHandler<AdminPropertyListQuery, PagedResult<AdminPropertyListItem>> list,
     IUseCaseHandler<long, AdminPropertyListItem> detail,
     IUseCaseHandler<(long Id, UpdatePropertyRequest Request), AdminPropertyListItem> update,
-    IUseCaseHandler<ArchivePropertyRequest, bool> archive) : ControllerBase
+    IUseCaseHandler<ArchivePropertyRequest, bool> archive,
+    IUseCaseHandler<GetAmenityOptionsQuery, IReadOnlyList<AmenityOption>> amenityOptions) : ControllerBase
 {
     /// <summary>The table the office lives in. Filters, sort and paging are whitelisted.</summary>
     [HttpGet]
@@ -57,6 +59,19 @@ public sealed class AdminPropertiesController(
             PageSize = pageSize,
         };
         var result = await list.HandleAsync(query, cancellationToken);
+        return result.IsSuccess ? Ok(result.Value) : this.ToProblem(result.Error);
+    }
+
+    /// <summary>
+    /// The amenities a listing can carry, by the code the create and update endpoints accept. The
+    /// public reference data carries amenity labels only, which a form cannot send back.
+    /// </summary>
+    [HttpGet("amenities")]
+    [Authorize(Policy = Permissions.PropertiesRead)]
+    [ProducesResponseType(typeof(IReadOnlyList<AmenityOption>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<AmenityOption>>> Amenities(CancellationToken cancellationToken)
+    {
+        var result = await amenityOptions.HandleAsync(new GetAmenityOptionsQuery(), cancellationToken);
         return result.IsSuccess ? Ok(result.Value) : this.ToProblem(result.Error);
     }
 

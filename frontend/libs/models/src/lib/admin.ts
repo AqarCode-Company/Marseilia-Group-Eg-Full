@@ -32,7 +32,17 @@ export interface AdminPropertyListItem {
   longitude: number | null;
   projectId: number | null;
   assignedAgentId: number | null;
+  /** The amenity codes the listing carries, as the write forms send them. */
+  amenities: string[];
+  ownerContactName: string | null;
+  ownerContactPhone: string | null;
   rowVersion: string;
+}
+
+/** An amenity a listing can carry: the code the API accepts and the label a person reads. */
+export interface AmenityOption {
+  code: string;
+  labelAr: string;
 }
 
 export interface AgentOption {

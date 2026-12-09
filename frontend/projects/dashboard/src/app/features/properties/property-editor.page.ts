@@ -10,7 +10,7 @@ import {
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminApiService, SiteApiService } from '@marseilia/data-access';
-import { AgentOption, ReferenceData } from '@marseilia/models';
+import { AgentOption, AmenityOption, ReferenceData } from '@marseilia/models';
 import { formatPrice } from '@marseilia/util';
 import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
 
@@ -128,6 +128,39 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                     autocomplete="off"
                   />
                 </div>
+                <div class="sm:col-span-2 border-t border-line pt-4">
+                  <p class="text-sm font-semibold text-ink-900">صاحب الوحدة</p>
+                  <p class="mt-1 text-xs text-ink-500">
+                    الرقم هو اللي بيربط العقارات ببعضها: نفس الرقم على أكتر من وحدة بيفضل لنفس
+                    الشخص. البيانات دي داخلية ومش بتظهر على الموقع.
+                  </p>
+                </div>
+                <div>
+                  <label class="label" for="ownerName">اسم المالك</label>
+                  <input
+                    id="ownerName"
+                    class="field"
+                    formControlName="ownerName"
+                    autocomplete="off"
+                  />
+                </div>
+                <div>
+                  <label class="label" for="ownerPhone">موبايل المالك</label>
+                  <input
+                    id="ownerPhone"
+                    class="field"
+                    formControlName="ownerPhone"
+                    inputmode="tel"
+                    dir="ltr"
+                    autocomplete="off"
+                    placeholder="01xxxxxxxxx"
+                  />
+                  @if (ownerPhoneMissingName()) {
+                    <p class="mt-1 text-sm text-danger-700">
+                      اكتب اسم المالك مع الرقم، أو سيب الاتنين فاضيين.
+                    </p>
+                  }
+                </div>
               </div>
             }
             @case (1) {
@@ -228,6 +261,29 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                     <option value="semi_finished">نصف تشطيب</option>
                     <option value="off_plan">على الخريطة</option>
                   </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <p class="text-sm font-semibold text-ink-900">المميزات</p>
+                  <p class="mt-1 text-xs text-ink-500">
+                    اللي تختاره هنا هو اللي هيفضل على العقار بعد الحفظ، وشيل العلامة بيمسح الميزة.
+                  </p>
+                  @if (amenities().length === 0) {
+                    <p class="mt-2 text-xs text-ink-500">قائمة المميزات مش محمّلة دلوقتي.</p>
+                  } @else {
+                    <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                      @for (amenity of amenities(); track amenity.code) {
+                        <label class="flex items-center gap-2 text-sm text-ink-800">
+                          <input
+                            type="checkbox"
+                            class="size-4"
+                            [checked]="hasAmenity(amenity.code)"
+                            (change)="toggleAmenity(amenity.code, $any($event.target).checked)"
+                          />
+                          {{ amenity.labelAr }}
+                        </label>
+                      }
+                    </div>
+                  }
                 </div>
                 <div>
                   <label class="label" for="assignedAgentId">المسؤول عن العقار</label>
@@ -391,6 +447,9 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
    * save, and sending null would detach a listing the office attached earlier.
    */
   readonly projectId = signal<number | null>(null);
+  /** Every amenity a listing can carry, and the ones this listing carries now. */
+  readonly amenities = signal<AmenityOption[]>([]);
+  readonly selectedAmenities = signal<string[]>([]);
   readonly rowVersion = signal<string>('');
   /** Set from the route in ngOnInit: an input is undefined while the constructor runs. */
   private readonly routeId = signal(0);
@@ -416,6 +475,8 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
     longitude: [null as number | null],
     price: [null as number | null],
     descriptionAr: [''],
+    ownerName: [''],
+    ownerPhone: [''],
   });
 
   ngOnInit(): void {
@@ -445,6 +506,11 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
         ),
     });
 
+    this.admin.amenityOptions().subscribe({
+      next: (list) => this.amenities.set(list),
+      error: () => this.amenities.set([]),
+    });
+
     this.admin.agents().subscribe({
       next: (list) => this.agents.set(list),
       // A failed agent list costs the picker, not the save: the listing keeps whoever it has.
@@ -462,6 +528,24 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
    *  already runs change detection, so this reads correctly on every keystroke. */
   priceLabel(): string {
     return formatPrice(this.form.controls.price.value ?? null);
+  }
+
+  hasAmenity(code: string): boolean {
+    return this.selectedAmenities().includes(code);
+  }
+
+  toggleAmenity(code: string, checked: boolean): void {
+    const current = this.selectedAmenities().filter((existing) => existing !== code);
+    this.selectedAmenities.set(checked ? [...current, code] : current);
+    // The checkbox is not a form control, so the unsaved-changes guard has to hear about it here.
+    this.dirty.set(true);
+  }
+
+  /** A phone with no name cannot become a contact, so the form asks for the pair. */
+  ownerPhoneMissingName(): boolean {
+    const phone = (this.form.controls.ownerPhone.value ?? '').trim();
+    const name = (this.form.controls.ownerName.value ?? '').trim();
+    return phone.length > 0 && name.length === 0;
   }
 
   invalid(control: 'titleAr' | 'locationId'): boolean {
@@ -484,6 +568,7 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
         this.loading.set(false);
         this.rowVersion.set(property.rowVersion || '');
         this.projectId.set(property.projectId ?? null);
+        this.selectedAmenities.set([...(property.amenities ?? [])]);
         this.form.patchValue(
           {
             titleAr: property.titleAr,
@@ -505,6 +590,8 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
             longitude: property.longitude,
             price: property.price,
             descriptionAr: property.descriptionAr ?? '',
+            ownerName: property.ownerContactName ?? '',
+            ownerPhone: property.ownerContactPhone ?? '',
           },
           { emitEvent: false },
         );
@@ -524,6 +611,12 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
       this.form.markAllAsTouched();
       if (this.form.controls.titleAr.invalid) this.currentStep.set(0);
       else if (this.form.controls.locationId.invalid) this.currentStep.set(1);
+      return;
+    }
+
+    if (this.ownerPhoneMissingName()) {
+      this.currentStep.set(0);
+      this.form.controls.ownerName.markAsTouched();
       return;
     }
 
@@ -551,6 +644,10 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
       deliveryStatus: value.deliveryStatus || null,
       projectId: this.projectId(),
       assignedAgentId: Number(value.assignedAgentId) || null,
+      amenities: this.selectedAmenities(),
+      ownerContact: value.ownerPhone
+        ? { fullName: (value.ownerName ?? '').trim(), phone: (value.ownerPhone ?? '').trim() }
+        : null,
       price: number(value.price),
     };
 
