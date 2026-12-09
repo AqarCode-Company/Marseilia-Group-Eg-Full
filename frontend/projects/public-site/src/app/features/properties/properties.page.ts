@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { catchError, of, tap } from 'rxjs';
 import { PropertiesApiService } from '@marseilia/data-access';
 import { EMPTY_FILTERS, ListingType, PagedResult, PropertyFilters, PropertySummary } from '@marseilia/models';
@@ -44,11 +44,11 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="label" for="priceMin">{{ i18n.t('أقل سعر') }}</label>
-              <input id="priceMin" class="field" type="number" inputmode="numeric" (change)="setNumber('priceMin', $event)" />
+              <input id="priceMin" class="field" type="number" inputmode="numeric" [value]="filters().priceMin ?? ''" (change)="setNumber('priceMin', $event)" />
             </div>
             <div>
               <label class="label" for="priceMax">{{ i18n.t('أعلى سعر') }}</label>
-              <input id="priceMax" class="field" type="number" inputmode="numeric" (change)="setNumber('priceMax', $event)" />
+              <input id="priceMax" class="field" type="number" inputmode="numeric" [value]="filters().priceMax ?? ''" (change)="setNumber('priceMax', $event)" />
             </div>
           </div>
 
@@ -56,10 +56,9 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
             <label class="label" for="bedrooms">{{ i18n.t('أقل عدد غرف') }}</label>
             <select id="bedrooms" class="field" (change)="setNumber('bedroomsMin', $event)">
               <option value="">{{ i18n.t('أي عدد') }}</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
+              @for (count of bedroomOptions; track count) {
+                <option [value]="count" [selected]="filters().bedroomsMin === count">{{ count }}</option>
+              }
             </select>
           </div>
 
@@ -152,6 +151,7 @@ export class PropertiesPage {
   ];
 
   readonly filters = signal<PropertyFilters>({ ...EMPTY_FILTERS });
+  private lastFilters: string | null = null;
   readonly page = signal<PagedResult<PropertySummary> | undefined>(undefined);
 
   readonly resultLabel = computed(() => `${this.page()?.totalCount ?? 0} ${this.i18n.t('عقار')}`);
@@ -163,31 +163,33 @@ export class PropertiesPage {
       canonicalPath: '/properties',
     });
 
-    const params = this.route.snapshot.queryParamMap;
-    this.filters.set({
-      ...EMPTY_FILTERS,
-      listingType: (params.get('listingType') as ListingType | null) ?? null,
-      q: params.get('q'),
-      page: Number(params.get('page') ?? 1) || 1,
+    // The URL is the only place a filter lives. Reading it here is what makes a shared link, a
+    // reload and the browser's back button all land on the same list.
+    this.route.queryParamMap.subscribe((params) => {
+      const next = filtersFromParams(params);
+      this.filters.set(next);
+      // Compare the filters themselves, not the raw map: a navigation that leaves the filters
+      // alone must not refetch.
+      const key = JSON.stringify(next);
+      if (key === this.lastFilters) return;
+      this.lastFilters = key;
+      this.fetch(next);
     });
-    this.load();
   }
 
   setListingType(value: ListingType | null): void {
-    this.filters.update((f) => ({ ...f, listingType: value, page: 1 }));
-    this.load();
+    this.write({ listingType: value ?? null, page: null });
   }
 
   setQuery(event: Event): void {
-    this.filters.update((f) => ({ ...f, q: (event.target as HTMLInputElement).value, page: 1 }));
-    this.load();
+    const value = (event.target as HTMLInputElement).value.trim();
+    this.write({ q: value || null, page: null });
   }
 
   setNumber(key: 'priceMin' | 'priceMax' | 'bedroomsMin', event: Event): void {
     const raw = (event.target as HTMLInputElement | HTMLSelectElement).value;
     const value = raw ? Number(raw) : null;
-    this.filters.update((f) => ({ ...f, [key]: Number.isFinite(value) ? value : null, page: 1 }));
-    this.load();
+    this.write({ [key]: value !== null && Number.isFinite(value) ? value : null, page: null });
   }
 
   readonly sortOptions: { value: PropertyFilters['sort']; label: string }[] = [
@@ -197,34 +199,32 @@ export class PropertiesPage {
     { value: 'area_desc', label: this.i18n.t('المساحة الأكبر') },
   ];
 
+  readonly bedroomOptions = [1, 2, 3, 4];
+
   readonly sortLabel = () => this.sortOptions.find((o) => o.value === this.filters().sort)?.label ?? this.i18n.t('الأحدث');
 
   setSort(sort: PropertyFilters['sort']): void {
-    this.filters.update((f) => ({ ...f, sort, page: 1 }));
-    this.load();
+    this.write({ sort: sort === 'newest' ? null : sort, page: null });
   }
 
   goToPage(page: number): void {
-    this.filters.update((f) => ({ ...f, page }));
-    this.load();
+    this.write({ page: page > 1 ? page : null });
   }
 
   reset(): void {
-    this.filters.set({ ...EMPTY_FILTERS });
-    this.load();
+    this.write({ listingType: null, q: null, priceMin: null, priceMax: null, bedroomsMin: null, sort: null, page: null });
   }
 
-  private load(): void {
-    const filters = this.filters();
-    void this.router.navigate([], {
-      queryParams: {
-        listingType: filters.listingType ?? null,
-        q: filters.q ?? null,
-        page: filters.page && filters.page > 1 ? filters.page : null,
-      },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+  /**
+   * Pushes the change into the URL. The query-param subscription above is the only thing that
+   * fetches, so a change that does not alter the URL does not refetch, and going back refetches
+   * the previous filters.
+   */
+  private write(patch: Record<string, string | number | null | undefined>): void {
+    void this.router.navigate([], { queryParams: patch, queryParamsHandling: 'merge' });
+  }
+
+  private fetch(filters: PropertyFilters): void {
     this.page.set(undefined);
     this.api
       .search(filters)
@@ -237,4 +237,24 @@ export class PropertiesPage {
       )
       .subscribe();
   }
+}
+
+/** Reads the filters a link carries. Anything absent falls back to the empty filter. */
+function filtersFromParams(params: ParamMap): PropertyFilters {
+  const number = (key: string): number | null => {
+    const raw = params.get(key);
+    if (!raw) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : null;
+  };
+  return {
+    ...EMPTY_FILTERS,
+    listingType: (params.get('listingType') as ListingType | null) ?? null,
+    q: params.get('q'),
+    priceMin: number('priceMin'),
+    priceMax: number('priceMax'),
+    bedroomsMin: number('bedroomsMin'),
+    sort: (params.get('sort') as PropertyFilters['sort'] | null) ?? 'newest',
+    page: Number(params.get('page') ?? 1) || 1,
+  };
 }
