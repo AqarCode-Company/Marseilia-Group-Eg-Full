@@ -7,3 +7,5 @@ export * from './reveal.directive';
 export * from './count-up.directive';
 export * from './dropdown.component';
 export * from './tooltip.directive';
+export * from './status-badge.component';
+export * from './page-header.component';

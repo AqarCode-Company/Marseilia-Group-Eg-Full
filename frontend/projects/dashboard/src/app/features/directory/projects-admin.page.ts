@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminProjectsApiService, NamedOption, ProjectAdminRow } from '@marseilia/data-access';
+import {
+  PageHeaderComponent,
+  StatusBadgeComponent,
+  projectStatusLabel as projectStatusText,
+  verificationLabel,
+  verificationTone,
+} from '@marseilia/ui';
 import { dateFormatHint, formatDateForDisplay, parseDateInput } from '../../core/date-field';
 
 interface Draft {
@@ -24,21 +31,14 @@ interface Draft {
 @Component({
   selector: 'marseilia-projects-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="space-y-4">
-      <header class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 class="font-display text-2xl font-bold text-ink-900">المشاريع</h1>
-          <p class="text-sm text-ink-600">
-            المشاريع اللي بتظهر في الكتالوج. المشروع مش بيتنشر غير لما تكون حالة التحقق مؤكدة أو
-            مرجحة، وسحب أي مشروع منشور مسموح دايماً.
-          </p>
-        </div>
+      <marseilia-page-header title="المشاريع" [description]="headerNote">
         <button type="button" class="btn-primary" (click)="toggleCreate()">
           {{ creating() ? 'إلغاء' : 'مشروع جديد' }}
         </button>
-      </header>
+      </marseilia-page-header>
 
       @if (error()) {
         <div
@@ -132,9 +132,10 @@ interface Draft {
                   </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="badge" [class]="statusClass(row.verificationStatus)">{{
-                    statusLabel(row.verificationStatus)
-                  }}</span>
+                  <marseilia-status-badge
+                    [label]="statusLabel(row.verificationStatus)"
+                    [tone]="tone(row.verificationStatus)"
+                  />
                   <span
                     class="badge"
                     [class]="
@@ -455,6 +456,14 @@ export class ProjectsAdminPage {
     return value.trim().length ? value.trim() : null;
   }
 
+  /** The wording and the tone both come from the shared status vocabulary, not from this page. */
+  readonly projectStatusLabel = projectStatusText;
+  readonly statusLabel = verificationLabel;
+  readonly tone = verificationTone;
+
+  readonly headerNote =
+    'المشاريع اللي بتظهر في الكتالوج. المشروع مش بيتنشر غير لما تكون حالة التحقق مؤكدة أو مرجحة، وسحب أي مشروع منشور مسموح دايماً.';
+
   /** The shape this field wants, which is the dashboard's language, not the browser's. */
   readonly dateHint = dateFormatHint;
 
@@ -471,39 +480,5 @@ export class ProjectsAdminPage {
 
   locationLabel(option: NamedOption): string {
     return option.nameEn ? `${option.nameAr} (${option.nameEn})` : option.nameAr;
-  }
-
-  projectStatusLabel(code: string): string {
-    const labels: Record<string, string> = {
-      planned: 'مخطط',
-      under_construction: 'تحت الإنشاء',
-      ready: 'جاهز',
-      unverified: 'غير مؤكد',
-    };
-    return labels[code] ?? code;
-  }
-
-  statusLabel(code: string): string {
-    const labels: Record<string, string> = {
-      Confirmed: 'مؤكد',
-      Probable: 'مرجح',
-      Possible: 'محتمل',
-      Observed: 'ملاحظ',
-      Unverified: 'غير مؤكد',
-      NotPublished: 'مش بيتنشر',
-    };
-    return labels[code] ?? code;
-  }
-
-  statusClass(code: string): string {
-    const classes: Record<string, string> = {
-      Confirmed: 'bg-success-50 text-success-600',
-      Probable: 'bg-success-50 text-success-600',
-      Possible: 'bg-warning-50 text-warning-700',
-      Observed: 'bg-warning-50 text-warning-700',
-      Unverified: 'bg-ink-100 text-ink-600',
-      NotPublished: 'bg-ink-100 text-ink-600',
-    };
-    return classes[code] ?? 'bg-ink-100 text-ink-600';
   }
 }

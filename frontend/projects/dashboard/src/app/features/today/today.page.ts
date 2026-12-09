@@ -2,7 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { FollowUpItem, STAGE_LABELS } from '@marseilia/models';
-import { formatDate, formatDateTime, formatEgyptianPhone, formatNumber, relativeArabic } from '@marseilia/util';
+import { PageHeaderComponent } from '@marseilia/ui';
+import {
+  formatDate,
+  formatDateTime,
+  formatEgyptianPhone,
+  formatNumber,
+  relativeArabic,
+} from '@marseilia/util';
 
 /**
  * The day's work: every open follow-up task due in the window, overdue ones first and
@@ -12,32 +19,32 @@ import { formatDate, formatDateTime, formatEgyptianPhone, formatNumber, relative
 @Component({
   selector: 'marseilia-today',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, PageHeaderComponent],
   template: `
     <div class="space-y-5">
-      <header class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 class="font-display text-2xl font-bold text-ink-900">متابعة اليوم</h1>
-          <p class="text-sm text-ink-600">{{ today }}</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <a routerLink="/crm/inquiries" class="btn-secondary">الطلبات الواردة</a>
-          <a routerLink="/properties/new" class="btn-primary">أضف عقار</a>
-        </div>
-      </header>
+      <marseilia-page-header title="متابعة اليوم" [description]="today">
+        <a routerLink="/crm/inquiries" class="btn-secondary">الطلبات الواردة</a>
+        <a routerLink="/properties/new" class="btn-primary">أضف عقار</a>
+      </marseilia-page-header>
 
       <div class="grid gap-3 sm:grid-cols-3">
         <div class="card p-4">
           <p class="text-sm text-ink-600">متأخرة</p>
-          <p class="mt-1 font-display text-2xl font-bold text-danger-700"><bdi class="numeric">{{ n(overdue().length) }}</bdi></p>
+          <p class="mt-1 font-display text-2xl font-bold text-danger-700">
+            <bdi class="numeric">{{ n(overdue().length) }}</bdi>
+          </p>
         </div>
         <div class="card p-4">
           <p class="text-sm text-ink-600">مستحقة في المدة</p>
-          <p class="mt-1 font-display text-2xl font-bold text-ink-900"><bdi class="numeric">{{ n(upcoming().length) }}</bdi></p>
+          <p class="mt-1 font-display text-2xl font-bold text-ink-900">
+            <bdi class="numeric">{{ n(upcoming().length) }}</bdi>
+          </p>
         </div>
         <div class="card p-4">
           <p class="text-sm text-ink-600">إجمالي القائمة</p>
-          <p class="mt-1 font-display text-2xl font-bold text-ink-900"><bdi class="numeric">{{ n(items().length) }}</bdi></p>
+          <p class="mt-1 font-display text-2xl font-bold text-ink-900">
+            <bdi class="numeric">{{ n(items().length) }}</bdi>
+          </p>
         </div>
       </div>
 
@@ -53,11 +60,20 @@ import { formatDate, formatDateTime, formatEgyptianPhone, formatNumber, relative
             {{ option.label }}
           </button>
         }
-        <button type="button" class="btn-ghost ms-auto min-h-8 px-2 text-xs" [disabled]="loading()" (click)="load()">تحديث</button>
+        <button
+          type="button"
+          class="btn-ghost ms-auto min-h-8 px-2 text-xs"
+          [disabled]="loading()"
+          (click)="load()"
+        >
+          تحديث
+        </button>
       </div>
 
       @if (error()) {
-        <div class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3">
+        <div
+          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
+        >
           <p class="text-sm text-danger-700">{{ error() }}</p>
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
         </div>
@@ -75,7 +91,9 @@ import { formatDate, formatDateTime, formatEgyptianPhone, formatNumber, relative
       } @else if (items().length === 0) {
         <div class="card p-8 text-center">
           <p class="font-display text-lg font-bold text-ink-900">مفيش متابعات في المدة دي</p>
-          <p class="mt-1 text-sm text-ink-600">المهام بتتولد من صفحة العميل: مكالمة، واتساب، مقابلة، أو معاينة.</p>
+          <p class="mt-1 text-sm text-ink-600">
+            المهام بتتولد من صفحة العميل: مكالمة، واتساب، مقابلة، أو معاينة.
+          </p>
           <a routerLink="/crm" class="btn-primary mt-4">افتح قائمة العملاء</a>
         </div>
       } @else {
@@ -97,12 +115,18 @@ import { formatDate, formatDateTime, formatEgyptianPhone, formatNumber, relative
                 <tr [class.bg-danger-50]="item.isOverdue">
                   <td>
                     @if (item.leadId > 0) {
-                      <a [routerLink]="['/crm', item.leadId]" class="font-medium text-brand-800 hover:underline">{{ item.contactName }}</a>
+                      <a
+                        [routerLink]="['/crm', item.leadId]"
+                        class="font-medium text-brand-800 hover:underline"
+                        >{{ item.contactName }}</a
+                      >
                     } @else {
                       {{ item.contactName }}
                     }
                   </td>
-                  <td><bdi class="numeric" dir="ltr">{{ phone(item.phone) }}</bdi></td>
+                  <td>
+                    <bdi class="numeric" dir="ltr">{{ phone(item.phone) }}</bdi>
+                  </td>
                   <td>{{ item.taskTitle ?? item.taskType ?? '-' }}</td>
                   <td class="text-xs">{{ stage(item.stage) }}</td>
                   <td>
@@ -111,15 +135,35 @@ import { formatDate, formatDateTime, formatEgyptianPhone, formatNumber, relative
                   <td class="text-xs">{{ item.assignedAgentName ?? 'غير مسند' }}</td>
                   <td class="whitespace-nowrap">
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <button type="button" class="text-xs font-semibold text-success-600 hover:underline" [disabled]="busyId() === item.taskId" (click)="complete(item)">
+                      <button
+                        type="button"
+                        class="text-xs font-semibold text-success-600 hover:underline"
+                        [disabled]="busyId() === item.taskId"
+                        (click)="complete(item)"
+                      >
                         تم
                       </button>
-                      <button type="button" class="text-xs font-semibold text-warning-700 hover:underline" [disabled]="busyId() === item.taskId" (click)="snooze(item)">
+                      <button
+                        type="button"
+                        class="text-xs font-semibold text-warning-700 hover:underline"
+                        [disabled]="busyId() === item.taskId"
+                        (click)="snooze(item)"
+                      >
                         تأجيل يوم
                       </button>
                       @if (item.phone) {
-                        <a [href]="'tel:' + item.phone" class="text-xs font-semibold text-brand-800 hover:underline">اتصال</a>
-                        <a [href]="whatsapp(item.phone)" target="_blank" rel="noopener" class="text-xs font-semibold text-brand-800 hover:underline">واتساب</a>
+                        <a
+                          [href]="'tel:' + item.phone"
+                          class="text-xs font-semibold text-brand-800 hover:underline"
+                          >اتصال</a
+                        >
+                        <a
+                          [href]="whatsapp(item.phone)"
+                          target="_blank"
+                          rel="noopener"
+                          class="text-xs font-semibold text-brand-800 hover:underline"
+                          >واتساب</a
+                        >
                       }
                     </div>
                   </td>
@@ -131,27 +175,68 @@ import { formatDate, formatDateTime, formatEgyptianPhone, formatNumber, relative
 
         <ul class="space-y-3 md:hidden">
           @for (item of items(); track item.taskId) {
-            <li class="card p-3" [class.border-s-4]="item.isOverdue" [class.border-s-danger-700]="item.isOverdue">
+            <li
+              class="card p-3"
+              [class.border-s-4]="item.isOverdue"
+              [class.border-s-danger-700]="item.isOverdue"
+            >
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   @if (item.leadId > 0) {
-                    <a [routerLink]="['/crm', item.leadId]" class="block truncate font-semibold text-brand-800">{{ item.contactName }}</a>
+                    <a
+                      [routerLink]="['/crm', item.leadId]"
+                      class="block truncate font-semibold text-brand-800"
+                      >{{ item.contactName }}</a
+                    >
                   } @else {
                     <p class="truncate font-semibold text-ink-900">{{ item.contactName }}</p>
                   }
-                  <p class="text-xs text-ink-500"><bdi class="numeric" dir="ltr">{{ phone(item.phone) }}</bdi></p>
-                  <p class="mt-1 text-sm text-ink-800">{{ item.taskTitle ?? item.taskType ?? '-' }}</p>
+                  <p class="text-xs text-ink-500">
+                    <bdi class="numeric" dir="ltr">{{ phone(item.phone) }}</bdi>
+                  </p>
+                  <p class="mt-1 text-sm text-ink-800">
+                    {{ item.taskTitle ?? item.taskType ?? '-' }}
+                  </p>
                 </div>
-                <span class="badge" [class]="item.isOverdue ? 'bg-danger-50 text-danger-700' : 'bg-ink-100 text-ink-700'">
+                <span
+                  class="badge"
+                  [class]="
+                    item.isOverdue ? 'bg-danger-50 text-danger-700' : 'bg-ink-100 text-ink-700'
+                  "
+                >
                   {{ due(item.dueAtUtc) }}
                 </span>
               </div>
-              <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-2">
-                <button type="button" class="text-xs font-semibold text-success-600" [disabled]="busyId() === item.taskId" (click)="complete(item)">تم</button>
-                <button type="button" class="text-xs font-semibold text-warning-700" [disabled]="busyId() === item.taskId" (click)="snooze(item)">تأجيل يوم</button>
+              <div
+                class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-2"
+              >
+                <button
+                  type="button"
+                  class="text-xs font-semibold text-success-600"
+                  [disabled]="busyId() === item.taskId"
+                  (click)="complete(item)"
+                >
+                  تم
+                </button>
+                <button
+                  type="button"
+                  class="text-xs font-semibold text-warning-700"
+                  [disabled]="busyId() === item.taskId"
+                  (click)="snooze(item)"
+                >
+                  تأجيل يوم
+                </button>
                 @if (item.phone) {
-                  <a [href]="'tel:' + item.phone" class="text-xs font-semibold text-brand-800">اتصال</a>
-                  <a [href]="whatsapp(item.phone)" target="_blank" rel="noopener" class="text-xs font-semibold text-brand-800">واتساب</a>
+                  <a [href]="'tel:' + item.phone" class="text-xs font-semibold text-brand-800"
+                    >اتصال</a
+                  >
+                  <a
+                    [href]="whatsapp(item.phone)"
+                    target="_blank"
+                    rel="noopener"
+                    class="text-xs font-semibold text-brand-800"
+                    >واتساب</a
+                  >
                 }
               </div>
             </li>
@@ -215,12 +300,18 @@ export class TodayPage {
   }
 
   snooze(item: FollowUpItem): void {
-    this.run(item, () => this.api.completeTask(item.taskId, 'snoozed', 'تأجيل من متابعة اليوم'), 'المهمة اتأجلت يوم.');
+    this.run(
+      item,
+      () => this.api.completeTask(item.taskId, 'snoozed', 'تأجيل من متابعة اليوم'),
+      'المهمة اتأجلت يوم.',
+    );
   }
 
   private run(
     item: FollowUpItem,
-    work: () => { subscribe: (handlers: { next: () => void; error: (e: { message?: string }) => void }) => void },
+    work: () => {
+      subscribe: (handlers: { next: () => void; error: (e: { message?: string }) => void }) => void;
+    },
     success: string,
   ): void {
     this.busyId.set(item.taskId);
