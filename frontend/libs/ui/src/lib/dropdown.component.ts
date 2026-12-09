@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 
 /**
  * One dropdown for the whole product: filters, sort controls and form pickers all use this
@@ -9,7 +17,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, i
  * own handler has run.
  */
 @Component({
-  selector: 'app-dropdown',
+  selector: 'marseilia-dropdown',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="relative inline-block">
@@ -45,7 +53,8 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, i
         </div>
       }
     </div>
-  `,})
+  `,
+})
 export class DropdownComponent {
   readonly label = input.required<string>();
   readonly open = signal(false);

@@ -2,21 +2,46 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { catchError, of, tap } from 'rxjs';
 import { PropertiesApiService } from '@marseilia/data-access';
-import { EMPTY_FILTERS, ListingType, PagedResult, PropertyFilters, PropertySummary } from '@marseilia/models';
-import { DropdownComponent, EmptyStateComponent, PropertyCardComponent, SkeletonComponent } from '@marseilia/ui';
+import {
+  EMPTY_FILTERS,
+  ListingType,
+  PagedResult,
+  PropertyFilters,
+  PropertySummary,
+} from '@marseilia/models';
+import {
+  DropdownComponent,
+  EmptyStateComponent,
+  PropertyCardComponent,
+  SkeletonComponent,
+} from '@marseilia/ui';
 import { I18nService } from '@marseilia/content';
 import { SeoService } from '../../shared/seo.service';
 
-const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize: 12, totalCount: 0, totalPages: 0 };
+const EMPTY_PAGE: PagedResult<PropertySummary> = {
+  items: [],
+  page: 1,
+  pageSize: 12,
+  totalCount: 0,
+  totalPages: 0,
+};
 
 @Component({
   selector: 'marseilia-properties',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PropertyCardComponent, EmptyStateComponent, SkeletonComponent, DropdownComponent],
+  imports: [
+    RouterLink,
+    PropertyCardComponent,
+    EmptyStateComponent,
+    SkeletonComponent,
+    DropdownComponent,
+  ],
   template: `
     <section class="container-page py-10">
       <h1 class="font-display text-3xl font-bold text-ink-900">{{ i18n.t('العقارات المتاحة') }}</h1>
-      <p class="mt-1 text-sm text-ink-600">{{ i18n.t('الفلاتر بتتحفظ في اللينك، فتقدر تبعته لحد زي ما هو.') }}</p>
+      <p class="mt-1 text-sm text-ink-600">
+        {{ i18n.t('الفلاتر بتتحفظ في اللينك، فتقدر تبعته لحد زي ما هو.') }}
+      </p>
 
       <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
         <div class="lg:hidden">
@@ -29,7 +54,9 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
           >
             <span>{{ i18n.t('الفلاتر') }}</span>
             @if (activeFilterCount()) {
-              <span class="chip chip-active"><bdi class="numeric">{{ activeFilterCount() }}</bdi></span>
+              <span class="chip chip-active"
+                ><bdi class="numeric">{{ activeFilterCount() }}</bdi></span
+              >
             }
           </button>
         </div>
@@ -58,17 +85,37 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
 
           <div>
             <label class="label" for="q">{{ i18n.t('كلمة بحث') }}</label>
-            <input id="q" class="field" [value]="filters().q ?? ''" (change)="setQuery($event)" [placeholder]="i18n.t('شارع، نوع، وصف')" />
+            <input
+              id="q"
+              class="field"
+              [value]="filters().q ?? ''"
+              (change)="setQuery($event)"
+              [placeholder]="i18n.t('شارع، نوع، وصف')"
+            />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="label" for="priceMin">{{ i18n.t('أقل سعر') }}</label>
-              <input id="priceMin" class="field" type="number" inputmode="numeric" [value]="filters().priceMin ?? ''" (change)="setNumber('priceMin', $event)" />
+              <input
+                id="priceMin"
+                class="field"
+                type="number"
+                inputmode="numeric"
+                [value]="filters().priceMin ?? ''"
+                (change)="setNumber('priceMin', $event)"
+              />
             </div>
             <div>
               <label class="label" for="priceMax">{{ i18n.t('أعلى سعر') }}</label>
-              <input id="priceMax" class="field" type="number" inputmode="numeric" [value]="filters().priceMax ?? ''" (change)="setNumber('priceMax', $event)" />
+              <input
+                id="priceMax"
+                class="field"
+                type="number"
+                inputmode="numeric"
+                [value]="filters().priceMax ?? ''"
+                (change)="setNumber('priceMax', $event)"
+              />
             </div>
           </div>
 
@@ -77,12 +124,16 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
             <select id="bedrooms" class="field" (change)="setNumber('bedroomsMin', $event)">
               <option value="">{{ i18n.t('أي عدد') }}</option>
               @for (count of bedroomOptions; track count) {
-                <option [value]="count" [selected]="filters().bedroomsMin === count">{{ count }}</option>
+                <option [value]="count" [selected]="filters().bedroomsMin === count">
+                  {{ count }}
+                </option>
               }
             </select>
           </div>
 
-          <button type="button" class="btn-ghost w-full" (click)="reset()">{{ i18n.t('امسح الفلاتر') }}</button>
+          <button type="button" class="btn-ghost w-full" (click)="reset()">
+            {{ i18n.t('امسح الفلاتر') }}
+          </button>
         </aside>
 
         <div class="space-y-6">
@@ -96,7 +147,7 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
             </p>
             <div class="flex items-center gap-2 text-sm text-ink-600">
               <span>{{ i18n.t('الترتيب') }}</span>
-              <app-dropdown [label]="sortLabel()">
+              <marseilia-dropdown [label]="sortLabel()">
                 @for (option of sortOptions; track option.value) {
                   <button
                     type="button"
@@ -107,7 +158,7 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
                     {{ option.label }}
                   </button>
                 }
-              </app-dropdown>
+              </marseilia-dropdown>
             </div>
           </div>
 
@@ -125,7 +176,10 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
             </div>
 
             @if (page()!.totalPages > 1) {
-              <nav class="flex items-center justify-center gap-2" [attr.aria-label]="i18n.t('ترقيم الصفحات')">
+              <nav
+                class="flex items-center justify-center gap-2"
+                [attr.aria-label]="i18n.t('ترقيم الصفحات')"
+              >
                 <button
                   type="button"
                   class="btn-secondary"
@@ -135,7 +189,8 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
                   {{ i18n.t('السابق') }}
                 </button>
                 <span class="text-sm text-ink-700">
-                  {{ i18n.t('صفحة') }} <bdi class="numeric">{{ page()!.page }}</bdi> {{ i18n.t('من') }}
+                  {{ i18n.t('صفحة') }} <bdi class="numeric">{{ page()!.page }}</bdi>
+                  {{ i18n.t('من') }}
                   <bdi class="numeric">{{ page()!.totalPages }}</bdi>
                 </span>
                 <button
@@ -150,7 +205,9 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
             }
           } @else {
             <marseilia-empty-state [title]="i18n.t('مفيش نتائج بالفلاتر دي')">
-              <a routerLink="/request-property" class="btn-primary">{{ i18n.t('سيب طلبك وهنكلمك') }}</a>
+              <a routerLink="/request-property" class="btn-primary">{{
+                i18n.t('سيب طلبك وهنكلمك')
+              }}</a>
             </marseilia-empty-state>
           }
         </div>
@@ -236,7 +293,8 @@ export class PropertiesPage {
     ].filter(Boolean).length;
   });
 
-  readonly sortLabel = () => this.sortOptions.find((o) => o.value === this.filters().sort)?.label ?? this.i18n.t('الأحدث');
+  readonly sortLabel = () =>
+    this.sortOptions.find((o) => o.value === this.filters().sort)?.label ?? this.i18n.t('الأحدث');
 
   setSort(sort: PropertyFilters['sort']): void {
     this.write({ sort: sort === 'newest' ? null : sort, page: null });
@@ -247,7 +305,15 @@ export class PropertiesPage {
   }
 
   reset(): void {
-    this.write({ listingType: null, q: null, priceMin: null, priceMax: null, bedroomsMin: null, sort: null, page: null });
+    this.write({
+      listingType: null,
+      q: null,
+      priceMin: null,
+      priceMax: null,
+      bedroomsMin: null,
+      sort: null,
+      page: null,
+    });
   }
 
   /**

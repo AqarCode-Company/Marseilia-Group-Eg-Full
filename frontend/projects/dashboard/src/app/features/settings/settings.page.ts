@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import {
+  PageHeaderComponent,
+  StatusBadgeComponent,
+  verificationLabel,
+  verificationTone,
+} from '@marseilia/ui';
 import { SettingsApiService, SettingRow, SettingUpdate } from '@marseilia/data-access';
 import { formatNumber } from '@marseilia/util';
 
@@ -15,24 +21,24 @@ import { formatNumber } from '@marseilia/util';
 @Component({
   selector: 'marseilia-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="space-y-4">
-      <header class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 class="font-display text-2xl font-bold text-ink-900">الإعدادات</h1>
-          <p class="text-sm text-ink-600">
-            القيم اللي بتغذي الموقع: الشعار، بيانات التواصل، والمحتوى. كل قيمة ليها حالة تحقق، والقيم غير المؤكدة
-            مش بتتنشر.
-          </p>
-        </div>
-        <button type="button" class="btn-primary" [disabled]="saving() || changed().length === 0" (click)="save()">
+      <marseilia-page-header title="الإعدادات" [description]="headerNote">
+        <button
+          type="button"
+          class="btn-primary"
+          [disabled]="saving() || changed().length === 0"
+          (click)="save()"
+        >
           {{ saving() ? 'بنحفظ...' : 'حفظ التعديلات (' + changed().length + ')' }}
         </button>
-      </header>
+      </marseilia-page-header>
 
       @if (error()) {
-        <div class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3">
+        <div
+          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
+        >
           <p class="text-sm text-danger-700">{{ error() }}</p>
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
         </div>
@@ -43,8 +49,14 @@ import { formatNumber } from '@marseilia/util';
 
       <div class="flex flex-wrap gap-2">
         @for (group of groups(); track group) {
-          <button type="button" class="chip" [class.chip-active]="activeGroup() === group" (click)="setGroup(group)">
-            {{ groupLabel(group) }} (<bdi class="numeric">{{ n(countIn(group)) }}</bdi>)
+          <button
+            type="button"
+            class="chip"
+            [class.chip-active]="activeGroup() === group"
+            (click)="setGroup(group)"
+          >
+            {{ groupLabel(group) }} (<bdi class="numeric">{{ n(countIn(group)) }}</bdi
+            >)
           </button>
         }
       </div>
@@ -69,12 +81,14 @@ import { formatNumber } from '@marseilia/util';
                   }
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="badge" [class]="statusClass(row.verificationStatus)">
-                    {{ statusLabel(row.verificationStatus) }}
-                  </span>
-                  <span class="badge" [class]="row.isPublic ? 'bg-success-50 text-success-600' : 'bg-ink-100 text-ink-600'">
-                    {{ row.isPublic ? 'بيتنشر' : 'داخلي' }}
-                  </span>
+                  <marseilia-status-badge
+                    [label]="statusLabel(row.verificationStatus)"
+                    [tone]="tone(row.verificationStatus)"
+                  />
+                  <marseilia-status-badge
+                    [label]="row.isPublic ? 'بيتنشر' : 'داخلي'"
+                    [tone]="row.isPublic ? 'success' : 'neutral'"
+                  />
                 </div>
               </div>
 
@@ -118,6 +132,13 @@ import { formatNumber } from '@marseilia/util';
   `,
 })
 export class SettingsPage {
+  /** The screen's one line of explanation. Long Arabic copy reads better as a field than an attribute. */
+  readonly statusLabel = verificationLabel;
+  readonly tone = verificationTone;
+
+  readonly headerNote =
+    'القيم اللي بتغذي الموقع: الشعار، بيانات التواصل، والمحتوى. كل قيمة ليها حالة تحقق، والقيم غير المؤكدة مش بتتنشر.';
+
   private readonly api = inject(SettingsApiService);
 
   readonly rows = signal<SettingRow[]>([]);
@@ -128,9 +149,18 @@ export class SettingsPage {
   readonly activeGroup = signal('all');
 
   /** Draft values keyed by setting key: only these are sent on save. */
-  readonly drafts = signal<Record<string, { value: string | null; verificationStatus: string }>>({});
+  readonly drafts = signal<Record<string, { value: string | null; verificationStatus: string }>>(
+    {},
+  );
 
-  readonly statuses = ['Confirmed', 'Probable', 'Possible', 'Observed', 'Unverified', 'NotPublished'];
+  readonly statuses = [
+    'Confirmed',
+    'Probable',
+    'Possible',
+    'Observed',
+    'Unverified',
+    'NotPublished',
+  ];
   readonly n = (value: number) => formatNumber(value);
 
   readonly groups = computed(() => ['all', ...new Set(this.rows().map((row) => row.groupName))]);
@@ -174,7 +204,9 @@ export class SettingsPage {
   }
 
   countIn(group: string): number {
-    return group === 'all' ? this.rows().length : this.rows().filter((row) => row.groupName === group).length;
+    return group === 'all'
+      ? this.rows().length
+      : this.rows().filter((row) => row.groupName === group).length;
   }
 
   groupLabel(group: string): string {
@@ -188,33 +220,6 @@ export class SettingsPage {
       media: 'الصور',
     };
     return labels[group] ?? group;
-  }
-
-  statusLabel(code: string): string {
-    const labels: Record<string, string> = {
-      Confirmed: 'مؤكد',
-      Probable: 'مرجح',
-      Possible: 'محتمل',
-      Observed: 'ملاحظ',
-      Unverified: 'غير مؤكد',
-      NotPublished: 'مش بيتنشر',
-    };
-    return labels[code] ?? code;
-  }
-
-  statusClass(code: string): string {
-    switch (code) {
-      case 'Confirmed':
-        return 'bg-success-50 text-success-600';
-      case 'Probable':
-      case 'Possible':
-      case 'Observed':
-        return 'bg-warning-50 text-warning-700';
-      case 'NotPublished':
-        return 'bg-ink-100 text-ink-600';
-      default:
-        return 'bg-danger-50 text-danger-700';
-    }
   }
 
   /** A URL, a phone number or a code reads left to right even on an Arabic page. */
@@ -270,14 +275,21 @@ export class SettingsPage {
   }
 
   /** A draft starts from the row's current values, so one field can change alone. */
-  private patchDraft(key: string, patch: Partial<{ value: string | null; verificationStatus: string }>): void {
+  private patchDraft(
+    key: string,
+    patch: Partial<{ value: string | null; verificationStatus: string }>,
+  ): void {
     const row = this.rows().find((entry) => entry.key === key);
     if (!row) return;
 
     this.drafts.update((drafts) => {
-      const current = drafts[key] ?? { value: row.value, verificationStatus: row.verificationStatus };
+      const current = drafts[key] ?? {
+        value: row.value,
+        verificationStatus: row.verificationStatus,
+      };
       const next = { ...current, ...patch };
-      const unchanged = next.value === row.value && next.verificationStatus === row.verificationStatus;
+      const unchanged =
+        next.value === row.value && next.verificationStatus === row.verificationStatus;
       const copy = { ...drafts };
       if (unchanged) delete copy[key];
       else copy[key] = next;
