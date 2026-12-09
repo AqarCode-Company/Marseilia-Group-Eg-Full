@@ -189,6 +189,12 @@ public sealed class CreateAchievementHandler(
                 Error.Validation("projectId", "المشروع المختار مش موجود"));
         }
 
+        var codeRefusal = VerificationCodeCheck.Check(request.VerificationStatus);
+        if (codeRefusal is not null)
+        {
+            return Result<AchievementAdminResponse>.Failure(codeRefusal);
+        }
+
         var now = clock.UtcNow;
         var achievement = new Achievement
         {
@@ -270,6 +276,12 @@ public sealed class UpdateAchievementHandler(
         {
             return Result<AchievementAdminResponse>.Failure(
                 Error.Validation("projectId", "المشروع المختار مش موجود"));
+        }
+
+        var codeRefusal = VerificationCodeCheck.Check(request.VerificationStatus);
+        if (codeRefusal is not null)
+        {
+            return Result<AchievementAdminResponse>.Failure(codeRefusal);
         }
 
         achievement.ProjectId = request.ProjectId;

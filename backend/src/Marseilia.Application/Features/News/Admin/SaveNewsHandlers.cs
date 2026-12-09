@@ -60,6 +60,12 @@ public sealed class CreateNewsHandler(
                 Error.Duplicate($"الرابط {slug} مستخدم في خبر تاني"));
         }
 
+        var codeRefusal = VerificationCodeCheck.Check(request.VerificationStatus);
+        if (codeRefusal is not null)
+        {
+            return Result<AdminNewsListItem>.Failure(codeRefusal);
+        }
+
         var now = clock.UtcNow;
         var article = new Domain.News.NewsArticle
         {
@@ -128,6 +134,12 @@ public sealed class UpdateNewsHandler(
         {
             return Result<AdminNewsListItem>.Failure(
                 Error.Duplicate($"الرابط {slug} مستخدم في خبر تاني"));
+        }
+
+        var codeRefusal = VerificationCodeCheck.Check(request.VerificationStatus);
+        if (codeRefusal is not null)
+        {
+            return Result<AdminNewsListItem>.Failure(codeRefusal);
         }
 
         article.Slug = slug;
