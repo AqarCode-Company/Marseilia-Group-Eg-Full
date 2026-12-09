@@ -24,7 +24,8 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
 --
 -- Nothing is rewritten. The body is the group's text, paragraph for paragraph, and the date is the
 -- date it published on, not the date this row was written. One of the five begins mid-sentence on
--- their own page ("في الساحل الشمالي وحققت مبيعات..."); it is kept that way rather than repaired.
+-- their own page, beginning في الساحل الشمالي وحققت مبيعات; it is kept that way rather than
+-- repaired.
 -- SourceUrl is their page for the story, so every sentence can be checked against where it came
 -- from, and VerificationStatus is Confirmed because the source is the group itself.
 --
