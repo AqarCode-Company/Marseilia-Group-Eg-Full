@@ -1,4 +1,4 @@
-using Marseilia.Application.Common.Models;
+﻿using Marseilia.Application.Common.Models;
 using Marseilia.Application.Features.Properties;
 
 namespace Marseilia.Application.Features.Admin;
@@ -54,6 +54,8 @@ public sealed record AdminPropertyListItem
 
     public string Finishing { get; init; } = "unknown";
 
+    public string? DeliveryStatus { get; init; }
+
     public string? RentPeriod { get; init; }
 
     public decimal? Latitude { get; init; }
@@ -61,6 +63,12 @@ public sealed record AdminPropertyListItem
     public decimal? Longitude { get; init; }
 
     public int? ProjectId { get; init; }
+
+    /// <summary>
+    /// The agent the listing is assigned to. The editor writes it back on every save, so the read
+    /// has to carry it: a form that cannot see the value sends null and unassigns the listing.
+    /// </summary>
+    public int? AssignedAgentId { get; init; }
 
     public string RowVersion { get; init; } = string.Empty;
 }
