@@ -29,14 +29,25 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
             class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         } @else {
-          <!-- No photograph yet: the branded surface, drawn from the tokens, instead of a grey box. -->
-          <div class="brand-pattern relative flex h-full flex-col justify-end p-4">
-            <span class="pointer-events-none absolute inset-3 rounded-xs border border-accent-500/40" aria-hidden="true"></span>
-            <div class="relative space-y-0.5">
-              <p class="font-display text-2xl font-bold text-white">{{ typeLabel() }}</p>
-              <p class="text-xs text-white/65">كود <bdi class="numeric">{{ property().referenceCode }}</bdi></p>
-            </div>
+          <!-- No photograph of this listing yet: the group's own project photography stands in,
+               with the card still stating the type and the reference code, and a label that says
+               the picture is illustrative rather than the property itself. -->
+          <img
+            src="/img/projects/hayat01-800.webp"
+            [alt]="''"
+            width="800"
+            height="566"
+            loading="lazy"
+            class="h-full w-full object-cover"
+            aria-hidden="true"
+          />
+          <div class="absolute inset-0 bg-brand-950/55"></div>
+          <span class="absolute inset-3 rounded-xs border border-accent-500/40" aria-hidden="true"></span>
+          <div class="absolute inset-x-0 bottom-0 p-4">
+            <p class="font-display text-2xl font-bold text-white">{{ typeLabel() }}</p>
+            <p class="text-xs text-white/75">كود <bdi class="numeric">{{ property().referenceCode }}</bdi></p>
           </div>
+          <p class="absolute end-4 top-4 rounded-pill bg-brand-950/70 px-2 py-0.5 text-[0.6875rem] text-white/85">صورة توضيحية</p>
         }
         <span class="badge absolute end-3 top-3 bg-white/95 text-ink-800 shadow-xs">
           {{ listingLabel() }}

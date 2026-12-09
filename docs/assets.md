@@ -69,3 +69,32 @@ with background playback on mobile. The hero serves the 720 file to viewports un
 the 1600 file above it, matching the two hero containers the group runs. Under
 `prefers-reduced-motion: reduce` neither video autoplays: the hero falls back to the poster
 still and the contact band to the poster image.
+
+## Project photography
+
+Ten photographs the group publishes for its own projects (Ras El Hekma beach 5, Hayat, and the
+Arab United Emirates project), downloaded from marseilia.com, re-encoded to webp at two widths
+each and served from the repo. Nothing is hotlinked. They stand in for photography of the
+branch's own listings, which does not exist yet: where a card has no photograph of the actual
+property it shows one of these under an "صورة توضيحية" label, so the picture is never read as
+the listing itself.
+
+| File in the repo | Source | Transformation |
+| --- | --- | --- |
+| `beach5-01-1402.webp`, `beach5-01-800.webp` | https://marseilia.com/wp-content/uploads/slider/cache/684d32debdb442e91fbe4d130310a32b/beach5-01.jpg | webp, quality 78, 283 KB across both widths |
+| `beach5-02-1402.webp`, `beach5-02-800.webp` | https://marseilia.com/wp-content/uploads/slider/cache/2b4e1d8032bcbfc1958a233bb93be273/beach5-02.jpg | webp, quality 78, 178 KB across both widths |
+| `beach5-03-1402.webp`, `beach5-03-800.webp` | https://marseilia.com/wp-content/uploads/slider/cache/8ad12be92998a9cb03c0c1088d0a0e1c/beach5-03.jpg | webp, quality 78, 268 KB across both widths |
+| `beach5-gusto-1-1402.webp`, `beach5-gusto-1-800.webp` | https://marseilia.com/wp-content/uploads/slider/cache/c382bf490dbcf1be4a9cab8cf763569f/beach5-Gusto-1.jpg | webp, quality 78, 200 KB across both widths |
+| `beach5-odore-1-1402.webp`, `beach5-odore-1-800.webp` | https://marseilia.com/wp-content/uploads/slider/cache/101094b49215f394030242ee38faaa92/beach5-Odore-1.jpg | webp, quality 78, 226 KB across both widths |
+| `beach5-vista-1-1402.webp`, `beach5-vista-1-800.webp` | https://marseilia.com/wp-content/uploads/slider/cache/41985752b15317dfdbb0e11463b511c3/beach5-vista-1.jpg | webp, quality 78, 222 KB across both widths |
+| `hayat02-1200.webp`, `hayat02-800.webp` | https://marseilia.com/wp-content/uploads/slider/cache/cc3e104babf739e29c6695ba87f66084/hayat02.jpg | webp, quality 78, 195 KB across both widths |
+| `hayat03-1200.webp`, `hayat03-800.webp` | https://marseilia.com/wp-content/uploads/slider/cache/aed07f605cc59730ad60656f54e9ea89/hayat03.jpg | webp, quality 78, 243 KB across both widths |
+| `hayat01-1200.webp`, `hayat01-800.webp` | https://marseilia.com/wp-content/uploads/slider/cache/bc48bd90fd8a47d6ea6e782082bd3633/hayat01.jpg | webp, quality 78, 212 KB across both widths |
+| `arab-united-emirates01-800.webp`, `arab-united-emirates01-960.webp` | https://marseilia.com/wp-content/uploads/slider/cache/7587b5d9eb252a3c9d5e34ff9f20b104/arab-united-emirates01.jpg | webp, quality 78, 110 KB across both widths |
+
+Used in `group.page.ts` (the six-figure project gallery, `srcset` at 800 and 1402/1200px) and
+`hayat01-800.webp` as the property-card fallback in `libs/ui`. The hero poster
+`public/img/hero-beach5.webp` comes from the same set.
+
+Source pages: https://marseilia.com/project/marseilia-beach-5-ras-el-hekma/ and
+https://marseilia.com/project/hayat-marseilia/.

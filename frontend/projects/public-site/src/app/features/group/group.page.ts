@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteBootstrapStore } from '@marseilia/content';
 import { SeoService } from '../../shared/seo.service';
@@ -53,6 +53,27 @@ import { SeoService } from '../../shared/seo.service';
         </section>
       }
 
+      <!-- The group's own photography, one frame per project it belongs to. -->
+      <section class="mt-12">
+        <h2 class="font-display text-2xl font-bold text-ink-900">من مشروعات المجموعة</h2>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          @for (shot of projectShots(); track shot.src) {
+            <figure class="overflow-hidden rounded-lg bg-ink-100">
+              <img
+                [src]="shot.src"
+                [srcset]="shot.srcset"
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                [alt]="shot.alt"
+                loading="lazy"
+                decoding="async"
+                class="aspect-[3/2] w-full object-cover"
+              />
+              <figcaption class="px-3 py-2 text-xs text-ink-600">{{ shot.caption }}</figcaption>
+            </figure>
+          }
+        </div>
+      </section>
+
       @if (!sections().length) {
         <div class="mt-10 border border-dashed border-ink-300 p-8 text-center text-sm text-ink-600">
           بيانات المجموعة بتتحدث من لوحة التحكم.
@@ -71,6 +92,46 @@ export class GroupPage {
   private readonly seo = inject(SeoService);
 
   readonly groupName = computed(() => this.store.identity()?.groupNameAr ?? null);
+
+  /** Photographs the group publishes, grouped by the project each one belongs to. */
+  readonly projectShots = signal([
+    {
+      src: '/img/projects/beach5-01-800.webp',
+      srcset: '/img/projects/beach5-01-800.webp 800w, /img/projects/beach5-01-1402.webp 1402w',
+      alt: 'مرسيليا بيتش ٥، من صور المجموعة',
+      caption: 'مرسيليا بيتش ٥',
+    },
+    {
+      src: '/img/projects/beach5-gusto-1-800.webp',
+      srcset: '/img/projects/beach5-gusto-1-800.webp 800w, /img/projects/beach5-gusto-1-1402.webp 1402w',
+      alt: 'مرسيليا بيتش ٥، من صور المجموعة',
+      caption: 'مرسيليا بيتش ٥',
+    },
+    {
+      src: '/img/projects/beach5-vista-1-800.webp',
+      srcset: '/img/projects/beach5-vista-1-800.webp 800w, /img/projects/beach5-vista-1-1402.webp 1402w',
+      alt: 'مرسيليا بيتش ٥، من صور المجموعة',
+      caption: 'مرسيليا بيتش ٥',
+    },
+    {
+      src: '/img/projects/hayat01-800.webp',
+      srcset: '/img/projects/hayat01-800.webp 800w, /img/projects/hayat01-1200.webp 1200w',
+      alt: 'حياة مرسيليا، من صور المجموعة',
+      caption: 'حياة مرسيليا',
+    },
+    {
+      src: '/img/projects/hayat02-800.webp',
+      srcset: '/img/projects/hayat02-800.webp 800w, /img/projects/hayat02-1200.webp 1200w',
+      alt: 'حياة مرسيليا، من صور المجموعة',
+      caption: 'حياة مرسيليا',
+    },
+    {
+      src: '/img/projects/hayat03-800.webp',
+      srcset: '/img/projects/hayat03-800.webp 800w, /img/projects/hayat03-1200.webp 1200w',
+      alt: 'حياة مرسيليا، من صور المجموعة',
+      caption: 'حياة مرسيليا',
+    },
+  ]);
   readonly tagline = computed(() => this.store.identity()?.groupTaglineAr ?? null);
   readonly slogan = computed(() => this.store.identity()?.groupSloganAltAr ?? null);
   readonly relation = this.store.relation;
