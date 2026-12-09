@@ -6,14 +6,26 @@
 
 .skip-link {
   position: absolute;
-  inset-inline-start: -9999px;
   top: 0.5rem;
+  inset-inline-start: 0.5rem;
   z-index: 100;
   background: var(--color-brand-700);
   color: var(--color-white);
   padding: 0.5rem 1rem;
   border-radius: var(--radius-sm);
+  /* Hidden by clipping, not by an offset. A -9999px inline-start offset parks the link off the
+     right edge in RTL, where inline-start is the right, and that offset is real scrollable
+     width: the page grew from 390 to 407 at a 390px viewport. Clipping adds no scroll in
+     either direction. */
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
 }
 .skip-link:focus {
-  inset-inline-start: 0.5rem;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  overflow: visible;
 }
