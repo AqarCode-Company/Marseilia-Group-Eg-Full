@@ -12,13 +12,9 @@
           if (localStorage.getItem('marseilia.lang') === 'en') {
             document.documentElement.setAttribute('lang', 'en');
             document.documentElement.setAttribute('dir', 'ltr');
-            // The skip link sits outside the app, so this script is the only thing that can
-            // translate it. It runs in the head, before the link exists, so the swap waits for
-            // the document to be parsed.
-            document.addEventListener('DOMContentLoaded', function () {
-              var skip = document.querySelector('.skip-link');
-              if (skip) skip.textContent = skip.getAttribute('data-skip-en');
-            });
+            // The skip link needs nothing here: it carries both languages and a rule in
+            // styles.css shows the one that matches html[lang], so the in-place toggle moves it
+            // too, without a reload and without this script running again.
           }
         } catch (e) {}
       })();
@@ -74,7 +70,9 @@
     <link rel="manifest" href="/site.webmanifest" />
   </head>
   <body>
-    <a href="#main" class="skip-link" data-skip-ar="تخطَّ إلى المحتوى" data-skip-en="Skip to content">تخطَّ إلى المحتوى</a>
+    <a href="#main" class="skip-link"
+      ><span lang="ar" dir="rtl">تخطَّ إلى المحتوى</span><span lang="en" dir="ltr">Skip to content</span></a
+    >
     <app-root></app-root>
   </body>
 </html>

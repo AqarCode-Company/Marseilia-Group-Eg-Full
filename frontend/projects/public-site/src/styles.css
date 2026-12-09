@@ -29,3 +29,11 @@
   height: auto;
   overflow: visible;
 }
+
+/* The skip link sits outside the app, so the document language is the only switch it can follow.
+   It carries both languages and the language toggle rewrites html[lang], so these two rules move
+   the link with the rest of the page: no reload, and no script to run again. */
+html[lang="en"] .skip-link > [lang="ar"],
+html:not([lang="en"]) .skip-link > [lang="en"] {
+  display: none;
+}

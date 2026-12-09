@@ -7,14 +7,18 @@ namespace Marseilia.Infrastructure.Persistence.Repositories;
 /// <summary>
 /// Reads the catalogue. Names of the location and the developer are subqueries rather than joins so
 /// a project with neither still comes back, which is the state most of them are in.
+///
+/// Ordering happens on the source columns, before the projection. Ordering by a member of a
+/// projected row that contains those subqueries is not something EF can translate, and it fails at
+/// run time, not at build time: the catalogue answered 500 on every call until this moved.
 /// </summary>
 public sealed class ProjectRepository(MarseiliaDbContext db) : IProjectRepository
 {
     public async Task<IReadOnlyList<ProjectListRow>> GetPublishedAsync(CancellationToken cancellationToken) =>
-        await Query().OrderBy(p => p.NameAr).ThenBy(p => p.Id).ToListAsync(cancellationToken);
+        await Project(Published().OrderBy(p => p.NameAr).ThenBy(p => p.Id)).ToListAsync(cancellationToken);
 
     public Task<ProjectListRow?> GetPublishedBySlugAsync(string slug, CancellationToken cancellationToken) =>
-        Query().FirstOrDefaultAsync(p => p.Slug == slug, cancellationToken);
+        Project(Published()).FirstOrDefaultAsync(p => p.Slug == slug, cancellationToken);
 
     public async Task<IReadOnlyList<Project>> ListAllAsync(CancellationToken cancellationToken) =>
         await db.Projects.AsNoTracking()
@@ -45,10 +49,11 @@ public sealed class ProjectRepository(MarseiliaDbContext db) : IProjectRepositor
             .Select(d => new NamedOption(d.Id, d.NameAr, d.NameEn))
             .ToListAsync(cancellationToken);
 
-    private IQueryable<ProjectListRow> Query() =>
-        db.Projects.AsNoTracking()
-            .Where(p => p.IsPublished && !p.IsDeleted)
-            .Select(p => new ProjectListRow(
+    private IQueryable<Project> Published() =>
+        db.Projects.AsNoTracking().Where(p => p.IsPublished && !p.IsDeleted);
+
+    private IQueryable<ProjectListRow> Project(IQueryable<Project> projects) =>
+        projects.Select(p => new ProjectListRow(
                 p.Id,
                 p.Slug,
                 p.NameAr,

@@ -143,21 +143,46 @@ if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
 // route (wwwroot/about/index.html and so on) plus the SPA shell. This host runs no Node
 // process, so the fallback is what decides which document a clean URL gets:
 //   1. a prerendered document for the route, served as it was built;
-//   2. the SPA shell for a route the browser renders itself (they need live inventory);
+//   2. the SPA shell for a page the app's router declares and prerendering did not cover;
 //   3. the app's own not-found document with a 404 for anything else.
 // Serving the shell for every route made a crawler see the home page at every URL and
-// answered 200 for addresses that do not exist.
+// answered 200 for addresses that do not exist, so (2) is a list - but a list nobody types:
+// frontend/scripts/client-routes.mjs derives it from the app's own route table at build time
+// and writes wwwroot/client-routes.json next to the shell. Adding a page to the router is the
+// only edit a new route needs; this host never needs to know its name.
 if (!app.Environment.IsDevelopment())
 {
     var webRoot = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
     var shellPath = Path.Combine(webRoot, "index.html");
     var notFoundPath = Path.Combine(webRoot, "404.html");
 
-    // Mirrors the RenderMode.Server entries in
-    // frontend/projects/public-site/src/app/app.routes.server.ts. Those pages are
-    // rendered by the Angular SSR server in the frontend build, which this host does
-    // not run, so the browser renders them from the shell instead.
-    string[] clientRenderedRoutes = ["properties", "property", "projects", "sell-or-rent", "request-property"];
+    // Derived from frontend/projects/public-site/src/app/app.routes.ts by
+    // frontend/scripts/client-routes.mjs, which runs as part of `npm run build:public` and
+    // writes the file next to the shell it describes.
+    var clientRoutesManifest = Path.Combine(webRoot, "client-routes.json");
+    string[] clientRenderedRoutes = [];
+    if (File.Exists(clientRoutesManifest))
+    {
+        using var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllText(clientRoutesManifest));
+        if (manifest.RootElement.TryGetProperty("routes", out var routes))
+        {
+            clientRenderedRoutes = routes.EnumerateArray()
+                .Select(route => route.GetString())
+                .Where(route => !string.IsNullOrWhiteSpace(route))
+                .Select(route => route!)
+                .ToArray();
+        }
+    }
+    else
+    {
+        // A site deployed without the manifest still works: every page the app can render is
+        // served the shell rather than the 404 document. The warning is what makes the missing
+        // build step visible instead of quietly turning into a duplicate-content problem.
+        app.Logger.LogWarning(
+            "wwwroot/client-routes.json is missing; serving the SPA shell for every non-API path. Run `npm run build:public` so the route list travels with the site.");
+    }
+
+    var servesShellForEveryPage = clientRenderedRoutes.Length == 0;
 
     static Task SendDocumentAsync(HttpContext context, string file, int statusCode)
     {
@@ -212,7 +237,8 @@ if (!app.Environment.IsDevelopment())
         }
 
         var firstSegment = trimmed.Split('/', 2)[0];
-        if (clientRenderedRoutes.Contains(firstSegment, StringComparer.OrdinalIgnoreCase))
+        if (servesShellForEveryPage
+            || clientRenderedRoutes.Contains(firstSegment, StringComparer.OrdinalIgnoreCase))
         {
             await SendDocumentAsync(
                 context,
