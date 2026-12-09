@@ -96,6 +96,17 @@ interface Column {
             </div>
           }
         </div>
+        @if (hidden() > 0) {
+          <div class="card border-s-4 border-s-warning-700 p-3">
+            <p class="text-sm text-warning-700">
+              اللوحة دي بتعرض <bdi class="numeric">{{ n(total()) }}</bdi> طلب من أصل
+              <bdi class="numeric">{{ n(serverTotal() ?? 0) }}</bdi> طلب مفتوح، والأعمدة اللي فوق
+              ناقصها <bdi class="numeric">{{ n(hidden()) }}</bdi> طلب. استخدم قائمة العملاء لكل
+              الطلبات.
+            </p>
+            <a routerLink="/crm" class="btn-secondary mt-2">افتح قائمة العملاء</a>
+          </div>
+        }
         <p class="text-xs text-ink-500">
           بيظهر هنا <bdi class="numeric">{{ n(total()) }}</bdi> طلب مفتوح من أصل آخر تحميل. الصفقات
           المكسوبة والمغلقة بتتشوف في التقارير.
@@ -111,6 +122,12 @@ export class PipelinePage {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly total = computed(() => this.leads().length);
+  /**
+   * How many open leads the API says there are. The board asks for one page of a hundred, so this
+   * is the only way it can tell the office that the columns are showing less than the truth.
+   */
+  readonly serverTotal = signal<number | null>(null);
+  readonly hidden = computed(() => Math.max(0, (this.serverTotal() ?? 0) - this.leads().length));
   readonly n = (value: number) => formatNumber(value);
   readonly next = (value: string) => `${relativeArabic(value)} (${formatDate(value)})`;
   readonly overdue = (value: string | null) => !!value && new Date(value).getTime() < Date.now();
@@ -135,6 +152,7 @@ export class PipelinePage {
     this.api.listLeads({ onlyOpen: true, page: 1, pageSize: 100, sort: 'next_action' }).subscribe({
       next: (page) => {
         this.leads.set(page.items);
+        this.serverTotal.set(page.totalCount);
         this.loading.set(false);
       },
       error: (error: { message?: string }) => {
