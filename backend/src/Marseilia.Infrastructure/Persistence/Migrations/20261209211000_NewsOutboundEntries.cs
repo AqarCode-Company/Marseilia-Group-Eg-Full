@@ -24,8 +24,8 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
 -- site, not as articles to read here.
 --
 -- Guarded on the slug, so a second run inserts nothing; nothing is updated or deleted.
-INSERT INTO dbo.NewsArticles (Slug, TitleAr, TitleEn, ExcerptAr, BodyAr, HeroImageUrl, SourceUrl, PublishedAtUtc, IsPublished, SortOrder, VerificationStatus, LastVerifiedAtUtc, CreatedAtUtc)
-SELECT v.Slug, v.TitleAr, NULL, NULL, NULL, NULL, v.SourceUrl, CAST(v.PublishedAt AS datetimeoffset), 1, v.SortOrder, N'Confirmed', CAST('2026-12-09T00:00:00+02:00' AS datetimeoffset), SYSUTCDATETIME()
+INSERT INTO dbo.NewsArticles (Slug, TitleAr, TitleEn, ExcerptAr, BodyAr, HeroImageUrl, SourceUrl, PublishedAtUtc, IsPublished, SortOrder, VerificationStatus, LastVerifiedAtUtc, IsDeleted, CreatedAtUtc, UpdatedAtUtc)
+SELECT v.Slug, v.TitleAr, NULL, NULL, NULL, NULL, v.SourceUrl, CAST(v.PublishedAt AS datetimeoffset), 1, v.SortOrder, N'Confirmed', CAST('2026-12-09T00:00:00+02:00' AS datetimeoffset), 0, SYSUTCDATETIME(), SYSUTCDATETIME()
   FROM (VALUES
         (N'marseilia-group-participation-in-the-new-capital-expo', N'مشاركة مجموعة مرسيليا في معرض نيو كابيتال إكسبو', N'https://marseilia.com/ar/marseilia-group-participation-in-the-new-capital-expo/', '2024-12-02T14:06:33+02:00', 0),
         (N'marseilia-group-participation-in-a-real-estate-exhibition-in-the-arab-united-emirates', N'مشاركة مجموعة مارسيليا في معرض عقاري بالإمارات العربية المتحدة', N'https://marseilia.com/ar/marseilia-group-participation-in-a-real-estate-exhibition-in-the-arab-united-emirates/', '2024-12-16T12:33:06+02:00', 1),
