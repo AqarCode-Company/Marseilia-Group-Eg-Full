@@ -150,3 +150,21 @@ build (`--print-sql` runs, and its output has the same 29 tables as `sql/schema.
 `dotnet ef database update` step and the verification queries have **not** been executed
 against a live server from this machine: there is no SQL Server or Docker here. The first run
 on the real server is the first real execution, so run `--verify` and read its output.
+
+## 11. The origin the pages publish
+
+The public site is prerendered, so the HTML a crawler receives is written during the build, not
+per request. During that build the document's origin is the throwaway server the prerender starts,
+which is how the home page came to publish `<link rel="canonical" href="http://localhost:41829/">`.
+
+Set `MARSEILIA_PUBLIC_ORIGIN` when building for a deployment:
+
+```bash
+MARSEILIA_PUBLIC_ORIGIN=https://the-real-domain.example npx ng build public-site
+```
+
+With it set, every prerendered canonical and structured-data URL names that origin. Without it, no
+canonical is written at all, and the browser sets one on the first client-side navigation. At
+runtime the server prefers the proxy's `X-Forwarded-Host` and `X-Forwarded-Proto` over the `Host`
+header, because the proxy here rewrites `Host` to its internal listener. A loopback or private
+address is never published.
