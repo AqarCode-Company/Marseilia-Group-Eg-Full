@@ -220,6 +220,8 @@ export interface PriceChangeItem {
   newStatus: string | null;
   note: string | null;
   changedByUserId: number | null;
+  /** The name behind the id, or null when the user is gone. */
+  changedByUserName: string | null;
 }
 
 export interface ChangePropertyStatusPayload {

@@ -1,4 +1,4 @@
-using Marseilia.Application.Common.Models;
+﻿using Marseilia.Application.Common.Models;
 using Marseilia.Application.Features.Admin;
 using Marseilia.Application.Features.Crm;
 
@@ -33,4 +33,12 @@ public interface IAdminReadModel
     Task<ReportsResponse> GetReportsAsync(DateTimeOffset nowUtc, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<AgentOption>> ListAgentsAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The names behind the user ids a history row records. A row stores who made the change as an
+    /// id, and an id is not an answer to "who dropped the price", so the screen needs the name.
+    /// </summary>
+    Task<IReadOnlyDictionary<int, string>> GetUserNamesAsync(
+        IReadOnlyCollection<int> userIds,
+        CancellationToken cancellationToken);
 }
