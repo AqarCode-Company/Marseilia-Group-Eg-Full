@@ -25,6 +25,10 @@ export const routes: Routes = [
     loadChildren: () => import('./features/projects/projects.routes').then((m) => m.PROJECT_ROUTES),
   },
   {
+    path: 'news',
+    loadChildren: () => import('./features/news/news.routes').then((m) => m.NEWS_ROUTES),
+  },
+  {
     path: 'group',
     loadComponent: () => import('./features/group/group.page').then((m) => m.GroupPage),
     title: 'مرسيليا جروب',

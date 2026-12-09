@@ -4,6 +4,7 @@ using Marseilia.Domain.Branches;
 using Marseilia.Domain.Content;
 using Marseilia.Domain.Crm;
 using Marseilia.Domain.Identity;
+using Marseilia.Domain.News;
 using Marseilia.Domain.Properties;
 using Marseilia.Domain.Reference;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,8 @@ public sealed class MarseiliaDbContext(DbContextOptions<MarseiliaDbContext> opti
     public DbSet<Developer> Developers => Set<Developer>();
 
     public DbSet<Project> Projects => Set<Project>();
+
+    public DbSet<NewsArticle> NewsArticles => Set<NewsArticle>();
 
     public DbSet<LeadSource> LeadSources => Set<LeadSource>();
 
