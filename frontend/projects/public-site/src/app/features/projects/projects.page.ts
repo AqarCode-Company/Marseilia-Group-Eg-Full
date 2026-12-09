@@ -14,8 +14,8 @@ import { EmptyStateComponent, RevealDirective } from '@marseilia/ui';
         <p class="eyebrow">المشاريع</p>
         <h1 class="mt-3 font-display text-3xl font-bold text-ink-900 sm:text-4xl">مشروعات المجموعة</h1>
         <p class="mt-4 max-w-prose text-ink-600">
-          المشروعات اللي مجموعة مرسيليا منشوراها على موقعها الرسمي. دي مشروعات المجموعة، ومكتبنا فرع
-          تابع لها ومش واحد من الفروع المذكورة في القائمة.
+          المشروعات المنشورة على الموقع الرسمي لمجموعة مرسيليا. دي مشروعات المجموعة، ومكتبنا فرع
+          تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.
         </p>
       </div>
     </section>

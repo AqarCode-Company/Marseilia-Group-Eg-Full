@@ -1,6 +1,6 @@
 
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SiteBootstrapStore, ThemeService } from '@marseilia/content';
 import { formatEgyptianPhone } from '@marseilia/util';
 
@@ -65,6 +65,18 @@ import { formatEgyptianPhone } from '@marseilia/util';
           <button
             type="button"
             class="btn-ghost px-2"
+            (click)="openSearch()"
+            aria-label="ابحث في العقارات"
+            title="ابحث في العقارات"
+          >
+            <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="btn-ghost px-2"
             (click)="theme.toggle()"
             [attr.aria-label]="isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'"
             [attr.aria-pressed]="isDark()"
@@ -115,14 +127,72 @@ import { formatEgyptianPhone } from '@marseilia/util';
           </ul>
         </nav>
       }
+      @if (searchOpen()) {
+        <div
+          class="fixed inset-0 z-50 flex items-start justify-center p-4 pt-24 sm:pt-32"
+          role="dialog"
+          aria-modal="true"
+          aria-label="البحث في العقارات"
+        >
+          <div class="modal-backdrop absolute inset-0 bg-brand-950/60 backdrop-blur-sm" (click)="closeSearch()"></div>
+          <div class="modal-panel relative w-full max-w-xl rounded-lg bg-white p-4 shadow-xl ring-1 ring-line sm:p-6">
+            <button
+              type="button"
+              class="btn-ghost absolute end-2 top-2 px-2"
+              (click)="closeSearch()"
+              aria-label="إغلاق البحث"
+            >
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <form class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" (submit)="submitSearch($event)">
+              <label class="sr-only" for="header-q">بتدور على إيه؟</label>
+              <input
+                id="header-q"
+                name="q"
+                class="field flex-1"
+                placeholder="مثال: شقة ٣ غرف في شارع الإنتاج"
+                [value]="searchQuery()"
+                (input)="onSearchInput($event)"
+              />
+              <button type="submit" class="btn-accent">ابحث</button>
+            </form>
+
+            <div class="mt-4 flex flex-wrap gap-2 text-sm">
+              <a routerLink="/properties" [queryParams]="{ listingType: 'sale' }" class="chip" (click)="closeSearch()">عقارات للبيع</a>
+              <a routerLink="/properties" [queryParams]="{ listingType: 'rent' }" class="chip" (click)="closeSearch()">عقارات للإيجار</a>
+              <a routerLink="/request-property" class="chip" (click)="closeSearch()">اطلب عقار</a>
+            </div>
+
+            @if (hotline() || phone()) {
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink-200 pt-4 text-sm">
+                <span class="text-ink-600">أو كلم الفرع على طول</span>
+                <span class="flex items-center gap-2">
+                  @if (hotline()) {
+                    <a [href]="'tel:' + hotline()" class="btn-secondary"><bdi class="numeric">{{ hotline() }}</bdi></a>
+                  }
+                  @if (phone()) {
+                    <a [href]="'tel:' + phone()" class="btn-secondary"><bdi class="numeric">{{ phoneLabel() }}</bdi></a>
+                  }
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      }
     </header>
   `,
 })
 export class SiteHeaderComponent {
   private readonly store = inject(SiteBootstrapStore);
+  private readonly router = inject(Router);
   readonly theme = inject(ThemeService);
   readonly isDark = this.theme.isDark;
   readonly menuOpen = signal(false);
+  readonly searchOpen = signal(false);
+  private readonly searchText = signal('');
   readonly siteName = this.store.siteName;
   readonly branchName = this.store.branchName;
   readonly phone = this.store.phone;
@@ -141,6 +211,35 @@ export class SiteHeaderComponent {
     { path: '/about', label: 'عن مرسيليا' },
     { path: '/contact', label: 'تواصل معنا' },
   ];
+
+  readonly searchQuery = this.searchText.asReadonly();
+
+  openSearch(): void {
+    this.menuOpen.set(false);
+    this.searchOpen.set(true);
+  }
+
+  closeSearch(): void {
+    this.searchOpen.set(false);
+  }
+
+  onSearchInput(event: Event): void {
+    this.searchText.set((event.target as HTMLInputElement).value);
+  }
+
+  submitSearch(event: Event): void {
+    event.preventDefault();
+    const q = this.searchText().trim();
+    this.closeSearch();
+    void this.router.navigate(['/properties'], { queryParams: q ? { q } : {} });
+  }
+
+  /** Escape closes whichever panel is open. */
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closeSearch();
+    this.close();
+  }
 
   toggle(): void {
     this.menuOpen.update((v) => !v);
