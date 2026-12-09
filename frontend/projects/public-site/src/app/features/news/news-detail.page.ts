@@ -23,7 +23,9 @@ import { SeoService } from '../../shared/seo.service';
         </nav>
 
         <header class="max-w-prose">
-          <time class="text-sm font-semibold text-ink-500" [attr.datetime]="s.publishedAtUtc">{{ date() }}</time>
+          <time class="text-sm font-semibold text-ink-500" [attr.datetime]="s.publishedAtUtc">{{
+            date()
+          }}</time>
           <h1 class="mt-2 font-display text-3xl font-bold text-ink-900">{{ title() }}</h1>
         </header>
 
@@ -42,14 +44,32 @@ import { SeoService } from '../../shared/seo.service';
             <p class="whitespace-pre-line">{{ s.bodyAr }}</p>
           } @else if (s.excerptAr) {
             <p>{{ s.excerptAr }}</p>
+          } @else if (s.sourceUrl) {
+            <!-- Nothing of theirs to republish here. Say where it is, and make that the action. -->
+            <p>{{ i18n.t('الخبر منشور على موقع مجموعة مرسيليا') }}</p>
+            <a [href]="s.sourceUrl" rel="noopener" target="_blank" class="btn-primary">
+              {{ i18n.t('اقرأ الخبر على موقع المجموعة') }}
+              <span aria-hidden="true">↗</span>
+            </a>
           }
         </div>
 
         <div class="mt-8 max-w-prose card space-y-2 p-5 text-sm text-ink-600">
           <p class="font-semibold text-ink-900">{{ i18n.t('عن الخبر ده') }}</p>
-          <p>{{ i18n.t('الخبر منشور على موقع مجموعة مرسيليا، والصياغة بتاعتهم. التاريخ اللي فوق هو تاريخ النشر الأصلي.') }}</p>
+          <p>
+            {{
+              i18n.t(
+                'الخبر منشور على موقع مجموعة مرسيليا، والصياغة بتاعتهم. التاريخ اللي فوق هو تاريخ النشر الأصلي.'
+              )
+            }}
+          </p>
           @if (s.sourceUrl) {
-            <a [href]="s.sourceUrl" rel="noopener" target="_blank" class="inline-block font-semibold text-brand-700 hover:underline">
+            <a
+              [href]="s.sourceUrl"
+              rel="noopener"
+              target="_blank"
+              class="inline-block font-semibold text-brand-700 hover:underline"
+            >
               {{ i18n.t('الخبر على موقع المجموعة') }}
             </a>
           }

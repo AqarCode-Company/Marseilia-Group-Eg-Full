@@ -15,9 +15,15 @@ import { SeoService } from '../../shared/seo.service';
     <section class="border-b border-ink-200 bg-ink-0">
       <div class="container-page section-tight">
         <p class="eyebrow">{{ i18n.t('الأخبار') }}</p>
-        <h1 class="mt-3 font-display text-3xl font-bold text-ink-900 sm:text-4xl">{{ i18n.t('آخر المستجدات') }}</h1>
+        <h1 class="mt-3 font-display text-3xl font-bold text-ink-900 sm:text-4xl">
+          {{ i18n.t('آخر المستجدات') }}
+        </h1>
         <p class="mt-4 max-w-prose text-ink-600">
-          {{ i18n.t('أخبار مجموعة مرسيليا زي ما هي منشورة على موقعها، بتاريخ نشرها الأصلي، ومصدر كل خبر مذكور معاه.') }}
+          {{
+            i18n.t(
+              'أخبار مجموعة مرسيليا زي ما هي منشورة على موقعها، بتاريخ نشرها الأصلي، ومصدر كل خبر مذكور معاه.'
+            )
+          }}
         </p>
       </div>
     </section>
@@ -45,12 +51,24 @@ import { SeoService } from '../../shared/seo.service';
                   </div>
                 }
                 <div class="flex flex-1 flex-col gap-2 p-4">
-                  <time class="text-xs font-semibold text-ink-500" [attr.datetime]="story.publishedAtUtc">
+                  <time
+                    class="text-xs font-semibold text-ink-500"
+                    [attr.datetime]="story.publishedAtUtc"
+                  >
                     {{ date(story) }}
                   </time>
-                  <span class="font-display text-lg font-bold text-ink-900">{{ title(story) }}</span>
+                  <span class="font-display text-lg font-bold text-ink-900">{{
+                    title(story)
+                  }}</span>
                   @if (story.excerptAr) {
                     <p class="text-sm text-ink-600">{{ story.excerptAr }}</p>
+                  } @else {
+                    <!-- An entry the group published without words of its own: it leads to their
+                         page, so the card says so before anyone clicks expecting to read it here. -->
+                    <p class="text-xs font-semibold text-brand-700">
+                      {{ i18n.t('الخبر على موقع المجموعة') }}
+                      <span aria-hidden="true">↗</span>
+                    </p>
                   }
                 </div>
               </a>
@@ -59,7 +77,11 @@ import { SeoService } from '../../shared/seo.service';
         } @else {
           <marseilia-empty-state
             [title]="i18n.t('مفيش أخبار منشورة عندنا')"
-            [message]="i18n.t('أخبار المجموعة بتنزل على موقعهم الأول. لما ننشر خبر هنا، هتلاقيه في الصفحة دي بتاريخه ومصدره.')"
+            [message]="
+              i18n.t(
+                'أخبار المجموعة بتنزل على موقعهم الأول. لما ننشر خبر هنا، هتلاقيه في الصفحة دي بتاريخه ومصدره.'
+              )
+            "
           >
             <a routerLink="/group" class="btn-primary">{{ i18n.t('صفحة المجموعة') }}</a>
           </marseilia-empty-state>

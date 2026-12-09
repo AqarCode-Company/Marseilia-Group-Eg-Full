@@ -19,7 +19,12 @@ async function render(stories: NewsSummary[] | 'error') {
     imports: [NewsPage],
     providers: [
       provideRouter([]),
-      { provide: NewsApiService, useValue: { list: () => (stories === 'error' ? throwError(() => new Error('down')) : of(stories)) } },
+      {
+        provide: NewsApiService,
+        useValue: {
+          list: () => (stories === 'error' ? throwError(() => new Error('down')) : of(stories)),
+        },
+      },
     ],
   });
   const fixture = TestBed.createComponent(NewsPage);
@@ -44,5 +49,21 @@ describe('NewsPage', () => {
   it('shows the empty state when the archive call fails', async () => {
     const element = await render('error');
     expect(element.textContent).toContain('مفيش أخبار منشورة عندنا');
+  });
+
+  it('marks an entry with no words of the group as one that leads to their site', async () => {
+    const element = await render([
+      {
+        ...story,
+        slug: 'marseilia-beach-5-ras-el-hekma',
+        titleAr: 'مرسيليا بيتش 5 رأس الحكمة',
+        excerptAr: null,
+      },
+      story,
+    ]);
+
+    expect(element.textContent).toContain('الخبر على موقع المجموعة');
+    // The hosted story next to it carries its own excerpt and no such marker.
+    expect(element.textContent).toContain('احتفال بموظفينا المخلصين والموهوبين.');
   });
 });
