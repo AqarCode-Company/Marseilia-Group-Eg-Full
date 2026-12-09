@@ -122,6 +122,20 @@ export class ShellComponent {
     { path: '/crm', label: 'العملاء والطلبات', icon: '☏', permission: 'leads.read', exact: false },
     { path: '/reports', label: 'التقارير', icon: '◔', permission: 'reports.read', exact: false },
     { path: '/content', label: 'المحتوى', icon: '📝', permission: 'settings.manage', exact: false },
+    {
+      path: '/directory/branches',
+      label: 'فروع المجموعة',
+      icon: '⌖',
+      permission: 'settings.manage',
+      exact: false,
+    },
+    {
+      path: '/directory/projects',
+      label: 'المشاريع',
+      icon: '▦',
+      permission: 'settings.manage',
+      exact: false,
+    },
     { path: '/settings', label: 'الإعدادات', icon: '⚙', permission: 'settings.manage', exact: false },
   ];
 

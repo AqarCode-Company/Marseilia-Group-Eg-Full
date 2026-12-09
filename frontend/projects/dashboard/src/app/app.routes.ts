@@ -33,6 +33,12 @@ export const routes: Routes = [
         canActivate: [permissionGuard('settings.manage')],
       },
       {
+        path: 'directory',
+        loadChildren: () =>
+          import('./features/directory/directory.routes').then((m) => m.DIRECTORY_ROUTES),
+        canActivate: [permissionGuard('settings.manage')],
+      },
+      {
         path: 'settings',
         loadChildren: () => import('./features/settings/settings.routes').then((m) => m.SETTINGS_ROUTES),
         canActivate: [permissionGuard('settings.manage')],
