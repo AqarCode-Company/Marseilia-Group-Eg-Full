@@ -1,4 +1,5 @@
 export * from './property';
+export * from './project';
 export * from './site';
 export * from './crm';
 export * from './auth';

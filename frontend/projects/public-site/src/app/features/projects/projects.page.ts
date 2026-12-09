@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore, I18nService } from '@marseilia/content';
-import { GROUP_PROJECT_SHOTS } from '../../shared/group-projects';
+import { SiteBootstrapStore, I18nService, LanguageService } from '@marseilia/content';
+import { ProjectsApiService } from '@marseilia/data-access';
+import { ProjectSummary } from '@marseilia/models';
 import { EmptyStateComponent, RevealDirective } from '@marseilia/ui';
+import { GROUP_PROJECT_SHOTS } from '../../shared/group-projects';
+import { projectStatusLabel } from '../../shared/project-status';
 
 @Component({
   selector: 'marseilia-projects',
@@ -18,6 +21,38 @@ import { EmptyStateComponent, RevealDirective } from '@marseilia/ui';
         </p>
       </div>
     </section>
+
+    @if (projects().length) {
+      <section appReveal class="section">
+        <div class="container-page">
+          <h2 class="font-display text-2xl font-bold text-ink-900">{{ i18n.t('قائمة المشروعات') }}</h2>
+          <div class="mt-6 grid grid-gap sm:grid-cols-2 lg:grid-cols-3">
+            @for (project of projects(); track project.slug; let i = $index) {
+              <a
+                [routerLink]="['/projects', project.slug]"
+                appReveal
+                [appReveal]="i"
+                class="card card-hover flex flex-col gap-2 p-5"
+              >
+                <span class="font-display text-lg font-bold text-ink-900">{{ name(project) }}</span>
+                @if (place(project)) {
+                  <span class="text-sm text-ink-600">{{ place(project) }}</span>
+                }
+                @if (status(project)) {
+                  <span class="mt-1 w-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">
+                    {{ status(project) }}
+                  </span>
+                }
+                @if (project.developerNameAr || project.developerNameEn) {
+                  <span class="text-sm text-ink-500">{{ i18n.t('المطور') }}: {{ developer(project) }}</span>
+                }
+                <span class="mt-auto pt-3 text-sm font-semibold text-brand-700">{{ i18n.t('تفاصيل المشروع') }} ←</span>
+              </a>
+            }
+          </div>
+        </div>
+      </section>
+    }
 
     <section appReveal class="section">
       <div class="container-page">
@@ -44,7 +79,7 @@ import { EmptyStateComponent, RevealDirective } from '@marseilia/ui';
           <div class="mt-10">
             <marseilia-empty-state
               [title]="i18n.t('قائمة المشاريع الكاملة تحت التأكيد')"
-              [message]="i18n.t('أسماء المشروعات وأسعارها على صفحات المجموعة بتتحدث من عندهم. اللي فوق صور منشورة على موقع المجموعة، والتفاصيل الرسمية بنرجعها لموقعهم.')"
+              [message]="i18n.t('أسماء المشروعات وأسعارها على صفحات المجموعة بتتحدّث من عندهم. اللي فوق صور منشورة على موقع المجموعة، والتفاصيل الرسمية بنرجعها لموقعهم.')"
             >
               <a routerLink="/group" class="btn-primary">{{ i18n.t('صفحة المجموعة') }}</a>
             </marseilia-empty-state>
@@ -56,7 +91,32 @@ import { EmptyStateComponent, RevealDirective } from '@marseilia/ui';
 })
 export class ProjectsPage {
   readonly i18n = inject(I18nService);
+  private readonly language = inject(LanguageService);
   private readonly store = inject(SiteBootstrapStore);
+  private readonly api = inject(ProjectsApiService);
+
   readonly showProjects = this.store.showProjects;
   readonly shots = GROUP_PROJECT_SHOTS;
+
+  /** The catalogue is what the office publishes. A failed call leaves the page as it was. */
+  readonly projects = signal<ProjectSummary[]>([]);
+
+  readonly name = (project: ProjectSummary): string =>
+    this.language.isArabic() ? project.nameAr : (project.nameEn ?? project.nameAr);
+
+  readonly place = (project: ProjectSummary): string =>
+    (this.language.isArabic() ? project.locationNameAr : (project.locationNameEn ?? project.locationNameAr)) ?? '';
+
+  readonly developer = (project: ProjectSummary): string =>
+    (this.language.isArabic() ? project.developerNameAr : (project.developerNameEn ?? project.developerNameAr)) ?? '';
+
+  readonly status = (project: ProjectSummary): string =>
+    projectStatusLabel(project.status, this.i18n.t.bind(this.i18n));
+
+  constructor() {
+    this.api.list().subscribe({
+      next: (projects) => this.projects.set(projects),
+      error: () => this.projects.set([]),
+    });
+  }
 }

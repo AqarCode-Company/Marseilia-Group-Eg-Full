@@ -1,4 +1,5 @@
 export * from './api-base-url.token';
+export * from './projects-api.service';
 export * from './api-error.mapper';
 export * from './http-params';
 export * from './admin-api.service';
