@@ -338,4 +338,48 @@ export const ENGLISH: Record<string, string> = {
     'bedrooms',
   'حمام واحد':
     '1 bathroom',
+
+  // ---- branches, projects and news ----
+  'فروع المجموعة': 'Group branches',
+  'فروع مجموعة مرسيليا زي ما هي منشورة على موقعها الرسمي. دي فروع المجموعة، والمكتب اللي فوق هو اللي بيخدم العملاء هنا.':
+    'Marseilia Group branches as published on the group\'s official site. These are the group\'s branches; the office above is the one that serves customers here.',
+  'فاكس': 'Fax',
+  'الموقع على الخريطة': 'Location on the map',
+  'قائمة المشروعات': 'Project list',
+  'عن المشروع': 'About the project',
+  'المطور': 'Developer',
+  'التسليم': 'Delivery',
+  'مهتم بالمشروع؟': 'Interested in the project?',
+  'ابعتلنا اسم المشروع وهنرجعلك بالوحدات المتاحة والأسعار من المكتب.':
+    'Send us the project name and we will come back with the units available and prices from the office.',
+  'اطلب تفاصيل المشروع': 'Request project details',
+  'كل المشاريع': 'All projects',
+  'قبل ما تسأل': 'Before you ask',
+  'المشروع ده من مشروعات المجموعة المنشورة على موقعها، ومكتبنا فرع تابع للمجموعة.':
+    'This project is one of the group\'s projects published on its site, and this office is a branch of the group.',
+  'الأسعار والوحدات المتاحة بتتأكد من المكتب قبل أي حجز.':
+    'Prices and available units are confirmed by the office before any reservation.',
+  'المجموعة بتعرض المشروع ده على موقعها، ومكتبنا مابينشرش تفاصيل زيادة عنه لحد ما يتأكد منها. لو مهتم، ابعتلنا وهنرجعلك بالمتاح.':
+    'The group presents this project on its own site, and this office publishes no further details about it until they are confirmed. If you are interested, write to us and we will come back with what is available.',
+  'بنجهّز تفاصيل المشروع...': 'Preparing the project details...',
+  'المشروع ده مش منشور عندنا. لو مهتم بمشروع معين، ابعتلنا اسمه وهنرجعلك بالمتاح فعلاً.':
+    'This project is not published here. If you are interested in a particular project, send us its name and we will come back with what is actually available.',
+  'أسماء المشروعات وأسعارها على صفحات المجموعة بتتحدّث من عندهم. اللي فوق صور منشورة على موقع المجموعة، والتفاصيل الرسمية بنرجعها لموقعهم.':
+    'Project names and prices are updated on the group pages. The pictures above are published on the group site, and the official details are theirs to publish.',
+  'الأخبار': 'News',
+  'آخر المستجدات': 'Latest news',
+  'أخبار مجموعة مرسيليا زي ما هي منشورة على موقعها، بتاريخ نشرها الأصلي، ومصدر كل خبر مذكور معاه.':
+    'Marseilia Group news as published on the group site, with the original publication date and the source of each story.',
+  'مفيش أخبار منشورة عندنا': 'No news published here',
+  'أخبار المجموعة بتنزل على موقعهم الأول. لما ننشر خبر هنا، هتلاقيه في الصفحة دي بتاريخه ومصدره.':
+    'The group posts its news on its own site first. When we publish a story here, it appears on this page with its date and its source.',
+  'عن الخبر ده': 'About this story',
+  'الخبر منشور على موقع مجموعة مرسيليا، والصياغة بتاعتهم. التاريخ اللي فوق هو تاريخ النشر الأصلي.':
+    'This story is published on the Marseilia Group site and the wording is theirs. The date above is the original publication date.',
+  'الخبر على موقع المجموعة': 'The story on the group site',
+  'بنجهّز الخبر...': 'Preparing the story...',
+  'الخبر مش موجود': 'Story not found',
+  'الخبر ده مش منشور عندنا. الأخبار المنشورة كلها في صفحة الأخبار.':
+    'This story is not published here. Every published story is on the news page.',
+  'كل الأخبار': 'All news',
 };

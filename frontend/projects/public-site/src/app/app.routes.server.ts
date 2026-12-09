@@ -16,6 +16,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'property/:slug', renderMode: RenderMode.Server },
   { path: 'projects', renderMode: RenderMode.Server },
   { path: 'projects/:slug', renderMode: RenderMode.Server },
+  { path: 'news', renderMode: RenderMode.Server },
+  { path: 'news/:slug', renderMode: RenderMode.Server },
   { path: 'sell-or-rent', renderMode: RenderMode.Server },
   { path: 'request-property', renderMode: RenderMode.Server },
   // The wildcard covers /property/:slug and /projects/:slug too, and a prerendered
