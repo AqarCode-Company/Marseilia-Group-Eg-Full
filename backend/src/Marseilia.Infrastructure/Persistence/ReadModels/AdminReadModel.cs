@@ -497,7 +497,9 @@ public sealed class AdminReadModel(MarseiliaDbContext db, IMediaStorage storage)
         {
             Id = r.Id,
             PublicReference = r.PublicReference,
-            Kind = r.Kind.ToString().ToLowerInvariant(),
+            // The stored code, not the enum's own name: the column holds owner_request and the
+            // label table is keyed on it, so a lowercased enum name reaches the screen as a code.
+            Kind = r.Kind.ToCode(),
             FullName = r.FullName,
             Phone = r.PhoneE164,
             Message = r.Message,

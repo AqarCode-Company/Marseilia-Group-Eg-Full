@@ -21,6 +21,23 @@ export const INQUIRY_KIND_LABELS: Record<InquiryKind, string> = {
   contact_message: 'رسالة',
 };
 
+/**
+ * Kinds as older responses spelled them: the enum's own name, lowercased, with the underscore
+ * gone. Kept as aliases so a label never falls back to printing the code at a person.
+ */
+const INQUIRY_KIND_ALIASES: Record<string, InquiryKind> = {
+  propertyenquiry: 'property_enquiry',
+  buyerrequest: 'buyer_request',
+  ownerrequest: 'owner_request',
+  contactmessage: 'contact_message',
+};
+
+/** The Arabic label for a kind however the API spelled it, falling back to the raw value. */
+export function inquiryKindLabel(kind: string): string {
+  const code = INQUIRY_KIND_ALIASES[kind] ?? (kind as InquiryKind);
+  return INQUIRY_KIND_LABELS[code] ?? kind;
+}
+
 export interface CreateInquiryRequest {
   kind: InquiryKind;
   propertyReference?: string | null;
