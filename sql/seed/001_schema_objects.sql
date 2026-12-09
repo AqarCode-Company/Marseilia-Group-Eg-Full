@@ -219,7 +219,7 @@ INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPub
 IF NOT EXISTS (SELECT 1 FROM dbo.ContentBlocks)
 INSERT INTO dbo.ContentBlocks (BlockKey, Locale, Title, BodyHtml, IsPublished, VerificationStatus, UpdatedAtUtc) VALUES
  ('about.intro', 'ar', N'عن مرسيليا',
-  N'<p>مرسيليا فرع المحلة الكبرى من مرسيليا جروب، ومكتبنا في شارع شكري القواتلي فوق البنك العربي الأفريقي الدولي. بنشتغل في بيع وتأجير الشقق والفيلات والمحلات داخل المحلة الكبرى.</p><p>المجموعة نشاطها منتجعات سياحية ومراكز تجارية ومشاريع سكنية، والفرع بيغطي سوق المحلة. كل عقار على الموقع له كود مرجعي، والسعر إما مكتوب أو مكتوب إنه عند الطلب.</p>',
+  N'<p>مرسيليا فرع المحلة الكبرى من مرسيليا جروب، ومكتبنا في شارع شكري القواتلي فوق البنك العربي الأفريقي الدولي. بنشتغل في بيع وتأجير الشقق والفيلات والمحلات داخل المحلة الكبرى.</p><p>المجموعة نشاطها منتجعات سياحية ومراكز تجارية ومشاريع سكنية، والفرع بيغطي سوق المحلة. كل عقار على الموقع له كود مرجعي، والسعر إما مكتوب أو مكتوب إنه عند الطلب.</p><p>مرسيليا جروب شغالة في الاستثمار والتطوير العقاري من أكتر من عشرين سنة، وطورت أكتر من ٢٠ مشروع سياحي وسكني ومدن متكاملة في الساحل الشمالي ومطروح والإسكندرية والعين السخنة، ومشروعاتها فيها أكتر من عشرة آلاف أسرة. شعار المجموعة على موقعها الرسمي «نشيد لنبني حياة»، ومرسيليا للاستثمار العقاري شركة مساهمة مصرية.</p>',
   1, 'Probable', SYSUTCDATETIME()),
  ('home.hero', 'ar', N'عقار تعرفه، بسعر مكتوب، وكود تقدر ترجعله.',
   N'<p>شقق وفيلات ومحلات للبيع والإيجار في المحلة الكبرى، من فرع مرسيليا. كل عقار بكود مرجعي، وكل سعر مكتوب أو مكتوب إنه عند الطلب.</p>',
@@ -233,3 +233,45 @@ INSERT INTO dbo.ContentBlocks (BlockKey, Locale, Title, BodyHtml, IsPublished, V
 
 IF NOT EXISTS (SELECT 1 FROM dbo.NumberSequences)
 INSERT INTO dbo.NumberSequences (Name, NextValue) VALUES ('property_reference', 1001), ('inquiry_reference', 1);
+
+/* ---- group content, read from the group's official site on 2026-12-09 ---- */
+/* Source: https://marseilia.com/ar/about plus the site footer. That page states more than twenty
+   years in real-estate investment and development, more than 20 tourist, residential and
+   integrated-city projects, more than ten thousand families housed across the North Coast,
+   Matrouh, Alexandria and Ain Sokhna, the slogan "نشيد لنبني حياة", and that the company was
+   founded as an Egyptian joint stock company. Everything below is stated there, nothing inferred. */
+
+/* A database seeded before this pass already holds about.intro, so the block insert above skips
+   itself. Append the group paragraph to the existing row once, and leave the rest of the copy alone. */
+IF EXISTS (SELECT 1 FROM dbo.ContentBlocks WHERE BlockKey = N'about.intro' AND Locale = N'ar')
+   AND NOT EXISTS (SELECT 1 FROM dbo.ContentBlocks
+                    WHERE BlockKey = N'about.intro' AND Locale = N'ar' AND BodyHtml LIKE N'%عشرين%')
+    UPDATE dbo.ContentBlocks
+       SET BodyHtml    = BodyHtml + N'<p>مرسيليا جروب شغالة في الاستثمار والتطوير العقاري من أكتر من عشرين سنة، وطورت أكتر من ٢٠ مشروع سياحي وسكني ومدن متكاملة في الساحل الشمالي ومطروح والإسكندرية والعين السخنة، ومشروعاتها فيها أكتر من عشرة آلاف أسرة. شعار المجموعة على موقعها الرسمي «نشيد لنبني حياة»، ومرسيليا للاستثمار العقاري شركة مساهمة مصرية.</p>',
+           UpdatedAtUtc = SYSUTCDATETIME()
+     WHERE BlockKey = N'about.intro' AND Locale = N'ar';
+
+/* One statement with a guard per key, so a database that already has SiteSettings still gets these. */
+INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
+SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.VerificationStatus, v.DescriptionAr
+  FROM (VALUES
+        (N'identity.groupSloganAr', N'identity', N'نشيد لنبني حياة', N'string', 1, N'Confirmed',
+         N'شعار المجموعة كما هو منشور على صفحة «عن مرسيليا» في موقعها الرسمي'),
+        (N'identity.groupExperienceAr', N'identity', N'أكثر من ٢٠ عاماً في الاستثمار والتطوير العقاري', N'string', 1, N'Confirmed',
+         N'من صفحة «عن مرسيليا» على https://marseilia.com/ar/about، مقروءة ٢٠٢٦-١٢-٠٩'),
+        (N'identity.groupProjectsCountAr', N'identity', N'أكثر من ٢٠ مشروعاً سياحياً وسكنياً ومدناً متكاملة', N'string', 1, N'Confirmed',
+         N'من نفس الصفحة: أكثر من عشرين عاماً وطورت أكثر من ٢٠ مشروعاً'),
+        (N'identity.groupFamiliesAr', N'identity', N'أكثر من ١٠ آلاف أسرة في مشروعات المجموعة', N'string', 1, N'Confirmed',
+         N'من نفس الصفحة: احتضنت مشروعاتها أكثر من عشرة آلاف أسرة'),
+        (N'identity.groupRegionsAr', N'identity', N'الساحل الشمالي، مطروح، الإسكندرية، العين السخنة', N'string', 1, N'Confirmed',
+         N'المناطق اللي ذكرتها صفحة «عن مرسيليا» لمشروعات المجموعة'),
+        (N'identity.groupLegalForm', N'identity', N'شركة مساهمة مصرية', N'string', 1, N'Confirmed',
+         N'من تذييل الموقع الرسمي: مرسيليا للاستثمار العقاري تأسست كشركة مساهمة مصرية'),
+        (N'identity.groupProjectsAr', N'identity', N'مرسيليا بيتش 5 (رأس الحكمة)، حياة مرسيليا (الإسكندرية)، جولدن يارد (العاصمة الإدارية)، كاسكاديا (١٢٤.٥ كم غرب الإسكندرية)', N'string', 0, N'Confirmed',
+         N'المشروعات الحالية المنشورة على صفحة المشروعات في الموقع الرسمي. داخلية مش منشورة، لأن flags.showProjects = false وعلاقة الفرع بالمشروعات لسه محتاجة تأكيد'),
+        (N'identity.groupWebsiteLive', N'identity', N'https://marseilia.com/', N'url', 0, N'Confirmed',
+         N'الموقع الرسمي الحالي للمجموعة: تذييل © ٢٠٢٦، نفس الخط الساخن 19071 ونفس مقر رشدي. سايبين identity.groupWebsite على marseiliagp.com لحد ما المالك يقرر'),
+        (N'flags.branchListedOnGroupSite', N'flags', N'false', N'boolean', 0, N'Confirmed',
+         N'صفحة «اتصل بنا» في الموقع الرسمي بترشح الإسكندرية ومصر الجديدة والشيخ زايد والتجمع وجدة بس، ومفيش فيها فرع المحلة الكبرى (مقروءة ٢٠٢٦-١٢-٠٩)')
+       ) AS v (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
+ WHERE NOT EXISTS (SELECT 1 FROM dbo.SiteSettings s WHERE s.SettingKey = v.SettingKey);
