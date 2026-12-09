@@ -263,3 +263,19 @@ export const FINISHING_LABELS: Record<string, string> = {
   finished: 'تشطيب كامل',
   core_shell: 'على الطوب',
 };
+
+/** A news story as the office manages it, drafts included. */
+export interface AdminNewsListItem {
+  id: number;
+  slug: string;
+  titleAr: string;
+  titleEn: string | null;
+  excerptAr: string | null;
+  sourceUrl: string | null;
+  publishedAtUtc: string;
+  isPublished: boolean;
+  sortOrder: number;
+  verificationStatus: string;
+  updatedAtUtc: string;
+  rowVersion: string;
+}

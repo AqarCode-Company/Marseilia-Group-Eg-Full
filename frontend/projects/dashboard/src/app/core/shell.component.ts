@@ -19,7 +19,11 @@ import { LoadingState } from './loading.interceptor';
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     @if (loading.busy()) {
-      <div class="fixed inset-x-0 top-0 z-50 h-0.5 animate-pulse bg-accent-500" role="progressbar" aria-label="جاري التحميل"></div>
+      <div
+        class="fixed inset-x-0 top-0 z-50 h-0.5 animate-pulse bg-accent-500"
+        role="progressbar"
+        aria-label="جاري التحميل"
+      ></div>
     }
 
     <a
@@ -31,7 +35,10 @@ import { LoadingState } from './loading.interceptor';
     <div class="flex min-h-dvh flex-col lg:flex-row">
       <aside class="hidden w-64 shrink-0 border-e border-line bg-white p-4 lg:block">
         <div class="mb-6 flex items-center gap-2">
-          <span class="grid size-9 place-items-center rounded-sm bg-brand-900 font-display text-sm font-bold text-white">M</span>
+          <span
+            class="grid size-9 place-items-center rounded-sm bg-brand-900 font-display text-sm font-bold text-white"
+            >M</span
+          >
           <div>
             <p class="font-display text-base font-bold text-ink-900">مرسيليا</p>
             <p class="text-xs text-ink-500">لوحة التحكم</p>
@@ -58,7 +65,10 @@ import { LoadingState } from './loading.interceptor';
       <div class="flex min-w-0 flex-1 flex-col">
         <header class="dash-header sticky top-0 z-30 border-b border-line backdrop-blur">
           <div class="flex h-14 items-center gap-3 px-4">
-            <span class="grid size-8 place-items-center rounded-sm bg-brand-900 font-display text-xs font-bold text-white lg:hidden">M</span>
+            <span
+              class="grid size-8 place-items-center rounded-sm bg-brand-900 font-display text-xs font-bold text-white lg:hidden"
+              >M</span
+            >
             <p class="min-w-0 truncate text-sm font-semibold text-ink-900">
               {{ title() }}
             </p>
@@ -72,12 +82,28 @@ import { LoadingState } from './loading.interceptor';
                 (click)="theme.toggle()"
               >
                 @if (theme.isDark()) {
-                  <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <svg
+                    class="size-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
                     <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19" />
+                    <path
+                      d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"
+                    />
                   </svg>
                 } @else {
-                  <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <svg
+                    class="size-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
                     <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z" />
                   </svg>
                 }
@@ -90,7 +116,10 @@ import { LoadingState } from './loading.interceptor';
             </div>
           </div>
 
-          <nav class="flex gap-1 overflow-x-auto border-t border-line px-2 py-1 lg:hidden" aria-label="التنقل الرئيسي">
+          <nav
+            class="flex gap-1 overflow-x-auto border-t border-line px-2 py-1 lg:hidden"
+            aria-label="التنقل الرئيسي"
+          >
             @for (item of visibleNav(); track item.path) {
               <a
                 [routerLink]="item.path"
@@ -117,11 +146,30 @@ export class ShellComponent {
   readonly user = this.store.user;
 
   private readonly nav = [
-    { path: '/today', label: 'متابعة اليوم', icon: '◷', permission: null as string | null, exact: true },
-    { path: '/properties', label: 'العقارات', icon: '⌂', permission: 'properties.read', exact: false },
+    {
+      path: '/today',
+      label: 'متابعة اليوم',
+      icon: '◷',
+      permission: null as string | null,
+      exact: true,
+    },
+    {
+      path: '/properties',
+      label: 'العقارات',
+      icon: '⌂',
+      permission: 'properties.read',
+      exact: false,
+    },
     { path: '/crm', label: 'العملاء والطلبات', icon: '☏', permission: 'leads.read', exact: false },
     { path: '/reports', label: 'التقارير', icon: '◔', permission: 'reports.read', exact: false },
-    { path: '/content', label: 'المحتوى', icon: '📝', permission: 'settings.manage', exact: false },
+    { path: '/content', label: 'المحتوى', icon: '📝', permission: 'settings.manage', exact: true },
+    {
+      path: '/content/news',
+      label: 'الأخبار',
+      icon: '📰',
+      permission: 'settings.manage',
+      exact: false,
+    },
     {
       path: '/directory/branches',
       label: 'فروع المجموعة',
@@ -136,11 +184,19 @@ export class ShellComponent {
       permission: 'settings.manage',
       exact: false,
     },
-    { path: '/settings', label: 'الإعدادات', icon: '⚙', permission: 'settings.manage', exact: false },
+    {
+      path: '/settings',
+      label: 'الإعدادات',
+      icon: '⚙',
+      permission: 'settings.manage',
+      exact: false,
+    },
   ];
 
   /** A link to a screen the account cannot open is a link to an error page. */
-  readonly visibleNav = computed(() => this.nav.filter((item) => !item.permission || this.store.can(item.permission)));
+  readonly visibleNav = computed(() =>
+    this.nav.filter((item) => !item.permission || this.store.can(item.permission)),
+  );
 
   /** router.url is not a signal; the header title follows navigation through events. */
   private readonly currentUrl = toSignal(
@@ -153,7 +209,9 @@ export class ShellComponent {
 
   readonly title = computed(() => {
     const url = this.currentUrl();
-    const hit = [...this.nav].sort((a, b) => b.path.length - a.path.length).find((item) => url.startsWith(item.path));
+    const hit = [...this.nav]
+      .sort((a, b) => b.path.length - a.path.length)
+      .find((item) => url.startsWith(item.path));
     return hit?.label ?? 'لوحة التحكم';
   });
 
