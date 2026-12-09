@@ -167,54 +167,54 @@ INSERT INTO dbo.LeadSources (Code, LabelAr, LabelEn, SortOrder) VALUES
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Locations)
 BEGIN
-    INSERT INTO dbo.Locations (ParentId, Kind, NameAr, NameEn, VerificationStatus)
-    VALUES (NULL, 'city', N'المحلة الكبرى', 'El Mahalla El Kubra', 'Confirmed');
+    INSERT INTO dbo.Locations (ParentId, Kind, NameAr, NameEn, VerificationStatus, CreatedAtUtc, UpdatedAtUtc)
+    VALUES (NULL, 'city', N'المحلة الكبرى', 'El Mahalla El Kubra', 'Confirmed', SYSUTCDATETIME(), SYSUTCDATETIME());
     DECLARE @city int = SCOPE_IDENTITY();
-    INSERT INTO dbo.Locations (ParentId, Kind, NameAr, NameEn, VerificationStatus) VALUES
-     (@city, 'street',   N'شارع شكري القواتلي',   N'Shokry El Quowwatly St',  'Confirmed'),
-     (@city, 'street',   N'شارع الإنتاج',         N'El Entag St',             'Observed'),
-     (@city, 'street',   N'شارع المأمون',         N'El Maamoun St',           'Observed'),
-     (@city, 'street',   N'شارع الشيخ محمد سلمى', N'Sheikh Mohamed Salma St', 'Observed'),
-     (@city, 'district', N'المشحمة',              N'El Mashhama',             'Observed');
+    INSERT INTO dbo.Locations (ParentId, Kind, NameAr, NameEn, VerificationStatus, CreatedAtUtc, UpdatedAtUtc) VALUES
+     (@city, 'street',   N'شارع شكري القواتلي',   N'Shokry El Quowwatly St',  'Confirmed', SYSUTCDATETIME(), SYSUTCDATETIME()),
+     (@city, 'street',   N'شارع الإنتاج',         N'El Entag St',             'Observed', SYSUTCDATETIME(), SYSUTCDATETIME()),
+     (@city, 'street',   N'شارع المأمون',         N'El Maamoun St',           'Observed', SYSUTCDATETIME(), SYSUTCDATETIME()),
+     (@city, 'street',   N'شارع الشيخ محمد سلمى', N'Sheikh Mohamed Salma St', 'Observed', SYSUTCDATETIME(), SYSUTCDATETIME()),
+     (@city, 'district', N'المشحمة',              N'El Mashhama',             'Observed', SYSUTCDATETIME(), SYSUTCDATETIME());
 END;
 
 IF NOT EXISTS (SELECT 1 FROM dbo.SiteSettings)
-INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr) VALUES
- ('identity.status',              'identity', N'Probable',           'string',  1, 'Probable',   N'حالة تأكيد هوية الشركة'),
- ('identity.tradingNameAr',       'identity', N'مرسيليا',            'string',  1, 'Probable',   N'الاسم التجاري بالعربي'),
- ('identity.tradingNameEn',       'identity', N'Marseilia Real Estate', 'string', 1, 'Probable',  N'الاسم التجاري بالإنجليزي'),
- ('identity.groupNameAr',         'identity', N'مرسيليا جروب',       'string',  1, 'Confirmed',  N'اسم المجموعة الأم، من صفحة الفرع'),
- ('identity.groupWebsite',        'identity', N'https://marseiliagp.com/', 'url', 1, 'Confirmed', N'الموقع الرسمي للمجموعة'),
- ('identity.marseiliaRelation',   'identity', N'فرع المحلة الكبرى التابع لمرسيليا جروب', 'string', 1, 'Confirmed', N'أكده صاحب النشاط؛ نوع العلاقة (فرع أو وكيل) محتاج تأكيد نهائي'),
- ('identity.servicesAr',          'identity', N'منتجعات سياحية، مراكز تجارية، ومشاريع سكنية', 'string', 1, 'Confirmed', N'وصف المجموعة لنشاطها كما هو منشور'),
- ('identity.categoryAr',          'identity', N'مستشار عقارات',      'string',  1, 'Confirmed',  N'التصنيف المنشور على خرائط جوجل'),
- ('identity.linkedProjectAr',     'identity', N'كمباوند المحلة جراند فيو', 'string', 1, 'Probable', N'المشروع الوحيد المرتبط بالمكتب، من صفحة المشروع وإعلان ٢٠١٩؛ محتاج تأكيد المالك'),
- ('identity.legalName',           'identity', NULL,                  'string',  0, 'Unverified', N'الاسم القانوني، غير منشور'),
- ('identity.altTradingNameAr',    'identity', N'الدلتا العقارية',    'string',  0, 'Probable',   N'اسم تجاري بديل محفوظ للإعدادات فقط، غير منشور على الموقع'),
- ('contact.phoneMobile',          'contact',  N'01066675512',        'phone',   1, 'Confirmed',  N'موبايل البريف، منشور أيضًا لفرع مرسيليا'),
- ('contact.phoneMobileAlt',       'contact',  N'01000006018',        'phone',   1, 'Confirmed',  N'موبايل ثانٍ منشور لفرع مرسيليا'),
- ('contact.phoneMobileAlt2',      'contact',  N'01003227557',        'phone',   1, 'Confirmed',  N'موبايل ثالث منشور لفرع مرسيليا'),
- ('contact.phoneLandline',        'contact',  N'0402253301',         'phone',   1, 'Confirmed',  N'أرضي اللافتة'),
- ('contact.phoneLandlineAlt',     'contact',  N'0402230286',         'phone',   1, 'Confirmed',  N'أرضي ثانٍ على نفس القائمة'),
- ('contact.hotline',              'contact',  N'19071',              'phone',   1, 'Confirmed',  N'الخط الساخن المنشور'),
- ('contact.whatsapp',             'contact',  N'01066675512',        'phone',   1, 'Probable',   N'مفيش رقم واتساب منشور؛ بنستخدم الموبايل الأساسي لحد ما المالك يأكد'),
- ('contact.email',                'contact',  N'M.mahalla@yahoo.com', 'string', 1, 'Confirmed',  N'بريد الفرع، مستخرج من مصدر الصفحة'),
- ('contact.addressAr',            'contact',  N'شارع شكري القواتلي، المحلة الكبرى، الغربية', 'string', 1, 'Confirmed', N'الشارع والمدينة'),
- ('contact.addressFull',          'contact',  N'١٠ شارع شكري القواتلي، الدور الأول، فوق البنك العربي الأفريقي الدولي، المحلة الكبرى', 'string', 1, 'Confirmed', N'عنوان الفرع الكامل كما هو منشور'),
- ('contact.lat',                  'contact',  N'30.976935',          'number',  1, 'Confirmed',  N'إحداثيات اللافتة'),
- ('contact.lng',                  'contact',  N'31.1707868',         'number',  1, 'Confirmed',  N'إحداثيات اللافتة'),
- ('contact.plusCode',             'contact',  N'X5GC+Q8F',           'string',  1, 'Confirmed',  N'بلس كود من خرائط جوجل'),
- ('contact.hours',                'contact',  N'الأحد – الخميس، ١٠:٠٠ ص – ٧:٠٠ م', 'string', 1, 'Confirmed', N'مواعيد الفرع المنشورة'),
- ('brand.logoAssetId',            'flags',    NULL,                  'string',  1, 'Unverified', N'لا نستخدم اللوجو قبل إذن مكتوب'),
- ('flags.identityConfirmed',      'flags',    N'false',              'boolean', 1, 'Confirmed',  N'مفتاح إخفاء كل ما هو غير مؤكد'),
- ('flags.showPrices',             'flags',    N'false',              'boolean', 1, 'Confirmed',  N'السعر عند الطلب حتى يثبت العكس'),
- ('flags.showProjects',           'flags',    N'false',              'boolean', 1, 'Confirmed',  N'المشاريع مخفية لحد تأكيد العلاقة'),
- ('media.heroImageUrl',           'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة الهيرو: فاضي يعني السطح البراندي المرسوم من التوكنز'),
- ('media.heroImageAlt',           'media',    NULL,                  'string',  1, 'Confirmed',  N'نص بديل لصورة الهيرو'),
- ('media.aboutImageUrl',          'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة صفحة عن مرسيليا'),
- ('media.ogImageUrl',             'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة المشاركة على السوشيال (١٢٠٠×٦٣٠)'),
- ('seo.siteName',                 'seo',      N'مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء'),
- ('seo.titleSuffix',              'seo',      N'| مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'لاحقة عنوان الصفحة');
+INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr, UpdatedAtUtc) VALUES
+ ('identity.status',              'identity', N'Probable',           'string',  1, 'Probable',   N'حالة تأكيد هوية الشركة', SYSUTCDATETIME()),
+ ('identity.tradingNameAr',       'identity', N'مرسيليا',            'string',  1, 'Probable',   N'الاسم التجاري بالعربي', SYSUTCDATETIME()),
+ ('identity.tradingNameEn',       'identity', N'Marseilia Real Estate', 'string', 1, 'Probable',  N'الاسم التجاري بالإنجليزي', SYSUTCDATETIME()),
+ ('identity.groupNameAr',         'identity', N'مرسيليا جروب',       'string',  1, 'Confirmed',  N'اسم المجموعة الأم، من صفحة الفرع', SYSUTCDATETIME()),
+ ('identity.groupWebsite',        'identity', N'https://marseiliagp.com/', 'url', 1, 'Confirmed', N'الموقع الرسمي للمجموعة', SYSUTCDATETIME()),
+ ('identity.marseiliaRelation',   'identity', N'فرع المحلة الكبرى التابع لمرسيليا جروب', 'string', 1, 'Confirmed', N'أكده صاحب النشاط؛ نوع العلاقة (فرع أو وكيل) محتاج تأكيد نهائي', SYSUTCDATETIME()),
+ ('identity.servicesAr',          'identity', N'منتجعات سياحية، مراكز تجارية، ومشاريع سكنية', 'string', 1, 'Confirmed', N'وصف المجموعة لنشاطها كما هو منشور', SYSUTCDATETIME()),
+ ('identity.categoryAr',          'identity', N'مستشار عقارات',      'string',  1, 'Confirmed',  N'التصنيف المنشور على خرائط جوجل', SYSUTCDATETIME()),
+ ('identity.linkedProjectAr',     'identity', N'كمباوند المحلة جراند فيو', 'string', 1, 'Probable', N'المشروع الوحيد المرتبط بالمكتب، من صفحة المشروع وإعلان ٢٠١٩؛ محتاج تأكيد المالك', SYSUTCDATETIME()),
+ ('identity.legalName',           'identity', NULL,                  'string',  0, 'Unverified', N'الاسم القانوني، غير منشور', SYSUTCDATETIME()),
+ ('identity.altTradingNameAr',    'identity', N'الدلتا العقارية',    'string',  0, 'Probable',   N'اسم تجاري بديل محفوظ للإعدادات فقط، غير منشور على الموقع', SYSUTCDATETIME()),
+ ('contact.phoneMobile',          'contact',  N'01066675512',        'phone',   1, 'Confirmed',  N'موبايل البريف، منشور أيضًا لفرع مرسيليا', SYSUTCDATETIME()),
+ ('contact.phoneMobileAlt',       'contact',  N'01000006018',        'phone',   1, 'Confirmed',  N'موبايل ثانٍ منشور لفرع مرسيليا', SYSUTCDATETIME()),
+ ('contact.phoneMobileAlt2',      'contact',  N'01003227557',        'phone',   1, 'Confirmed',  N'موبايل ثالث منشور لفرع مرسيليا', SYSUTCDATETIME()),
+ ('contact.phoneLandline',        'contact',  N'0402253301',         'phone',   1, 'Confirmed',  N'أرضي اللافتة', SYSUTCDATETIME()),
+ ('contact.phoneLandlineAlt',     'contact',  N'0402230286',         'phone',   1, 'Confirmed',  N'أرضي ثانٍ على نفس القائمة', SYSUTCDATETIME()),
+ ('contact.hotline',              'contact',  N'19071',              'phone',   1, 'Confirmed',  N'الخط الساخن المنشور', SYSUTCDATETIME()),
+ ('contact.whatsapp',             'contact',  N'01066675512',        'phone',   1, 'Probable',   N'مفيش رقم واتساب منشور؛ بنستخدم الموبايل الأساسي لحد ما المالك يأكد', SYSUTCDATETIME()),
+ ('contact.email',                'contact',  N'M.mahalla@yahoo.com', 'string', 1, 'Confirmed',  N'بريد الفرع، مستخرج من مصدر الصفحة', SYSUTCDATETIME()),
+ ('contact.addressAr',            'contact',  N'شارع شكري القواتلي، المحلة الكبرى، الغربية', 'string', 1, 'Confirmed', N'الشارع والمدينة', SYSUTCDATETIME()),
+ ('contact.addressFull',          'contact',  N'١٠ شارع شكري القواتلي، الدور الأول، فوق البنك العربي الأفريقي الدولي، المحلة الكبرى', 'string', 1, 'Confirmed', N'عنوان الفرع الكامل كما هو منشور', SYSUTCDATETIME()),
+ ('contact.lat',                  'contact',  N'30.976935',          'number',  1, 'Confirmed',  N'إحداثيات اللافتة', SYSUTCDATETIME()),
+ ('contact.lng',                  'contact',  N'31.1707868',         'number',  1, 'Confirmed',  N'إحداثيات اللافتة', SYSUTCDATETIME()),
+ ('contact.plusCode',             'contact',  N'X5GC+Q8F',           'string',  1, 'Confirmed',  N'بلس كود من خرائط جوجل', SYSUTCDATETIME()),
+ ('contact.hours',                'contact',  N'الأحد – الخميس، ١٠:٠٠ ص – ٧:٠٠ م', 'string', 1, 'Confirmed', N'مواعيد الفرع المنشورة', SYSUTCDATETIME()),
+ ('brand.logoAssetId',            'flags',    NULL,                  'string',  1, 'Unverified', N'لا نستخدم اللوجو قبل إذن مكتوب', SYSUTCDATETIME()),
+ ('flags.identityConfirmed',      'flags',    N'false',              'boolean', 1, 'Confirmed',  N'مفتاح إخفاء كل ما هو غير مؤكد', SYSUTCDATETIME()),
+ ('flags.showPrices',             'flags',    N'false',              'boolean', 1, 'Confirmed',  N'السعر عند الطلب حتى يثبت العكس', SYSUTCDATETIME()),
+ ('flags.showProjects',           'flags',    N'false',              'boolean', 1, 'Confirmed',  N'المشاريع مخفية لحد تأكيد العلاقة', SYSUTCDATETIME()),
+ ('media.heroImageUrl',           'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة الهيرو: فاضي يعني السطح البراندي المرسوم من التوكنز', SYSUTCDATETIME()),
+ ('media.heroImageAlt',           'media',    NULL,                  'string',  1, 'Confirmed',  N'نص بديل لصورة الهيرو', SYSUTCDATETIME()),
+ ('media.aboutImageUrl',          'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة صفحة عن مرسيليا', SYSUTCDATETIME()),
+ ('media.ogImageUrl',             'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة المشاركة على السوشيال (١٢٠٠×٦٣٠)', SYSUTCDATETIME()),
+ ('seo.siteName',                 'seo',      N'مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء', SYSUTCDATETIME()),
+ ('seo.titleSuffix',              'seo',      N'| مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'لاحقة عنوان الصفحة', SYSUTCDATETIME());
 
 IF NOT EXISTS (SELECT 1 FROM dbo.ContentBlocks)
 INSERT INTO dbo.ContentBlocks (BlockKey, Locale, Title, BodyHtml, IsPublished, VerificationStatus, UpdatedAtUtc) VALUES
@@ -252,8 +252,8 @@ IF EXISTS (SELECT 1 FROM dbo.ContentBlocks WHERE BlockKey = N'about.intro' AND L
      WHERE BlockKey = N'about.intro' AND Locale = N'ar';
 
 /* One statement with a guard per key, so a database that already has SiteSettings still gets these. */
-INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
-SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.VerificationStatus, v.DescriptionAr
+INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr, UpdatedAtUtc)
+SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.VerificationStatus, v.DescriptionAr, SYSUTCDATETIME()
   FROM (VALUES
         (N'identity.groupSloganAr', N'identity', N'نشيد لنبني حياة', N'string', 1, N'Confirmed',
          N'شعار المجموعة كما هو منشور على صفحة «عن مرسيليا» في موقعها الرسمي'),
@@ -314,8 +314,8 @@ SELECT v.BlockKey, N'ar', v.Title, v.BodyHtml, 1, N'Confirmed', SYSUTCDATETIME()
  WHERE NOT EXISTS (SELECT 1 FROM dbo.ContentBlocks c WHERE c.BlockKey = v.BlockKey AND c.Locale = N'ar');
 
 /* The two slogan variants, same guard. */
-INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
-SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.VerificationStatus, v.DescriptionAr
+INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr, UpdatedAtUtc)
+SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.VerificationStatus, v.DescriptionAr, SYSUTCDATETIME()
   FROM (VALUES
         (N'identity.groupSloganAltAr', N'identity', N'نشيّد لنبني حياة', N'string', 1, N'Confirmed',
          N'صيغة تانية لنفس الشعار كما هي مكتوبة على الصفحة الرئيسية للموقع الرسمي'),
