@@ -382,4 +382,17 @@ export const ENGLISH: Record<string, string> = {
   'الخبر ده مش منشور عندنا. الأخبار المنشورة كلها في صفحة الأخبار.':
     'This story is not published here. Every published story is on the news page.',
   'كل الأخبار': 'All news',
+  // ---- achievements ----
+  'إنجازاتنا': 'Our record',
+  'مشروعات المجموعة المنجزة': 'Projects the group has delivered',
+  'المشروعات اللي المجموعة بتعرضها في قسم إنجازاتها، بأسمائها ووصفها زي ما هي منشورة عندهم، ومن غير صور لحد ما ناخد إذن استخدام العلامات.':
+    'The projects the group presents in its achievements section, with the names and descriptions exactly as published there, and without images until we are given permission to use the marks.',
+  'القائمة لسه بتتجمّع': 'This list is still being assembled',
+  'بنراجع بنود قسم الإنجازات على موقع المجموعة بند بند، وهننشرها هنا بأسمائها ومصدرها.':
+    'We are going through the achievements section on the group site item by item, and will publish them here with their names and their source.',
+  'على موقع المجموعة': 'On the group site',
+  'مشروع': 'Project',
+  'مول': 'Mall',
+  'علامة': 'Brand',
+  'غير مصنف': 'Unclassified',
 };

@@ -74,6 +74,7 @@ public static class DependencyInjection
         services.AddScoped<IReferenceDataReadModel, ReferenceDataReadModel>();
         services.AddScoped<IAdminReadModel, AdminReadModel>();
         services.AddScoped<INewsRepository, NewsRepository>();
+        services.AddScoped<IAchievementRepository, AchievementRepository>();
 
         services.AddScoped<EscalateUnassignedLeadsJob>();
         services.AddScoped<OutboxDispatcherJob>();

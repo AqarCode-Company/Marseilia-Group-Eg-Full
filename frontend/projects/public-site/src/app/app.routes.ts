@@ -25,6 +25,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/projects/projects.routes').then((m) => m.PROJECT_ROUTES),
   },
   {
+    path: 'achievements',
+    loadComponent: () =>
+      import('./features/achievements/achievements.page').then((m) => m.AchievementsPage),
+    title: 'إنجازاتنا',
+  },
+  {
     path: 'news',
     loadChildren: () => import('./features/news/news.routes').then((m) => m.NEWS_ROUTES),
   },
