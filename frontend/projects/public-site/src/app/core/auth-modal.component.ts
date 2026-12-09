@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, HostListener, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { I18nService } from '@marseilia/content';
 import { AccountService } from './account.service';
 
 type Mode = 'login' | 'register';
@@ -14,22 +15,22 @@ type Mode = 'login' | 'register';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <div class="fixed inset-0 z-50 flex items-start justify-center p-4 pt-20 sm:pt-28" role="dialog" aria-modal="true" [attr.aria-label]="mode() === 'login' ? 'تسجيل الدخول' : 'حساب جديد'">
+    <div class="fixed inset-0 z-50 flex items-start justify-center p-4 pt-20 sm:pt-28" role="dialog" aria-modal="true" [attr.aria-label]="mode() === 'login' ? i18n.t('تسجيل الدخول') : i18n.t('حساب جديد')">
       <div class="modal-backdrop absolute inset-0 bg-brand-950/60 backdrop-blur-sm" (click)="close.emit()"></div>
 
       <div class="modal-panel relative w-full max-w-md rounded-lg bg-white p-5 shadow-xl ring-1 ring-line sm:p-6">
-        <button type="button" class="btn-ghost absolute end-2 top-2 px-2" (click)="close.emit()" aria-label="إغلاق">
+        <button type="button" class="btn-ghost absolute end-2 top-2 px-2" (click)="close.emit()" [attr.aria-label]="i18n.t('إغلاق')">
           <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
           </svg>
         </button>
 
         @if (account.isSignedIn()) {
-          <h2 class="font-display text-xl font-bold text-ink-900">أهلاً {{ account.firstName() }}</h2>
-          <p class="mt-1 text-sm text-ink-600">إنت مسجل دخول بحسابك على الموقع.</p>
+          <h2 class="font-display text-xl font-bold text-ink-900">{{ i18n.t('أهلاً') }} {{ account.firstName() }}</h2>
+          <p class="mt-1 text-sm text-ink-600">{{ i18n.t('إنت مسجل دخول بحسابك على الموقع.') }}</p>
           <div class="mt-5 flex flex-wrap gap-2">
-            <a routerLink="/properties" class="btn-accent" (click)="close.emit()">اتفرج على العقارات</a>
-            <button type="button" class="btn-secondary" (click)="signOut()">خروج</button>
+            <a routerLink="/properties" class="btn-accent" (click)="close.emit()">{{ i18n.t('اتفرج على العقارات') }}</a>
+            <button type="button" class="btn-secondary" (click)="signOut()">{{ i18n.t('خروج') }}</button>
           </div>
         } @else {
           <div class="mb-5 flex gap-1 rounded-sm bg-ink-50 p-1" role="tablist">
@@ -43,7 +44,7 @@ type Mode = 'login' | 'register';
               [attr.aria-selected]="mode() === 'login'"
               (click)="setMode('login')"
             >
-              تسجيل الدخول
+              {{ i18n.t('تسجيل الدخول') }}
             </button>
             <button
               type="button"
@@ -55,35 +56,35 @@ type Mode = 'login' | 'register';
               [attr.aria-selected]="mode() === 'register'"
               (click)="setMode('register')"
             >
-              حساب جديد
+              {{ i18n.t('حساب جديد') }}
             </button>
           </div>
 
           <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-3" novalidate>
             @if (mode() === 'register') {
               <label class="text-sm text-ink-700">
-                الاسم بالكامل
+                {{ i18n.t('الاسم بالكامل') }}
                 <input formControlName="fullName" class="field mt-1" autocomplete="name" />
                 @if (fieldError('fullName')) { <span class="mt-1 block text-xs text-red-700">{{ fieldError('fullName') }}</span> }
               </label>
             }
 
             <label class="text-sm text-ink-700">
-              الإيميل
+              {{ i18n.t('الإيميل') }}
               <input formControlName="email" type="email" dir="ltr" class="field mt-1" autocomplete="email" />
               @if (fieldError('email')) { <span class="mt-1 block text-xs text-red-700">{{ fieldError('email') }}</span> }
             </label>
 
             @if (mode() === 'register') {
               <label class="text-sm text-ink-700">
-                الموبايل
+                {{ i18n.t('الموبايل') }}
                 <input formControlName="phone" type="tel" dir="ltr" inputmode="tel" class="field mt-1" autocomplete="tel" placeholder="01xxxxxxxxx" />
                 @if (fieldError('phone')) { <span class="mt-1 block text-xs text-red-700">{{ fieldError('phone') }}</span> }
               </label>
             }
 
             <label class="text-sm text-ink-700">
-              كلمة السر
+              {{ i18n.t('كلمة السر') }}
               <input formControlName="password" type="password" dir="ltr" class="field mt-1" [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'" />
               @if (fieldError('password')) { <span class="mt-1 block text-xs text-red-700">{{ fieldError('password') }}</span> }
             </label>
@@ -93,7 +94,7 @@ type Mode = 'login' | 'register';
             }
 
             <button type="submit" class="btn-accent mt-1" [disabled]="account.busy()">
-              {{ account.busy() ? 'لحظة...' : mode() === 'login' ? 'دخول' : 'اعمل حساب' }}
+              {{ account.busy() ? i18n.t('لحظة...') : mode() === 'login' ? i18n.t('دخول') : i18n.t('اعمل حساب') }}
             </button>
           </form>
         }
@@ -102,6 +103,8 @@ type Mode = 'login' | 'register';
   `,
 })
 export class AuthModalComponent {
+  readonly i18n = inject(I18nService);
+
   readonly close = output<void>();
   readonly account = inject(AccountService);
   private readonly fb = inject(FormBuilder);
@@ -142,7 +145,7 @@ export class AuthModalComponent {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.generalError.set('راجع الحقول اللي تحت');
+      this.generalError.set(this.i18n.t('راجع الحقول اللي تحت'));
       return;
     }
 
@@ -163,7 +166,7 @@ export class AuthModalComponent {
       const failure = error as { message?: string; detail?: string; fieldErrors?: Record<string, string[]> };
       const fields = failure?.fieldErrors ?? {};
       this.fieldErrors.set(fields);
-      this.generalError.set(Object.keys(fields).length ? null : failure?.message ?? failure?.detail ?? 'حصل خطأ، جرّب تاني');
+      this.generalError.set(Object.keys(fields).length ? null : failure?.message ?? failure?.detail ?? this.i18n.t('حصل خطأ، جرّب تاني'));
     }
   }
 

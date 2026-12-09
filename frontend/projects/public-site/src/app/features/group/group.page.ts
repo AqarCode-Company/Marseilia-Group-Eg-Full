@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore } from '@marseilia/content';
+import { SiteBootstrapStore, I18nService } from '@marseilia/content';
 import { GROUP_PROJECT_SHOTS } from '../../shared/group-projects';
 import { SeoService } from '../../shared/seo.service';
 
@@ -17,8 +17,8 @@ import { SeoService } from '../../shared/seo.service';
   template: `
     <section class="border-b border-ink-200 bg-ink-0">
       <div class="container-page py-12 lg:py-16">
-        <p class="eyebrow">المجموعة</p>
-        <h1 class="mt-3 font-display text-3xl font-bold text-ink-900 sm:text-4xl">{{ groupName() ?? 'مرسيليا جروب' }}</h1>
+        <p class="eyebrow">{{ i18n.t('المجموعة') }}</p>
+        <h1 class="mt-3 font-display text-3xl font-bold text-ink-900 sm:text-4xl">{{ groupName() ?? i18n.t('مرسيليا جروب') }}</h1>
         @if (tagline()) {
           <p class="mt-4 max-w-prose text-lg text-ink-600">{{ tagline() }}</p>
         }
@@ -38,8 +38,7 @@ import { SeoService } from '../../shared/seo.service';
 
     <section class="container-page py-12">
       <div class="border-s-2 border-accent-500 bg-ink-100 p-5 text-sm leading-relaxed text-ink-700">
-        المشاريع والفروع المنشورة على الموقع الرسمي لمجموعة مرسيليا. فرعنا تابع للمجموعة، ومش
-        واحد من الفروع المذكورة في القائمة.
+        {{ i18n.t('المشاريع والفروع المنشورة على الموقع الرسمي لمجموعة مرسيليا. فرعنا تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.') }}
       </div>
 
       @for (block of sections(); track block.key) {
@@ -56,7 +55,7 @@ import { SeoService } from '../../shared/seo.service';
 
       <!-- The group's own photography, one frame per project it belongs to. -->
       <section class="mt-12">
-        <h2 class="font-display text-2xl font-bold text-ink-900">من مشروعات المجموعة</h2>
+        <h2 class="font-display text-2xl font-bold text-ink-900">{{ i18n.t('من مشروعات المجموعة') }}</h2>
         <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           @for (shot of projectShots(); track shot.src) {
             <figure class="overflow-hidden rounded-lg bg-ink-100">
@@ -64,12 +63,12 @@ import { SeoService } from '../../shared/seo.service';
                 [src]="shot.src"
                 [srcset]="shot.srcset"
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                [alt]="shot.alt"
+                [attr.alt]="i18n.t(shot.alt)"
                 loading="lazy"
                 decoding="async"
                 class="aspect-[3/2] w-full object-cover"
               />
-              <figcaption class="px-3 py-2 text-xs text-ink-600">{{ shot.caption }}</figcaption>
+              <figcaption class="px-3 py-2 text-xs text-ink-600">{{ i18n.t(shot.caption) }}</figcaption>
             </figure>
           }
         </div>
@@ -77,18 +76,19 @@ import { SeoService } from '../../shared/seo.service';
 
       @if (!sections().length) {
         <div class="mt-10 border border-dashed border-ink-300 p-8 text-center text-sm text-ink-600">
-          بيانات المجموعة بتتحدث من لوحة التحكم.
+          {{ i18n.t('بيانات المجموعة بتتحدث من لوحة التحكم.') }}
         </div>
       }
 
       <div class="mt-12 flex flex-wrap gap-3">
-        <a routerLink="/contact" class="btn-primary">كلم الفرع</a>
-        <a routerLink="/about" class="btn-secondary">عن الفرع</a>
+        <a routerLink="/contact" class="btn-primary">{{ i18n.t('كلم الفرع') }}</a>
+        <a routerLink="/about" class="btn-secondary">{{ i18n.t('عن الفرع') }}</a>
       </div>
     </section>
   `,
 })
 export class GroupPage {
+  readonly i18n = inject(I18nService);
   private readonly store = inject(SiteBootstrapStore);
   private readonly seo = inject(SeoService);
 

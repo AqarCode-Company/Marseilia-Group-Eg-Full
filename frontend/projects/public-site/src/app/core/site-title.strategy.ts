@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
-import { SiteBootstrapStore } from '@marseilia/content';
+import { I18nService, SiteBootstrapStore } from '@marseilia/content';
 
 /**
  * The single place a document title is built: the route supplies the page name, the
@@ -11,9 +11,11 @@ import { SiteBootstrapStore } from '@marseilia/content';
 export class SiteTitleStrategy extends TitleStrategy {
   private readonly title = inject(Title);
   private readonly store = inject(SiteBootstrapStore);
+  private readonly i18n = inject(I18nService);
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
-    const page = this.buildTitle(snapshot);
+    const routeTitle = this.buildTitle(snapshot);
+    const page = routeTitle ? this.i18n.t(routeTitle) : '';
     this.title.setTitle(page ? `${page} ${this.store.titleSuffix()}` : this.store.siteName());
   }
 }

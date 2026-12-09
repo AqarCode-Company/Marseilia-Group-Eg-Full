@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { PropertiesApiService } from '@marseilia/data-access';
-import { SiteBootstrapStore } from '@marseilia/content';
+import { I18nService, SiteBootstrapStore } from '@marseilia/content';
 import { CountUpDirective, PropertyCardComponent, RevealDirective, SkeletonComponent, WhatsAppButtonComponent } from '@marseilia/ui';
 import { EMPTY_FILTERS, PropertySummary } from '@marseilia/models';
 import { formatEgyptianPhone } from '@marseilia/util';
@@ -31,16 +31,16 @@ import { SeoService } from '../../shared/seo.service';
           (submit)="search($event)"
         >
           <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <label class="sr-only" for="home-q">بتدور على إيه؟</label>
+            <label class="sr-only" for="home-q">{{ i18n.t('بتدور على إيه؟') }}</label>
             <input
               id="home-q"
               name="q"
               class="field flex-1"
-              placeholder="مثال: شقة ٣ غرف في شارع الإنتاج"
+              [placeholder]="i18n.t('مثال: شقة ٣ غرف في شارع الإنتاج')"
               [value]="query()"
               (input)="onQuery($event)"
             />
-            <button type="submit" class="btn-accent">ابحث</button>
+            <button type="submit" class="btn-accent">{{ i18n.t('ابحث') }}</button>
           </div>
         </form>
       </div>
@@ -65,14 +65,14 @@ import { SeoService } from '../../shared/seo.service';
           <source [src]="heroVideo()!" type="video/mp4" />
         </video>
       } @else {
-        <img [src]="filmPoster()" alt="مرسيليا بيتش ٥" class="block h-auto w-full" />
+        <img [src]="filmPoster()" [attr.alt]="i18n.t('مرسيليا بيتش ٥')" class="block h-auto w-full" />
       }
     </section>
 
     <!-- The verified facts, straight from the research package. -->
     <section appReveal class="container-page grid grid-gap section-tight sm:grid-cols-2 lg:grid-cols-3">
       <article class="card space-y-2 p-5">
-        <p class="eyebrow">المكتب</p>
+        <p class="eyebrow">{{ i18n.t('المكتب') }}</p>
         @if (addressFull()) {
           <p class="text-sm font-semibold leading-relaxed text-ink-900">{{ addressFull() }}</p>
         }
@@ -80,47 +80,47 @@ import { SeoService } from '../../shared/seo.service';
           <p class="text-sm text-ink-600">{{ hours() }}</p>
         }
         @if (plusCode()) {
-          <p class="text-xs text-ink-500">بلس كود <bdi class="numeric">{{ plusCode() }}</bdi></p>
+          <p class="text-xs text-ink-500">{{ i18n.t('بلس كود') }} <bdi class="numeric">{{ plusCode() }}</bdi></p>
         }
         <a routerLink="/contact" class="inline-block pt-1 text-sm font-semibold text-accent-700 hover:underline"
-          >الموقع والاتجاهات</a
+          >{{ i18n.t('الموقع والاتجاهات') }}</a
         >
       </article>
 
       <article class="card space-y-2 p-5">
-        <p class="eyebrow">الكلام المباشر</p>
+        <p class="eyebrow">{{ i18n.t('الكلام المباشر') }}</p>
         @if (hotline()) {
           <a [href]="'tel:' + hotline()" class="block font-display text-2xl font-bold text-ink-900">
             <bdi class="numeric">{{ hotline() }}</bdi>
-            <span class="text-sm font-medium text-ink-500">الخط الساخن</span>
+            <span class="text-sm font-medium text-ink-500">{{ i18n.t('الخط الساخن') }}</span>
           </a>
         }
         @if (phone()) {
           <a [href]="'tel:' + phone()" class="block text-sm text-ink-700 hover:text-accent-700">
-            موبايل <bdi class="numeric">{{ phoneLabel() }}</bdi>
+            {{ i18n.t('موبايل') }} <bdi class="numeric">{{ phoneLabel() }}</bdi>
           </a>
         }
         @if (landline()) {
           <a [href]="'tel:' + landline()" class="block text-sm text-ink-700 hover:text-accent-700">
-            أرضي <bdi class="numeric">{{ landline() }}</bdi>
+            {{ i18n.t('أرضي') }} <bdi class="numeric">{{ landline() }}</bdi>
           </a>
         }
         <div class="pt-1">
-          <marseilia-whatsapp-button [phone]="whatsapp()" message="السلام عليكم، مهتم بعقار من الموقع." label="واتساب" />
+          <marseilia-whatsapp-button [phone]="whatsapp()" message="السلام عليكم، مهتم بعقار من الموقع." [label]="i18n.t('واتساب')" />
         </div>
       </article>
 
       <article class="card space-y-2 p-5 sm:col-span-2 lg:col-span-1">
-        <p class="eyebrow">المشروع المرتبط</p>
+        <p class="eyebrow">{{ i18n.t('المشروع المرتبط') }}</p>
         @if (linkedProject()) {
           <p class="font-display text-lg font-bold text-ink-900">{{ linkedProject() }}</p>
-          <p class="text-sm text-ink-600">{{ services() ?? 'بيع وتأجير ووساطة عقارية.' }}</p>
+          <p class="text-sm text-ink-600">{{ services() ?? i18n.t('بيع وتأجير ووساطة عقارية.') }}</p>
         } @else {
-          <p class="text-sm text-ink-600">{{ services() ?? 'بيع وتأجير ووساطة عقارية.' }}</p>
+          <p class="text-sm text-ink-600">{{ services() ?? i18n.t('بيع وتأجير ووساطة عقارية.') }}</p>
         }
         @if (groupWebsite()) {
           <a [href]="groupWebsite()" target="_blank" rel="noopener" class="inline-block pt-1 text-sm font-semibold text-accent-700 hover:underline"
-            >موقع مرسيليا جروب</a
+            >{{ i18n.t('موقع مرسيليا جروب') }}</a
           >
         }
       </article>
@@ -132,9 +132,9 @@ import { SeoService } from '../../shared/seo.service';
       <section appReveal class="section">
         <div class="container-page">
           <div class="section-head max-w-prose">
-            <p class="eyebrow">المجموعة</p>
+            <p class="eyebrow">{{ i18n.t('المجموعة') }}</p>
             <h2 class="mt-3 font-display text-2xl font-bold text-ink-900 sm:text-3xl">
-              {{ whyTitle() ?? 'لماذا مرسيليا' }}
+              {{ whyTitle() ?? i18n.t('لماذا مرسيليا') }}
             </h2>
           </div>
           <div
@@ -151,17 +151,17 @@ import { SeoService } from '../../shared/seo.service';
       <div class="container-page">
         <div class="section-head flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p class="eyebrow">من مشروعات المجموعة</p>
-            <h2 class="mt-3 font-display text-2xl font-bold text-ink-900 sm:text-3xl">مشروعات المجموعة</h2>
+            <p class="eyebrow">{{ i18n.t('من مشروعات المجموعة') }}</p>
+            <h2 class="mt-3 font-display text-2xl font-bold text-ink-900 sm:text-3xl">{{ i18n.t('مشروعات المجموعة') }}</h2>
           </div>
           <div class="flex items-center gap-2">
-            <a routerLink="/projects" class="btn-secondary">كل المشروعات</a>
+            <a routerLink="/projects" class="btn-secondary">{{ i18n.t('كل المشروعات') }}</a>
             <!-- One control for the carousel, in the site's own palette. The track has no
                  scrollbar of its own, so this is the only way it moves by hand. -->
             <button
               type="button"
               class="btn-secondary size-11 justify-center p-0"
-              aria-label="التالي"
+              [attr.aria-label]="i18n.t('التالي')"
               (click)="scrollTrack(track, 1)"
             >
               <svg class="size-5 text-accent-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -171,7 +171,7 @@ import { SeoService } from '../../shared/seo.service';
             <button
               type="button"
               class="btn-secondary size-11 justify-center p-0"
-              aria-label="السابق"
+              [attr.aria-label]="i18n.t('السابق')"
               (click)="scrollTrack(track, -1)"
             >
               <svg class="size-5 text-accent-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -189,13 +189,13 @@ import { SeoService } from '../../shared/seo.service';
                     [src]="shot.src"
                     [srcset]="shot.srcset"
                     sizes="(min-width: 1024px) 32vw, (min-width: 640px) 46vw, 80vw"
-                    [alt]="shot.alt"
+                    [attr.alt]="i18n.t(shot.alt)"
                     loading="lazy"
                     decoding="async"
                     class="h-full w-full object-cover"
                   />
                 </div>
-                <figcaption class="px-4 py-3 text-sm font-semibold text-ink-900">{{ shot.caption }}</figcaption>
+                <figcaption class="px-4 py-3 text-sm font-semibold text-ink-900">{{ i18n.t(shot.caption) }}</figcaption>
               </figure>
             </li>
           }
@@ -225,10 +225,10 @@ import { SeoService } from '../../shared/seo.service';
     <section appReveal class="container-page section">
       <div class="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h2 class="font-display text-2xl font-bold text-ink-900">أحدث العقارات</h2>
-          <p class="text-sm text-ink-600">آخر ما نزل على الموقع.</p>
+          <h2 class="font-display text-2xl font-bold text-ink-900">{{ i18n.t('أحدث العقارات') }}</h2>
+          <p class="text-sm text-ink-600">{{ i18n.t('آخر ما نزل على الموقع.') }}</p>
         </div>
-        <a routerLink="/properties" class="text-sm font-semibold text-accent-700 hover:underline">كل العقارات</a>
+        <a routerLink="/properties" class="text-sm font-semibold text-accent-700 hover:underline">{{ i18n.t('كل العقارات') }}</a>
       </div>
 
       @if (listings() === undefined) {
@@ -246,13 +246,12 @@ import { SeoService } from '../../shared/seo.service';
       } @else {
         <div class="card overflow-hidden">
           <div class="brand-pattern-light flex flex-col items-center gap-3 px-6 py-14 text-center">
-            <p class="font-display text-xl font-bold text-brand-900">القائمة بتتحدث كل أسبوع</p>
+            <p class="font-display text-xl font-bold text-brand-900">{{ i18n.t('القائمة بتتحدث كل أسبوع') }}</p>
             <p class="max-w-prose text-sm text-ink-700">
-              مفيش عقارات منشورة على الموقع في اللحظة دي. سيب طلبك بالتفاصيل اللي بتدور عليها، وهنكلمك أول ما ينزل
-              المناسب بدل ما تلف على إعلانات قديمة.
+              {{ i18n.t('مفيش عقارات منشورة على الموقع في اللحظة دي. سيب طلبك بالتفاصيل اللي بتدور عليها، وهنكلمك أول ما ينزل المناسب بدل ما تلف على إعلانات قديمة.') }}
             </p>
             <div class="mt-1 flex flex-wrap justify-center gap-2">
-              <a routerLink="/request-property" class="btn-primary">اطلب عقار</a>
+              <a routerLink="/request-property" class="btn-primary">{{ i18n.t('اطلب عقار') }}</a>
               @if (phone()) {
                 <a [href]="'tel:' + phone()" class="btn-secondary">
                   <bdi class="numeric">{{ phoneLabel() }}</bdi>
@@ -284,15 +283,15 @@ import { SeoService } from '../../shared/seo.service';
       }
       <div class="absolute inset-0 -z-10 bg-brand-950/70"></div>
       <div class="container-page py-14 text-center">
-        <h2 class="font-display text-2xl font-bold text-white sm:text-3xl">كلمنا</h2>
-        <p class="mx-auto mt-2 max-w-xl text-white/75">فريق الفرع بيرد على أسئلتك عن أي عقار، من أول سؤال لحد المعاينة.</p>
+        <h2 class="font-display text-2xl font-bold text-white sm:text-3xl">{{ i18n.t('كلمنا') }}</h2>
+        <p class="mx-auto mt-2 max-w-xl text-white/75">{{ i18n.t('فريق الفرع بيرد على أسئلتك عن أي عقار، من أول سؤال لحد المعاينة.') }}</p>
         <div class="mt-5 flex flex-wrap justify-center gap-3">
           @if (hotline()) {
             <a [href]="'tel:' + hotline()" class="btn-primary">
-              الخط الساخن <bdi class="numeric">{{ hotline() }}</bdi>
+              {{ i18n.t('الخط الساخن') }} <bdi class="numeric">{{ hotline() }}</bdi>
             </a>
           }
-          <a routerLink="/contact" class="btn-secondary">صفحة التواصل</a>
+          <a routerLink="/contact" class="btn-secondary">{{ i18n.t('صفحة التواصل') }}</a>
         </div>
       </div>
     </section>
@@ -302,6 +301,7 @@ import { SeoService } from '../../shared/seo.service';
 export class HomePage {
   private readonly api = inject(PropertiesApiService);
   private readonly store = inject(SiteBootstrapStore);
+  readonly i18n = inject(I18nService);
   private readonly seo = inject(SeoService);
 
   readonly query = () => this.currentQuery;
@@ -337,8 +337,10 @@ export class HomePage {
         const thousands = /آلاف|ألف/.test(row.phrase ?? '');
         return {
           value,
-          suffix: thousands ? ' آلاف' : row.suffix,
-          label: row.phrase!.replace(/[٠-٩0-9]+\s*/, '').trim(),
+          suffix: thousands ? ' ' + this.i18n.t('آلاف') : row.suffix,
+          /* The English rows lead with "More than 20 ...", so the same label strip has to drop that
+         prefix as well as the figure. Arabic phrases do not match it and are untouched. */
+      label: row.phrase!.replace(/^(?:more than|over)\s*/i, '').replace(/[٠-٩0-9,]+\s*/, '').trim(),
         };
       })
       .filter((row): row is { value: number; suffix: string; label: string } => row !== null);
@@ -376,11 +378,11 @@ export class HomePage {
   readonly heroAlt = () => this.store.media()?.heroImageAlt ?? this.store.siteName();
   readonly phoneLabel = () => formatEgyptianPhone(this.phone());
 
-  readonly heroTitle = computed(() => this.store.blockTitle('home.hero') ?? 'عقار تعرفه، بسعر مكتوب، وكود تقدر ترجعله.');
+  readonly heroTitle = computed(() => this.store.blockTitle('home.hero') ?? this.i18n.t('عقار تعرفه، بسعر مكتوب، وكود تقدر ترجعله.'));
   readonly heroBody = computed(
     () =>
       this.store.block('home.hero') ??
-      '<p>شقق وفيلات ومحلات للبيع والإيجار من مرسيليا. كل عقار بكود مرجعي، وكل سعر مكتوب أو مكتوب إنه عند الطلب.</p>',
+      this.i18n.t('<p>شقق وفيلات ومحلات للبيع والإيجار من مرسيليا. كل عقار بكود مرجعي، وكل سعر مكتوب أو مكتوب إنه عند الطلب.</p>'),
   );
 
   readonly listings = toSignal(
@@ -397,8 +399,8 @@ export class HomePage {
       query.addEventListener?.('change', (event) => this.reduceMotion.set(event.matches));
     }
     this.seo.set({
-      title: 'عقارات للبيع والإيجار',
-      description: 'شقق وفيلات ومحلات للبيع والإيجار مع كود مرجعي لكل عقار.',
+      title: this.i18n.t('عقارات للبيع والإيجار'),
+      description: this.i18n.t('شقق وفيلات ومحلات للبيع والإيجار مع كود مرجعي لكل عقار.'),
       canonicalPath: '/',
     });
   }

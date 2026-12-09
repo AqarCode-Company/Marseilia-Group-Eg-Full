@@ -1,7 +1,7 @@
 
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore } from '@marseilia/content';
+import { SiteBootstrapStore, I18nService } from '@marseilia/content';
 import { WhatsAppButtonComponent } from '@marseilia/ui';
 import { formatEgyptianPhone } from '@marseilia/util';
 
@@ -13,14 +13,14 @@ import { formatEgyptianPhone } from '@marseilia/util';
     <section class="container-page grid grid-gap section lg:grid-cols-2">
       <div class="space-y-5">
         <div>
-          <h1 class="font-display text-3xl font-bold text-ink-900">تواصل معنا</h1>
+          <h1 class="font-display text-3xl font-bold text-ink-900">{{ i18n.t('تواصل معنا') }}</h1>
           <div class="mt-2 max-w-prose text-ink-600 [&_p]:m-0" [innerHTML]="note()"></div>
         </div>
 
         <dl class="card divide-y divide-ink-200 text-sm">
           @if (hotline()) {
             <div class="flex items-center justify-between gap-4 p-4">
-              <dt class="text-ink-600">الخط الساخن</dt>
+              <dt class="text-ink-600">{{ i18n.t('الخط الساخن') }}</dt>
               <dd>
                 <a [href]="'tel:' + hotline()" class="font-display text-lg font-bold text-ink-900">
                   <bdi class="numeric">{{ hotline() }}</bdi>
@@ -30,7 +30,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
           }
           @for (number of mobiles(); track number) {
             <div class="flex items-center justify-between gap-4 p-4">
-              <dt class="text-ink-600">موبايل</dt>
+              <dt class="text-ink-600">{{ i18n.t('موبايل') }}</dt>
               <dd>
                 <a [href]="'tel:' + number" class="font-semibold text-accent-700">
                   <bdi class="numeric">{{ format(number) }}</bdi>
@@ -40,39 +40,39 @@ import { formatEgyptianPhone } from '@marseilia/util';
           }
           @if (landline()) {
             <div class="flex items-center justify-between gap-4 p-4">
-              <dt class="text-ink-600">أرضي</dt>
+              <dt class="text-ink-600">{{ i18n.t('أرضي') }}</dt>
               <dd><a [href]="'tel:' + landline()" class="font-semibold text-accent-700"><bdi class="numeric">{{ landline() }}</bdi></a></dd>
             </div>
           }
           @if (landlineAlt()) {
             <div class="flex items-center justify-between gap-4 p-4">
-              <dt class="text-ink-600">أرضي ثانٍ</dt>
+              <dt class="text-ink-600">{{ i18n.t('أرضي ثانٍ') }}</dt>
               <dd><a [href]="'tel:' + landlineAlt()!" class="font-semibold text-accent-700"><bdi class="numeric">{{ landlineAlt() }}</bdi></a></dd>
             </div>
           }
           @if (email()) {
             <div class="flex items-center justify-between gap-4 p-4">
-              <dt class="text-ink-600">الإيميل</dt>
+              <dt class="text-ink-600">{{ i18n.t('الإيميل') }}</dt>
               <dd><a [href]="'mailto:' + email()" class="font-semibold text-accent-700"><bdi>{{ email() }}</bdi></a></dd>
             </div>
           }
           @if (addressFull()) {
             <div class="flex items-start justify-between gap-4 p-4">
-              <dt class="text-ink-600">العنوان</dt>
+              <dt class="text-ink-600">{{ i18n.t('العنوان') }}</dt>
               <dd class="max-w-xs text-end text-ink-800">{{ addressFull() }}</dd>
             </div>
           }
           @if (hours()) {
             <div class="flex items-center justify-between gap-4 p-4">
-              <dt class="text-ink-600">مواعيد العمل</dt>
+              <dt class="text-ink-600">{{ i18n.t('مواعيد العمل') }}</dt>
               <dd class="text-ink-800">{{ hours() }}</dd>
             </div>
           }
         </dl>
 
         <div class="flex flex-wrap gap-3">
-          <marseilia-whatsapp-button [phone]="whatsapp()" message="السلام عليكم." label="واتساب" />
-          <a routerLink="/request-property" class="btn-secondary">اطلب عقار</a>
+          <marseilia-whatsapp-button [phone]="whatsapp()" message="السلام عليكم." [label]="i18n.t('واتساب')" />
+          <a routerLink="/request-property" class="btn-secondary">{{ i18n.t('اطلب عقار') }}</a>
         </div>
       </div>
 
@@ -80,30 +80,30 @@ import { formatEgyptianPhone } from '@marseilia/util';
         <div class="card overflow-hidden">
           <div class="brand-pattern relative flex h-56 flex-col justify-end p-6">
             <div class="relative space-y-1.5">
-              <p class="eyebrow text-accent-300">الموقع</p>
+              <p class="eyebrow text-accent-300">{{ i18n.t('الموقع') }}</p>
               @if (addressFull()) {
                 <p class="max-w-sm font-display text-lg font-bold leading-relaxed text-white">{{ addressFull() }}</p>
               }
               @if (plusCode()) {
                 <p class="text-xs text-white/75">
-                  بلك كود <bdi class="numeric">{{ plusCode() }}</bdi>
+                  {{ i18n.t('بلك كود') }} <bdi class="numeric">{{ plusCode() }}</bdi>
                 </p>
               }
             </div>
           </div>
           <div class="flex flex-wrap gap-2 border-t border-ink-200 bg-white p-4">
-            <a [href]="mapsUrl()" target="_blank" rel="noopener" class="btn-primary">افتح في خرائط جوجل</a>
-            <a [href]="osmUrl()" target="_blank" rel="noopener" class="btn-secondary">خريطة مفتوحة</a>
+            <a [href]="mapsUrl()" target="_blank" rel="noopener" class="btn-primary">{{ i18n.t('افتح في خرائط جوجل') }}</a>
+            <a [href]="osmUrl()" target="_blank" rel="noopener" class="btn-secondary">{{ i18n.t('خريطة مفتوحة') }}</a>
           </div>
         </div>
 
         <div class="card space-y-2 p-5 text-sm text-ink-700">
-          <p class="font-semibold text-ink-900">إزاي توصل</p>
-          <p>المكتب في الدور الأول فوق البنك العربي الأفريقي الدولي، على شارع شكري القواتلي. لو جاي بالعربية، نزّل عند البنك واطلع الدور الأول.</p>
+          <p class="font-semibold text-ink-900">{{ i18n.t('إزاي توصل') }}</p>
+          <p>{{ i18n.t('المكتب في الدور الأول فوق البنك العربي الأفريقي الدولي، على شارع شكري القواتلي. لو جاي بالعربية، نزّل عند البنك واطلع الدور الأول.') }}</p>
           @if (groupWebsite()) {
             <p class="text-xs text-ink-500">
               {{ siteName() }} ·
-              <a [href]="groupWebsite()" target="_blank" rel="noopener" class="text-accent-700 hover:underline">موقع المجموعة</a>
+              <a [href]="groupWebsite()" target="_blank" rel="noopener" class="text-accent-700 hover:underline">{{ i18n.t('موقع المجموعة') }}</a>
             </p>
           }
         </div>
@@ -112,6 +112,8 @@ import { formatEgyptianPhone } from '@marseilia/util';
   `,
 })
 export class ContactPage {
+  readonly i18n = inject(I18nService);
+
   private readonly store = inject(SiteBootstrapStore);
   readonly siteName = this.store.siteName;
   readonly hotline = this.store.hotline;
@@ -127,7 +129,7 @@ export class ContactPage {
   readonly lng = () => this.store.contact()?.longitude ?? null;
   readonly format = (value: string) => formatEgyptianPhone(value);
   readonly note = () =>
-    this.store.block('contact.note') ?? '<p>المكالمة أسرع من الفورم لو مستعجل. المكتب مفتوح من الأحد للخميس.</p>';
+    this.store.block('contact.note') ?? this.i18n.t('<p>المكالمة أسرع من الفورم لو مستعجل. المكتب مفتوح من الأحد للخميس.</p>');
 
   readonly mobiles = () => {
     const contact = this.store.contact();

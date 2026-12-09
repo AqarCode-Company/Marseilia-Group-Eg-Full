@@ -1,7 +1,7 @@
 
 import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { LanguageService, SiteBootstrapStore, ThemeService } from '@marseilia/content';
+import { I18nService, LanguageService, SiteBootstrapStore, ThemeService } from '@marseilia/content';
 import { TooltipDirective } from '@marseilia/ui';
 import { AuthModalComponent } from './auth-modal.component';
 import { AccountService } from './account.service';
@@ -17,7 +17,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
         <div class="flex items-center gap-4">
           @if (hotline()) {
             <a [href]="'tel:' + hotline()" class="text-white/70 transition hover:text-white">
-              الخط الساخن <bdi class="numeric font-semibold">{{ hotline() }}</bdi>
+              {{ i18n.t('الخط الساخن') }} <bdi class="numeric font-semibold">{{ hotline() }}</bdi>
             </a>
           }
           @if (email()) {
@@ -41,7 +41,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
 
     <header class="sticky top-0 z-40 border-b border-ink-200 site-header backdrop-blur">
       <div class="container-page flex h-20 items-center gap-4">
-        <a routerLink="/" class="flex items-center gap-2.5" [attr.aria-label]="siteName() + ' - الصفحة الرئيسية'">
+        <a routerLink="/" class="flex items-center gap-2.5" [attr.aria-label]="siteName() + ' - ' + i18n.t('الصفحة الرئيسية')">
           <!-- The group's own logo, the exact file their site serves, drawn at 84x70 CSS pixels:
                exactly 2x its 168x140 source, so it stays sharp and is never upscaled. -->
           <img
@@ -53,20 +53,23 @@ import { formatEgyptianPhone } from '@marseilia/util';
             decoding="async"
             class="h-[44px] w-[53px] shrink-0 object-contain sm:h-[56px] sm:w-[67px]"
           />
-          <!-- On a phone the logo carries the brand on its own; the Arabic lockup returns at sm. -->
-          <span class="hidden font-display text-lg font-bold leading-none text-ink-900 sm:inline">مرسيليا</span>
+          <!-- On a phone the logo carries the brand on its own, and in English the logo's own wordmark
+               does, which leaves the row room for the longer English navigation. -->
+          @if (language.isArabic()) {
+            <span class="hidden font-display text-lg font-bold leading-none text-ink-900 sm:inline">مرسيليا</span>
+          }
           @if (branchName()) {
-            <span class="hidden text-xs text-ink-500 sm:block">{{ branchName() }}</span>
+            <span class="hidden whitespace-nowrap text-xs text-ink-500 lg:block">{{ branchName() }}</span>
           }
         </a>
 
-        <nav class="hidden items-center gap-1 md:flex" aria-label="التنقل الرئيسي">
+        <nav class="hidden items-center gap-1 md:flex" [attr.aria-label]="i18n.t('التنقل الرئيسي')">
           @for (item of nav; track item.path) {
             <a
               [routerLink]="item.path"
               routerLinkActive="text-ink-900 after:scale-x-100"
-              class="relative rounded-sm px-2 py-2 text-sm font-medium text-ink-700 transition-colors hover:text-ink-900 after:absolute after:inset-x-2 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-accent-500 after:transition-transform"
-              >{{ item.label }}</a
+              class="relative whitespace-nowrap rounded-sm px-2 py-2 text-sm font-medium text-ink-700 transition-colors hover:text-ink-900 after:absolute after:inset-x-2 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-accent-500 after:transition-transform"
+              >{{ i18n.t(item.label) }}</a
             >
           }
         </nav>
@@ -87,8 +90,8 @@ import { formatEgyptianPhone } from '@marseilia/util';
             type="button"
             class="btn-ghost px-2"
             (click)="authOpen.set(true)"
-            [attr.aria-label]="account.isSignedIn() ? 'حسابي' : 'تسجيل الدخول أو حساب جديد'"
-            [appTooltip]="account.isSignedIn() ? 'حسابي' : 'تسجيل الدخول'"
+            [attr.aria-label]="account.isSignedIn() ? i18n.t('حسابي') : i18n.t('تسجيل الدخول أو حساب جديد')"
+            [appTooltip]="account.isSignedIn() ? i18n.t('حسابي') : i18n.t('تسجيل الدخول')"
           >
             <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
               <circle cx="12" cy="8.5" r="3.6" />
@@ -99,8 +102,8 @@ import { formatEgyptianPhone } from '@marseilia/util';
             type="button"
             class="btn-ghost px-2"
             (click)="openSearch()"
-            aria-label="ابحث في العقارات"
-            [appTooltip]="'ابحث في العقارات'"
+            [attr.aria-label]="i18n.t('ابحث في العقارات')"
+            [appTooltip]="i18n.t('ابحث في العقارات')"
           >
             <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
               <circle cx="11" cy="11" r="6.5" />
@@ -111,9 +114,9 @@ import { formatEgyptianPhone } from '@marseilia/util';
             type="button"
             class="btn-ghost px-2"
             (click)="theme.toggle()"
-            [attr.aria-label]="isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'"
+            [attr.aria-label]="isDark() ? i18n.t('الوضع الفاتح') : i18n.t('الوضع الداكن')"
             [attr.aria-pressed]="isDark()"
-            [appTooltip]="isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'"
+            [appTooltip]="isDark() ? i18n.t('الوضع الفاتح') : i18n.t('الوضع الداكن')"
           >
             @if (isDark()) {
               <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -127,17 +130,17 @@ import { formatEgyptianPhone } from '@marseilia/util';
             }
           </button>
           @if (phone()) {
-            <a [href]="'tel:' + phone()" class="btn-secondary hidden sm:inline-flex">
+            <a [href]="'tel:' + phone()" class="btn-secondary hidden whitespace-nowrap sm:inline-flex">
               <bdi class="numeric">{{ phoneLabel() }}</bdi>
             </a>
           }
-          <a routerLink="/request-property" class="btn-primary hidden shrink-0 whitespace-nowrap px-3 text-sm sm:inline-flex sm:px-5 sm:text-base">اطلب عقار</a>
+          <a routerLink="/request-property" class="btn-primary hidden shrink-0 whitespace-nowrap px-3 text-sm sm:inline-flex sm:px-5 sm:text-base">{{ i18n.t('اطلب عقار') }}</a>
           <button
             type="button"
             class="btn-ghost md:hidden"
             [attr.aria-expanded]="menuOpen()"
             aria-controls="mobile-nav"
-            aria-label="القائمة"
+            [attr.aria-label]="i18n.t('القائمة')"
             (click)="toggle()"
           >
             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -148,7 +151,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
       </div>
 
       @if (menuOpen()) {
-        <nav id="mobile-nav" class="border-t border-ink-200 bg-white md:hidden" aria-label="التنقل على الموبايل">
+        <nav id="mobile-nav" class="border-t border-ink-200 bg-white md:hidden" [attr.aria-label]="i18n.t('التنقل على الموبايل')">
           <ul class="container-page flex flex-col py-2">
             @for (item of nav; track item.path) {
               <li>
@@ -158,7 +161,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
               </li>
             }
             <li class="mt-2 flex flex-col gap-2 px-3 pb-3">
-              <a routerLink="/request-property" class="btn-primary w-full" (click)="close()">اطلب عقار</a>
+              <a routerLink="/request-property" class="btn-primary w-full" (click)="close()">{{ i18n.t('اطلب عقار') }}</a>
               @if (phone()) {
                 <a [href]="'tel:' + phone()" class="btn-secondary w-full">
                   <bdi class="numeric">{{ phoneLabel() }}</bdi>
@@ -173,7 +176,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
           class="fixed inset-0 z-50 flex items-start justify-center p-4 pt-24 sm:pt-32"
           role="dialog"
           aria-modal="true"
-          aria-label="البحث في العقارات"
+          [attr.aria-label]="i18n.t('البحث في العقارات')"
         >
           <div class="modal-backdrop absolute inset-0 bg-brand-950/60 backdrop-blur-sm" (click)="closeSearch()"></div>
           <div class="modal-panel relative w-full max-w-xl rounded-lg bg-white p-4 shadow-xl ring-1 ring-line sm:p-6">
@@ -181,7 +184,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
               type="button"
               class="btn-ghost absolute end-2 top-2 px-2"
               (click)="closeSearch()"
-              aria-label="إغلاق البحث"
+              [attr.aria-label]="i18n.t('إغلاق البحث')"
             >
               <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
@@ -189,27 +192,27 @@ import { formatEgyptianPhone } from '@marseilia/util';
             </button>
 
             <form class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" (submit)="submitSearch($event)">
-              <label class="sr-only" for="header-q">بتدور على إيه؟</label>
+              <label class="sr-only" for="header-q">{{ i18n.t('بتدور على إيه؟') }}</label>
               <input
                 id="header-q"
                 name="q"
                 class="field flex-1"
-                placeholder="مثال: شقة ٣ غرف في شارع الإنتاج"
+                [placeholder]="i18n.t('مثال: شقة ٣ غرف في شارع الإنتاج')"
                 [value]="searchQuery()"
                 (input)="onSearchInput($event)"
               />
-              <button type="submit" class="btn-accent">ابحث</button>
+              <button type="submit" class="btn-accent">{{ i18n.t('ابحث') }}</button>
             </form>
 
             <div class="mt-4 flex flex-wrap gap-2 text-sm">
-              <a routerLink="/properties" [queryParams]="{ listingType: 'sale' }" class="chip" (click)="closeSearch()">عقارات للبيع</a>
-              <a routerLink="/properties" [queryParams]="{ listingType: 'rent' }" class="chip" (click)="closeSearch()">عقارات للإيجار</a>
-              <a routerLink="/request-property" class="chip" (click)="closeSearch()">اطلب عقار</a>
+              <a routerLink="/properties" [queryParams]="{ listingType: 'sale' }" class="chip" (click)="closeSearch()">{{ i18n.t('عقارات للبيع') }}</a>
+              <a routerLink="/properties" [queryParams]="{ listingType: 'rent' }" class="chip" (click)="closeSearch()">{{ i18n.t('عقارات للإيجار') }}</a>
+              <a routerLink="/request-property" class="chip" (click)="closeSearch()">{{ i18n.t('اطلب عقار') }}</a>
             </div>
 
             @if (hotline() || phone()) {
               <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink-200 pt-4 text-sm">
-                <span class="text-ink-600">أو كلم الفرع على طول</span>
+                <span class="text-ink-600">{{ i18n.t('أو كلم الفرع على طول') }}</span>
                 <span class="flex items-center gap-2">
                   @if (hotline()) {
                     <a [href]="'tel:' + hotline()" class="btn-secondary"><bdi class="numeric">{{ hotline() }}</bdi></a>
@@ -239,6 +242,7 @@ export class SiteHeaderComponent {
   readonly authOpen = signal(false);
   readonly account = inject(AccountService);
   readonly language = inject(LanguageService);
+  readonly i18n = inject(I18nService);
   private readonly searchText = signal('');
   readonly siteName = this.store.siteName;
   readonly branchName = this.store.branchName;
