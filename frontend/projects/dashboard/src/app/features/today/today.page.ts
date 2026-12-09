@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AdminApiService } from '@dre/data-access';
-import { FollowUpItem } from '@dre/models';
-import { formatDate, relativeArabic } from '@dre/util';
+import { AdminApiService } from '@marseilia/data-access';
+import { FollowUpItem } from '@marseilia/models';
+import { formatDate, relativeArabic } from '@marseilia/util';
 
 @Component({
-  selector: 'dre-today',
+  selector: 'marseilia-today',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
@@ -61,7 +61,7 @@ import { formatDate, relativeArabic } from '@dre/util';
                 <tr [class.bg-danger-50]="item.isOverdue">
                   <td>
                     @if (item.leadId > 0) {
-                      <a [routerLink]="['/crm', item.leadId]" class="font-medium text-delta-800 hover:underline">{{ item.contactName }}</a>
+                      <a [routerLink]="['/crm', item.leadId]" class="font-medium text-brand-800 hover:underline">{{ item.contactName }}</a>
                     } @else {
                       {{ item.contactName }}
                     }

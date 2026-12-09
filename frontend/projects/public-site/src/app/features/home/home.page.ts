@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
-import { PropertiesApiService } from '@dre/data-access';
-import { SiteBootstrapStore } from '@dre/content';
-import { PropertyCardComponent, SkeletonComponent } from '@dre/ui';
-import { EMPTY_FILTERS, PropertySummary } from '@dre/models';
-import { formatEgyptianPhone } from '@dre/util';
+import { PropertiesApiService } from '@marseilia/data-access';
+import { SiteBootstrapStore } from '@marseilia/content';
+import { PropertyCardComponent, SkeletonComponent } from '@marseilia/ui';
+import { EMPTY_FILTERS, PropertySummary } from '@marseilia/models';
+import { formatEgyptianPhone } from '@marseilia/util';
 import { SeoService } from '../../shared/seo.service';
 
 @Component({
-  selector: 'dre-home',
+  selector: 'marseilia-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, PropertyCardComponent, SkeletonComponent],
   template: `
@@ -46,9 +46,9 @@ import { SeoService } from '../../shared/seo.service';
           </div>
         </div>
 
-        <div class="card flex flex-col justify-between gap-4 bg-delta-50 p-6">
+        <div class="card flex flex-col justify-between gap-4 bg-brand-50 p-6">
           <div class="space-y-2">
-            <p class="text-sm font-semibold text-delta-800">محتاج تكلم حد؟</p>
+            <p class="text-sm font-semibold text-brand-800">محتاج تكلم حد؟</p>
             <p class="text-sm text-ink-700">
               المكتب في {{ address() ?? 'المحلة الكبرى' }}. المكالمة أسرع من الفورم لو مستعجل.
             </p>
@@ -71,19 +71,19 @@ import { SeoService } from '../../shared/seo.service';
           <h2 class="font-display text-2xl font-bold text-ink-900">أحدث العقارات</h2>
           <p class="text-sm text-ink-600">آخر ما نزل على الموقع.</p>
         </div>
-        <a routerLink="/properties" class="text-sm font-semibold text-delta-800 hover:underline">كل العقارات</a>
+        <a routerLink="/properties" class="text-sm font-semibold text-brand-800 hover:underline">كل العقارات</a>
       </div>
 
       @if (listings() === undefined) {
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           @for (i of [1, 2, 3]; track i) {
-            <dre-skeleton height="18rem" />
+            <marseilia-skeleton height="18rem" />
           }
         </div>
       } @else if (listings()?.items.length) {
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           @for (item of listings()!.items; track item.id) {
-            <dre-property-card [property]="item" />
+            <marseilia-property-card [property]="item" />
           }
         </div>
       } @else {

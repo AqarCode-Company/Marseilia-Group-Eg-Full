@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AdminApiService } from '@dre/data-access';
-import { AgentOption, LeadDetail, STAGE_LABELS } from '@dre/models';
-import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from '@dre/util';
+import { AdminApiService } from '@marseilia/data-access';
+import { AgentOption, LeadDetail, STAGE_LABELS } from '@marseilia/models';
+import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from '@marseilia/util';
 
 /**
  * One lead, and every write the office does on it: log a call, move the stage, book a
@@ -11,7 +11,7 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
  * docs/04_api_contracts.md and reloads the lead so the timeline shows the result.
  */
 @Component({
-  selector: 'dre-lead-detail',
+  selector: 'marseilia-lead-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink],
   template: `
@@ -20,7 +20,7 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
         <p class="card p-4 text-sm text-danger-700">{{ error() }}</p>
       }
       @if (notice()) {
-        <p class="card p-4 text-sm text-delta-800">{{ notice() }}</p>
+        <p class="card p-4 text-sm text-brand-800">{{ notice() }}</p>
       }
 
       @if (lead(); as l) {

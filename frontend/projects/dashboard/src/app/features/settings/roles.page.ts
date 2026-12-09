@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-  selector: 'dre-roles',
+  selector: 'marseilia-roles',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="space-y-4">

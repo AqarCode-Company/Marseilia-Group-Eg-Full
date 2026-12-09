@@ -9,7 +9,7 @@
   inset-inline-start: -9999px;
   top: 0.5rem;
   z-index: 100;
-  background: var(--color-delta-700);
+  background: var(--color-brand-700);
   color: #fff;
   padding: 0.5rem 1rem;
   border-radius: var(--radius-sm);

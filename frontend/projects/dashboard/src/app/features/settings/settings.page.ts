@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SettingsApiService, SettingRow } from '@dre/data-access';
+import { SettingsApiService, SettingRow } from '@marseilia/data-access';
 
 /**
  * The one settings screen that is wired end to end, because the identity flags decide
  * whether the public site may publish the phone number at all.
  */
 @Component({
-  selector: 'dre-settings',
+  selector: 'marseilia-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `

@@ -1,5 +1,5 @@
 /* =============================================================================
-   Delta Real Estate - SQL Server 2022 schema (v1)
+   Marseilia Real Estate - SQL Server 2022 schema (v1)
    -----------------------------------------------------------------------------
    Companion to 03_database_sqlserver.md. Read that file for the reasoning.
    Conventions:
@@ -17,10 +17,10 @@
    does not support them yet.
    ============================================================================= */
 
-IF DB_ID(N'DeltaRealEstate') IS NULL
-    CREATE DATABASE DeltaRealEstate COLLATE Arabic_100_CI_AS_SC;
+IF DB_ID(N'MarseiliaRealEstate') IS NULL
+    CREATE DATABASE MarseiliaRealEstate COLLATE Arabic_100_CI_AS_SC;
 GO
-USE DeltaRealEstate;
+USE MarseiliaRealEstate;
 GO
 
 SET ANSI_NULLS ON;
@@ -876,8 +876,8 @@ INSERT INTO dbo.Locations (ParentId, Kind, NameAr, NameEn, VerificationStatus) V
 /* The flags that keep an unconfirmed identity out of production copy. */
 INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr) VALUES
  ('identity.status',            'identity', N'Probable',          'string',  1, 'Probable',   N'حالة تأكيد هوية الشركة'),
- ('identity.tradingNameAr',     'identity', N'الدلتا العقارية',   'string',  1, 'Probable',   N'الاسم التجاري بالعربي'),
- ('identity.tradingNameEn',     'identity', N'Delta Real Estate', 'string',  1, 'Probable',   N'الاسم التجاري بالإنجليزي'),
+ ('identity.tradingNameAr',     'identity', N'مرسيليا',   'string',  1, 'Probable',   N'الاسم التجاري بالعربي'),
+ ('identity.tradingNameEn',     'identity', N'Marseilia Real Estate', 'string',  1, 'Probable',   N'الاسم التجاري بالإنجليزي'),
  ('identity.legalName',         'identity', NULL,                 'string',  0, 'Unverified', N'الاسم القانوني، غير منشور'),
  ('identity.marseiliaRelation', 'identity', NULL,                 'string',  0, 'Unverified', N'طبيعة العلاقة بمرسيليا'),
  ('contact.phoneMobile',        'contact',  N'01066675512',       'phone',   1, 'Probable',   N'موبايل البريف، منشور أيضًا لفرع مرسيليا'),
@@ -889,7 +889,7 @@ INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPub
  ('contact.hours',              'contact',  NULL,                 'json',    1, 'Unverified', N'مواعيد العمل غير منشورة'),
  ('brand.logoAssetId',          'flags',    NULL,                 'string',  1, 'Unverified', N'لا نستخدم اللوجو قبل إذن مكتوب'),
  ('flags.identityConfirmed',    'flags',    N'false',              'boolean', 1, 'Confirmed',  N'مفتاح إخفاء كل ما هو غير مؤكد'),
- ('seo.siteName',               'seo',      N'دلتا العقارية المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء');
+ ('seo.siteName',               'seo',      N'مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء');
 
 INSERT INTO dbo.NumberSequences (Name, NextValue) VALUES ('property_reference', 1001), ('inquiry_reference', 1);
 GO

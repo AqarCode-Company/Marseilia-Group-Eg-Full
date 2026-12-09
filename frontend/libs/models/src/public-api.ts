@@ -1,4 +1,4 @@
 /*
- * Public API Surface of @dre/models
+ * Public API Surface of @marseilia/models
  */
 export * from './lib/models';

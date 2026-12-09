@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Marseilia.ArchitectureTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Marseilia.Domain\Marseilia.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Marseilia.Application\Marseilia.Application.csproj" />
+    <ProjectReference Include="..\..\src\Marseilia.Infrastructure\Marseilia.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Marseilia.Api\Marseilia.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="Shouldly" Version="4.3.0" />
+    <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
+  </ItemGroup>
+</Project>

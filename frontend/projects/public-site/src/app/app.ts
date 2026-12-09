@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { SiteBootstrapStore } from '@dre/content';
+import { SiteBootstrapStore } from '@marseilia/content';
 import { SiteHeaderComponent } from './core/site-header.component';
 import { SiteFooterComponent } from './core/site-footer.component';
 
@@ -9,11 +9,11 @@ import { SiteFooterComponent } from './core/site-footer.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, SiteHeaderComponent, SiteFooterComponent],
   template: `
-    <dre-site-header />
+    <marseilia-site-header />
     <main id="main" class="min-h-[60vh]">
       <router-outlet />
     </main>
-    <dre-site-footer />
+    <marseilia-site-footer />
     @if (store.error()) {
       <div
         role="status"

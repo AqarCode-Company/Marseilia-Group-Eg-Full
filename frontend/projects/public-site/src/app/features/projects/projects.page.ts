@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore } from '@dre/content';
-import { EmptyStateComponent } from '@dre/ui';
+import { SiteBootstrapStore } from '@marseilia/content';
+import { EmptyStateComponent } from '@marseilia/ui';
 
 @Component({
-  selector: 'dre-projects',
+  selector: 'marseilia-projects',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, EmptyStateComponent],
   template: `
@@ -13,12 +13,12 @@ import { EmptyStateComponent } from '@dre/ui';
 
       @if (!showProjects()) {
         <div class="mt-6">
-          <dre-empty-state
+          <marseilia-empty-state
             title="صفحة المشاريع تحت التأكيد"
             message="علاقة المكتب بالمشاريع المطروحة لسه بتتأكد من المالك، ومش هننشر أسماء مشاريع أو أسعار مش مؤكدة."
           >
             <a routerLink="/properties" class="btn-primary">شوف العقارات المتاحة</a>
-          </dre-empty-state>
+          </marseilia-empty-state>
         </div>
       } @else {
         <p class="mt-2 text-sm text-ink-600">المشاريع المؤكدة فقط تظهر هنا.</p>

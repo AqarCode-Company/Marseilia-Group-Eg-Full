@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
-import { CreateInquiryRequest, CreateInquiryResponse } from '@dre/models';
+import { CreateInquiryRequest, CreateInquiryResponse } from '@marseilia/models';
 import { API_BASE_URL } from './api-base-url.token';
 import { mapHttpError } from './api-error.mapper';
 

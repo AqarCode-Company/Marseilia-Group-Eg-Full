@@ -5,7 +5,7 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
-    title: 'دلتا العقارية المحلة الكبرى | عقارات للبيع والإيجار',
+    title: 'مرسيليا المحلة الكبرى | عقارات للبيع والإيجار',
     data: { description: 'شقق وفيلات ومحلات للبيع والإيجار في المحلة الكبرى، بمعاينة وكود مرجعي لكل عقار.' },
   },
   {
@@ -46,7 +46,7 @@ export const routes: Routes = [
   {
     path: 'about',
     loadComponent: () => import('./features/about/about.page').then((m) => m.AboutPage),
-    title: 'عن دلتا',
+    title: 'عن مرسيليا',
     data: { description: 'مكتب عقاري في المحلة الكبرى، شغل بالكود المرجعي والشفافية في السعر.' },
   },
   {

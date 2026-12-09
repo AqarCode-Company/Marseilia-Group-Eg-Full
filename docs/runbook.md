@@ -29,7 +29,7 @@ from the environment only: not from `appsettings.json`, not from a file in the r
 script never echoes it.
 
 ```bash
-export DELTA_DB_CONNECTION="Server=tcp:your-server.database.windows.net,1433;Database=DeltaRealEstate;User Id=delta_migrator;Password=<from the vault>;Encrypt=True;TrustServerCertificate=False;Connect Timeout=60"
+export MARSEILIA_DB_CONNECTION="Server=tcp:your-server.database.windows.net,1433;Database=MarseiliaRealEstate;User Id=marseilia_migrator;Password=<from the vault>;Encrypt=True;TrustServerCertificate=False;Connect Timeout=60"
 
 ./scripts/db-apply.sh
 ```
@@ -38,12 +38,12 @@ On Windows, run it from Git Bash or WSL, or run the equivalent directly:
 
 ```powershell
 dotnet ef database update `
-  --project backend/src/Delta.Infrastructure `
-  --startup-project backend/src/Delta.Api `
-  --connection $env:DELTA_DB_CONNECTION
+  --project backend/src/Marseilia.Infrastructure `
+  --startup-project backend/src/Marseilia.Api `
+  --connection $env:MARSEILIA_DB_CONNECTION
 ```
 
-The database itself must exist before the first run (`CREATE DATABASE DeltaRealEstate;`), or
+The database itself must exist before the first run (`CREATE DATABASE MarseiliaRealEstate;`), or
 the login must have permission to create it. `sql/schema.sql` also creates the database when
 run against `master`, which is what `--sql` mode relies on.
 
@@ -89,11 +89,11 @@ The migration login is a deployment credential. The API should not use it. Creat
 that can read and write rows but cannot change the schema:
 
 ```sql
-CREATE LOGIN delta_app WITH PASSWORD = N'<from the vault>';
-CREATE USER delta_app FOR LOGIN delta_app;
-ALTER ROLE db_datareader ADD MEMBER delta_app;
-ALTER ROLE db_datawriter ADD MEMBER delta_app;
-GRANT EXECUTE ON SCHEMA::dbo TO delta_app;
+CREATE LOGIN marseilia_app WITH PASSWORD = N'<from the vault>';
+CREATE USER marseilia_app FOR LOGIN marseilia_app;
+ALTER ROLE db_datareader ADD MEMBER marseilia_app;
+ALTER ROLE db_datawriter ADD MEMBER marseilia_app;
+GRANT EXECUTE ON SCHEMA::dbo TO marseilia_app;
 ```
 
 The API also needs `db_ddladmin` for exactly one thing: Hangfire creates and maintains its
@@ -105,7 +105,7 @@ host should not run background jobs at all.
 
 Three ways, in order of preference on a real server:
 
-1. Environment variable `ConnectionStrings__DeltaDb` (double underscore, no nesting surprises)
+1. Environment variable `ConnectionStrings__MarseiliaDb` (double underscore, no nesting surprises)
 2. A secret store in the platform (Azure Key Vault, GitHub secret, systemd `EnvironmentFile`
    owned by root with mode 600)
 3. `dotnet user-secrets` on a developer machine only
@@ -116,8 +116,8 @@ Never in `appsettings.json`. The API refuses to start without it, and says so.
 
 Migrations are not reversible once data exists. In order of what actually gets used:
 
-- **Wrong database, no data yet:** `DROP DATABASE DeltaRealEstate;` and start again.
-- **One migration back, schema only:** `dotnet ef database update InitialCreate --project backend/src/Delta.Infrastructure --startup-project backend/src/Delta.Api --connection "$DELTA_DB_CONNECTION"`. The `Down` of `AddSchemaObjects` drops the objects and the seed.
+- **Wrong database, no data yet:** `DROP DATABASE MarseiliaRealEstate;` and start again.
+- **One migration back, schema only:** `dotnet ef database update InitialCreate --project backend/src/Marseilia.Infrastructure --startup-project backend/src/Marseilia.Api --connection "$MARSEILIA_DB_CONNECTION"`. The `Down` of `AddSchemaObjects` drops the objects and the seed.
 - **A server with live data:** restore the backup taken before the deploy. This is why the
   backup is step zero of any production run.
 

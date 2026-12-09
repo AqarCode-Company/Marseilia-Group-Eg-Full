@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { InquiriesApiService } from '@dre/data-access';
-import { SiteBootstrapStore } from '@dre/content';
-import { CreateInquiryResponse, ListingType } from '@dre/models';
-import { WhatsAppButtonComponent } from '@dre/ui';
-import { arabicError, egyptianMobileValidator, trueValidator } from '@dre/util';
+import { InquiriesApiService } from '@marseilia/data-access';
+import { SiteBootstrapStore } from '@marseilia/content';
+import { CreateInquiryResponse, ListingType } from '@marseilia/models';
+import { WhatsAppButtonComponent } from '@marseilia/ui';
+import { arabicError, egyptianMobileValidator, trueValidator } from '@marseilia/util';
 
 @Component({
-  selector: 'dre-request-property',
+  selector: 'marseilia-request-property',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, WhatsAppButtonComponent],
   template: `
@@ -17,7 +17,7 @@ import { arabicError, egyptianMobileValidator, trueValidator } from '@dre/util';
         <p class="text-ink-600">
           قوللنا بتدور على إيه بالظبط، وهنكلمك بالمتاح اللي يناسب. لو مستعجل، واتساب أسرع.
         </p>
-        <dre-whatsapp-button [phone]="phone()" message="السلام عليكم، بدور على عقار." />
+        <marseilia-whatsapp-button [phone]="phone()" message="السلام عليكم، بدور على عقار." />
 
         <div class="card space-y-2 p-5 text-sm text-ink-600">
           <p class="font-semibold text-ink-900">اللي بيحصل بعد الإرسال</p>
@@ -37,7 +37,7 @@ import { arabicError, egyptianMobileValidator, trueValidator } from '@dre/util';
         } @else {
           <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
             @if (reference()) {
-              <p class="rounded-sm bg-delta-50 px-3 py-2 text-sm text-delta-800">
+              <p class="rounded-sm bg-brand-50 px-3 py-2 text-sm text-brand-800">
                 بخصوص العقار كود <bdi class="numeric">{{ reference() }}</bdi>
               </p>
             }

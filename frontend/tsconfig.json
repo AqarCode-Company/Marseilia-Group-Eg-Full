@@ -14,22 +14,22 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
-      "@dre/ui": [
+      "@marseilia/ui": [
         "./libs/ui/src/public-api.ts"
       ],
-      "@dre/models": [
+      "@marseilia/models": [
         "./libs/models/src/public-api.ts"
       ],
-      "@dre/data-access": [
+      "@marseilia/data-access": [
         "./libs/data-access/src/public-api.ts"
       ],
-      "@dre/content": [
+      "@marseilia/content": [
         "./libs/content/src/public-api.ts"
       ],
-      "@dre/util": [
+      "@marseilia/util": [
         "./libs/util/src/public-api.ts"
       ],
-      "@dre/*": [
+      "@marseilia/*": [
         "./libs/*/src/public-api.ts"
       ]
     }

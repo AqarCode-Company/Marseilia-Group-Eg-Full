@@ -16,7 +16,7 @@ import {
   PagedResult,
   PropertyMediaItem,
   ReportsResponse,
-} from '@dre/models';
+} from '@marseilia/models';
 import { API_BASE_URL } from './api-base-url.token';
 import { mapHttpError } from './api-error.mapper';
 import { toHttpParams } from './http-params';

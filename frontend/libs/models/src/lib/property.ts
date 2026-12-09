@@ -1,4 +1,4 @@
-/** The public listing shapes. They mirror the API records in Delta.Application one to one. */
+/** The public listing shapes. They mirror the API records in Marseilia.Application one to one. */
 
 export type ListingType = 'sale' | 'rent';
 export type PropertyStatus = 'draft' | 'available' | 'reserved' | 'sold' | 'rented' | 'withdrawn';

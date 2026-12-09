@@ -1,4 +1,4 @@
 /*
- * Public API Surface of @dre/data-access
+ * Public API Surface of @marseilia/data-access
  */
 export * from './lib/data-access';

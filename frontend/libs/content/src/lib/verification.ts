@@ -1,4 +1,4 @@
-import { VerificationStatus } from '@dre/models';
+import { VerificationStatus } from '@marseilia/models';
 
 /**
  * The identity is Probable, not Confirmed. Everything the site shows about the company

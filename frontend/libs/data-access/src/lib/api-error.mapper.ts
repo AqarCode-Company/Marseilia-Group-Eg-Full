@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ApiError, ProblemDetails } from '@dre/models';
+import { ApiError, ProblemDetails } from '@marseilia/models';
 
 const FALLBACK: Record<number, string> = {
   0: 'تعذر الاتصال بالسيرفر. جرّب تاني بعد لحظة.',

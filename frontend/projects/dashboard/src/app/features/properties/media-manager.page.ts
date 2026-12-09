@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AdminApiService } from '@dre/data-access';
-import { PropertyMediaItem } from '@dre/models';
+import { AdminApiService } from '@marseilia/data-access';
+import { PropertyMediaItem } from '@marseilia/models';
 
 /**
  * Upload is one file per request on purpose: a failed fifth photo must not lose the four
@@ -9,7 +9,7 @@ import { PropertyMediaItem } from '@dre/models';
  * with a real consequence, not a cosmetic drag.
  */
 @Component({
-  selector: 'dre-media-manager',
+  selector: 'marseilia-media-manager',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
@@ -41,7 +41,7 @@ import { PropertyMediaItem } from '@dre/models';
           السيرفر بيحوّل الصورة لثلاث مقاسات WebP وبيشيل بيانات EXIF (مكان التصوير) قبل التخزين.
         </p>
         @if (uploading()) {
-          <p class="text-sm text-delta-800">بنرفع {{ pendingCount() }} صورة...</p>
+          <p class="text-sm text-brand-800">بنرفع {{ pendingCount() }} صورة...</p>
         }
       </div>
 
@@ -58,7 +58,7 @@ import { PropertyMediaItem } from '@dre/models';
               <img [src]="media.url" [alt]="media.altAr ?? 'صورة العقار'" class="aspect-[4/3] w-full object-cover" />
               <div class="space-y-2 p-3">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="badge" [class]="media.isPrimary ? 'bg-delta-100 text-delta-800' : 'bg-ink-100 text-ink-600'">
+                  <span class="badge" [class]="media.isPrimary ? 'bg-brand-100 text-brand-800' : 'bg-ink-100 text-ink-600'">
                     {{ media.isPrimary ? 'الصورة الرئيسية' : 'صورة ' + (index + 1) }}
                   </span>
                   <div class="flex gap-1">
@@ -165,9 +165,9 @@ export class MediaManagerPage {
     input.value = '';
   }
 
-  move(index: number, delta: number): void {
+  move(index: number, marseilia: number): void {
     const ordered = [...this.items()];
-    const target = index + delta;
+    const target = index + marseilia;
     if (target < 0 || target >= ordered.length) return;
     [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
     this.items.set(ordered);

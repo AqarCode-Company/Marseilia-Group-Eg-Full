@@ -1,15 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, of, tap } from 'rxjs';
-import { PropertiesApiService } from '@dre/data-access';
-import { EMPTY_FILTERS, ListingType, PagedResult, PropertyFilters, PropertySummary } from '@dre/models';
-import { EmptyStateComponent, PropertyCardComponent, SkeletonComponent } from '@dre/ui';
+import { PropertiesApiService } from '@marseilia/data-access';
+import { EMPTY_FILTERS, ListingType, PagedResult, PropertyFilters, PropertySummary } from '@marseilia/models';
+import { EmptyStateComponent, PropertyCardComponent, SkeletonComponent } from '@marseilia/ui';
 import { SeoService } from '../../shared/seo.service';
 
 const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize: 12, totalCount: 0, totalPages: 0 };
 
 @Component({
-  selector: 'dre-properties',
+  selector: 'marseilia-properties',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, PropertyCardComponent, EmptyStateComponent, SkeletonComponent],
   template: `
@@ -88,13 +88,13 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
           @if (page() === undefined) {
             <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-                <dre-skeleton height="18rem" />
+                <marseilia-skeleton height="18rem" />
               }
             </div>
           } @else if (page()!.items.length) {
             <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               @for (item of page()!.items; track item.id) {
-                <dre-property-card [property]="item" />
+                <marseilia-property-card [property]="item" />
               }
             </div>
 
@@ -123,9 +123,9 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
               </nav>
             }
           } @else {
-            <dre-empty-state title="مفيش نتائج بالفلاتر دي">
+            <marseilia-empty-state title="مفيش نتائج بالفلاتر دي">
               <a routerLink="/request-property" class="btn-primary">سيب طلبك وهنكلمك</a>
-            </dre-empty-state>
+            </marseilia-empty-state>
           }
         </div>
       </div>

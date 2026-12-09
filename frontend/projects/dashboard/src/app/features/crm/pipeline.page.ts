@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { STAGE_LABELS } from '@dre/models';
+import { STAGE_LABELS } from '@marseilia/models';
 
 @Component({
-  selector: 'dre-pipeline',
+  selector: 'marseilia-pipeline',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="space-y-4">

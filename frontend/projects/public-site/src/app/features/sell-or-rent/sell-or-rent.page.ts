@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { InquiriesApiService } from '@dre/data-access';
-import { SiteBootstrapStore } from '@dre/content';
-import { CreateInquiryResponse } from '@dre/models';
-import { WhatsAppButtonComponent } from '@dre/ui';
-import { arabicError, egyptianMobileValidator, trueValidator } from '@dre/util';
+import { InquiriesApiService } from '@marseilia/data-access';
+import { SiteBootstrapStore } from '@marseilia/content';
+import { CreateInquiryResponse } from '@marseilia/models';
+import { WhatsAppButtonComponent } from '@marseilia/ui';
+import { arabicError, egyptianMobileValidator, trueValidator } from '@marseilia/util';
 
 @Component({
-  selector: 'dre-sell-or-rent',
+  selector: 'marseilia-sell-or-rent',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, WhatsAppButtonComponent],
   template: `
@@ -18,7 +18,7 @@ import { arabicError, egyptianMobileValidator, trueValidator } from '@dre/util';
           ابعت بيانات أساسية، وهنكلمك في نفس يوم العمل. العرض نفسه بدون رسوم، والعمولة بتتفق كتابةً قبل أي
           معاينة جدية.
         </p>
-        <dre-whatsapp-button [phone]="phone()" message="السلام عليكم، عندي عقار أعرضه." label="كلمنا واتساب بدل الفورم" />
+        <marseilia-whatsapp-button [phone]="phone()" message="السلام عليكم، عندي عقار أعرضه." label="كلمنا واتساب بدل الفورم" />
       </div>
 
       <div class="card p-6">

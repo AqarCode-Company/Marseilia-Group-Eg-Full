@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-  selector: 'dre-terms',
+  selector: 'marseilia-terms',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="container-page max-w-prose py-12">

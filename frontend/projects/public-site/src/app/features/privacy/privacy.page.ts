@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-  selector: 'dre-privacy',
+  selector: 'marseilia-privacy',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="container-page max-w-prose py-12">

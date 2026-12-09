@@ -181,10 +181,10 @@ END;
 IF NOT EXISTS (SELECT 1 FROM dbo.SiteSettings)
 INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr) VALUES
  ('identity.status',            'identity', N'Probable',          'string',  1, 'Probable',   N'حالة تأكيد هوية الشركة'),
- ('identity.tradingNameAr',     'identity', N'الدلتا العقارية',   'string',  1, 'Probable',   N'الاسم التجاري بالعربي'),
- ('identity.tradingNameEn',     'identity', N'Delta Real Estate', 'string',  1, 'Probable',   N'الاسم التجاري بالإنجليزي'),
+ ('identity.tradingNameAr',     'identity', N'مرسيليا',   'string',  1, 'Probable',   N'الاسم التجاري بالعربي'),
+ ('identity.tradingNameEn',     'identity', N'Marseilia Real Estate', 'string',  1, 'Probable',   N'الاسم التجاري بالإنجليزي'),
  ('identity.legalName',         'identity', NULL,                 'string',  0, 'Unverified', N'الاسم القانوني، غير منشور'),
- ('identity.marseiliaRelation', 'identity', NULL,                 'string',  0, 'Unverified', N'طبيعة العلاقة بمرسيليا'),
+ ('identity.marseiliaRelation', 'identity', N'مرسيليا جروب - فرع المحلة', 'string', 0, 'Confirmed', N'أكده صاحب النشاط؛ نوع العلاقة (فرع أو وكيل) محتاج تأكيد نهائي'),
  ('contact.phoneMobile',        'contact',  N'01066675512',       'phone',   1, 'Probable',   N'موبايل البريف، منشور أيضًا لفرع مرسيليا'),
  ('contact.phoneLandline',      'contact',  N'0402253301',        'phone',   1, 'Probable',   N'أرضي اللافتة'),
  ('contact.whatsapp',           'contact',  NULL,                 'phone',   1, 'Unverified', N'رقم واتساب الرسمي'),
@@ -196,8 +196,8 @@ INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPub
  ('flags.identityConfirmed',    'flags',    N'false',              'boolean', 1, 'Confirmed',  N'مفتاح إخفاء كل ما هو غير مؤكد'),
  ('flags.showPrices',           'flags',    N'false',              'boolean', 1, 'Confirmed',  N'السعر عند الطلب حتى يثبت العكس'),
  ('flags.showProjects',         'flags',    N'false',              'boolean', 1, 'Confirmed',  N'المشاريع مخفية لحد تأكيد العلاقة'),
- ('seo.siteName',               'seo',      N'دلتا العقارية المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء'),
- ('seo.titleSuffix',            'seo',      N'| دلتا العقارية المحلة الكبرى', 'string', 1, 'Probable', N'لاحقة عنوان الصفحة');
+ ('seo.siteName',               'seo',      N'مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء'),
+ ('seo.titleSuffix',            'seo',      N'| مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'لاحقة عنوان الصفحة');
 
 IF NOT EXISTS (SELECT 1 FROM dbo.NumberSequences)
 INSERT INTO dbo.NumberSequences (Name, NextValue) VALUES ('property_reference', 1001), ('inquiry_reference', 1);

@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { SiteApiService } from '@dre/data-access';
-import { SiteBootstrap } from '@dre/models';
+import { SiteApiService } from '@marseilia/data-access';
+import { SiteBootstrap } from '@marseilia/models';
 
 /**
  * Loaded once before the first render (APP_INITIALIZER on the public site), so the
@@ -22,8 +22,8 @@ export class SiteBootstrapStore {
   readonly flags = computed(
     () => this._site()?.flags ?? { showPrices: false, showReviews: false, showProjects: false },
   );
-  readonly siteName = computed(() => this._site()?.seo.siteName ?? 'دلتا العقارية المحلة الكبرى');
-  readonly titleSuffix = computed(() => this._site()?.seo.defaultTitleSuffix ?? '| دلتا العقارية المحلة الكبرى');
+  readonly siteName = computed(() => this._site()?.seo.siteName ?? 'مرسيليا المحلة الكبرى');
+  readonly titleSuffix = computed(() => this._site()?.seo.defaultTitleSuffix ?? '| مرسيليا المحلة الكبرى');
   readonly phone = computed(() => this._site()?.contact.phoneMobile ?? null);
   readonly landline = computed(() => this._site()?.contact.phoneLandline ?? null);
   readonly address = computed(() => this._site()?.contact.addressAr ?? null);

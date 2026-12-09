@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore } from '@dre/content';
-import { WhatsAppButtonComponent } from '@dre/ui';
-import { formatEgyptianPhone } from '@dre/util';
+import { SiteBootstrapStore } from '@marseilia/content';
+import { WhatsAppButtonComponent } from '@marseilia/ui';
+import { formatEgyptianPhone } from '@marseilia/util';
 
 @Component({
-  selector: 'dre-contact',
+  selector: 'marseilia-contact',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, WhatsAppButtonComponent],
   template: `
@@ -20,13 +20,13 @@ import { formatEgyptianPhone } from '@dre/util';
           @if (mobile()) {
             <div class="flex items-center justify-between gap-4 p-4">
               <dt class="text-ink-600">موبايل</dt>
-              <dd><a [href]="'tel:' + mobile()" class="font-semibold text-delta-800"><bdi class="numeric">{{ mobileLabel() }}</bdi></a></dd>
+              <dd><a [href]="'tel:' + mobile()" class="font-semibold text-brand-800"><bdi class="numeric">{{ mobileLabel() }}</bdi></a></dd>
             </div>
           }
           @if (landline()) {
             <div class="flex items-center justify-between gap-4 p-4">
               <dt class="text-ink-600">أرضي</dt>
-              <dd><a [href]="'tel:' + landline()" class="font-semibold text-delta-800"><bdi class="numeric">{{ landline() }}</bdi></a></dd>
+              <dd><a [href]="'tel:' + landline()" class="font-semibold text-brand-800"><bdi class="numeric">{{ landline() }}</bdi></a></dd>
             </div>
           }
           @if (address()) {
@@ -42,7 +42,7 @@ import { formatEgyptianPhone } from '@dre/util';
         </dl>
 
         <div class="flex flex-wrap gap-3">
-          <dre-whatsapp-button [phone]="mobile()" message="السلام عليكم." label="واتساب" />
+          <marseilia-whatsapp-button [phone]="mobile()" message="السلام عليكم." label="واتساب" />
           <a routerLink="/request-property" class="btn-secondary">اطلب عقار</a>
         </div>
       </div>

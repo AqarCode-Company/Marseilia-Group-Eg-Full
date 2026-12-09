@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore } from '@dre/content';
+import { SiteBootstrapStore } from '@marseilia/content';
 
 @Component({
-  selector: 'dre-project-detail',
+  selector: 'marseilia-project-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `

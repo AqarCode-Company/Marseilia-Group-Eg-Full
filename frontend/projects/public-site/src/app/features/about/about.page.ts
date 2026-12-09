@@ -1,19 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore } from '@dre/content';
-import { VerificationBadgeComponent } from '@dre/ui';
+import { SiteBootstrapStore } from '@marseilia/content';
+import { VerificationBadgeComponent } from '@marseilia/ui';
 
 @Component({
-  selector: 'dre-about',
+  selector: 'marseilia-about',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, VerificationBadgeComponent],
   template: `
     <section class="container-page max-w-prose py-12">
-      <h1 class="font-display text-3xl font-bold text-ink-900">عن دلتا</h1>
+      <h1 class="font-display text-3xl font-bold text-ink-900">عن مرسيليا</h1>
 
       <div class="mt-6 space-y-4 text-ink-700">
         <p>
-          دلتا مكتب عقاري بيشتغل في المحلة الكبرى. طريقة الشغل بسيطة: كل عقار له كود مرجعي، والسعر إما مكتوب
+          مرسيليا مكتب عقاري بيشتغل في المحلة الكبرى. طريقة الشغل بسيطة: كل عقار له كود مرجعي، والسعر إما مكتوب
           أو مكتوب إنه عند الطلب، والمكالمة بترجع في نفس يوم العمل.
         </p>
         <p>
@@ -25,7 +25,7 @@ import { VerificationBadgeComponent } from '@dre/ui';
       <div class="card mt-8 space-y-3 p-6">
         <div class="flex items-center gap-2">
           <h2 class="text-lg font-semibold text-ink-900">حالة البيانات</h2>
-          <dre-verification-badge [status]="status()" />
+          <marseilia-verification-badge [status]="status()" />
         </div>
         <p class="text-sm text-ink-600">
           بيانات الشركة على الموقع متطابقة من أكتر من مصدر عام، وفي انتظار تأكيد المالك. عشان كده مش بننشر

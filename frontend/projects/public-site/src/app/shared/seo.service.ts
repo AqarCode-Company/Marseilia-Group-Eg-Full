@@ -2,7 +2,7 @@ import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
-import { SiteBootstrapStore } from '@dre/content';
+import { SiteBootstrapStore } from '@marseilia/content';
 
 /**
  * Titles, canonical links and structured data live here rather than in each page, so the
@@ -64,6 +64,6 @@ export class SeoService {
   }
 
   private origin(): string {
-    return this.document.location?.origin ?? 'https://delta.example';
+    return this.document.location?.origin ?? 'https://marseilia.example';
   }
 }

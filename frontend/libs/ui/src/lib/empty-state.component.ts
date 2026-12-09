@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
-  selector: 'dre-empty-state',
+  selector: 'marseilia-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="card flex flex-col items-center gap-3 px-6 py-12 text-center">

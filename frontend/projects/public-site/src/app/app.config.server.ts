@@ -1,6 +1,6 @@
 import { ApplicationConfig, mergeApplicationConfig } from '@angular/core';
 import { provideServerRendering, withRoutes } from '@angular/ssr';
-import { API_BASE_URL } from '@dre/data-access';
+import { API_BASE_URL } from '@marseilia/data-access';
 import { appConfig } from './app.config';
 import { serverRoutes } from './app.routes.server';
 
@@ -14,7 +14,7 @@ const serverConfig: ApplicationConfig = {
     provideServerRendering(withRoutes(serverRoutes)),
     {
       provide: API_BASE_URL,
-      useValue: process.env['DELTA_API_URL'] ?? 'http://127.0.0.1:5199/api/v1',
+      useValue: process.env['MARSEILIA_API_URL'] ?? 'http://127.0.0.1:5199/api/v1',
     },
   ],
 };

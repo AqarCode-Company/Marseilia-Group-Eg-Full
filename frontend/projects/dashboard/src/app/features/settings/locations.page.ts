@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-  selector: 'dre-locations',
+  selector: 'marseilia-locations',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="space-y-4">

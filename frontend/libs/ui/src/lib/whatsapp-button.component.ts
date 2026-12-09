@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { whatsappUrl } from '@dre/util';
+import { whatsappUrl } from '@marseilia/util';
 
 /**
  * Most people in Mahalla will pick WhatsApp over a form. It sits next to the submit
@@ -7,7 +7,7 @@ import { whatsappUrl } from '@dre/util';
  * conversation starts with the listing already identified.
  */
 @Component({
-  selector: 'dre-whatsapp-button',
+  selector: 'marseilia-whatsapp-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (href()) {

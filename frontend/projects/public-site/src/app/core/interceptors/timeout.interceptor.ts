@@ -1,6 +1,6 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { TimeoutError, catchError, throwError, timeout } from 'rxjs';
-import { ApiError } from '@dre/models';
+import { ApiError } from '@marseilia/models';
 
 /**
  * A render must never wait on a slow API. After 5 seconds the page shows its retry state;

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AdminApiService, SiteApiService } from '@dre/data-access';
-import { ReferenceData } from '@dre/models';
+import { AdminApiService, SiteApiService } from '@marseilia/data-access';
+import { ReferenceData } from '@marseilia/models';
 import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
 
 /**
@@ -11,7 +11,7 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
  * no raw ids, no guessing which "6" means commercial.
  */
 @Component({
-  selector: 'dre-property-editor',
+  selector: 'marseilia-property-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink],
   template: `

@@ -1,5 +1,5 @@
 /**
- * Delta Real Estate - Tailwind configuration.
+ * Marseilia Real Estate - Tailwind configuration.
  *
  * Tailwind v4 reads design tokens from tokens.css (@theme). This file exists for
  * the two things that still belong in JavaScript: explicit content globs for the

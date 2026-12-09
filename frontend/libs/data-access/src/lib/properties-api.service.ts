@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
-import { PagedResult, PropertyDetail, PropertyFilters, PropertySummary } from '@dre/models';
+import { PagedResult, PropertyDetail, PropertyFilters, PropertySummary } from '@marseilia/models';
 import { API_BASE_URL } from './api-base-url.token';
 import { mapHttpError } from './api-error.mapper';
 import { toHttpParams } from './http-params';

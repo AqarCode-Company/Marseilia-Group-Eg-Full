@@ -1,8 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, firstValueFrom, map, of, shareReplay, switchMap, throwError } from 'rxjs';
-import { AuthApiService } from '@dre/data-access';
-import { AuthStatus, AuthUser } from '@dre/models';
+import { AuthApiService } from '@marseilia/data-access';
+import { AuthStatus, AuthUser } from '@marseilia/models';
 
 /**
  * Session state lives in memory only. The access token is never written to localStorage:

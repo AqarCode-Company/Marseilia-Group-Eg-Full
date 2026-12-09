@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { AdminApiService } from '@dre/data-access';
-import { ReportsResponse } from '@dre/models';
-import { STAGE_LABELS } from '@dre/models';
-import { formatNumber } from '@dre/util';
+import { AdminApiService } from '@marseilia/data-access';
+import { ReportsResponse } from '@marseilia/models';
+import { STAGE_LABELS } from '@marseilia/models';
+import { formatNumber } from '@marseilia/util';
 
 @Component({
-  selector: 'dre-reports',
+  selector: 'marseilia-reports',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="space-y-5">
@@ -23,7 +23,7 @@ import { formatNumber } from '@dre/util';
           <div class="card p-5"><p class="text-sm text-ink-600">طلبات واردة</p><p class="font-display text-2xl font-bold"><bdi class="numeric">{{ n(r.funnel.inquiries) }}</bdi></p></div>
           <div class="card p-5"><p class="text-sm text-ink-600">عملاء (Leads)</p><p class="font-display text-2xl font-bold"><bdi class="numeric">{{ n(r.funnel.leads) }}</bdi></p></div>
           <div class="card p-5"><p class="text-sm text-ink-600">وصلوا لمعاينة</p><p class="font-display text-2xl font-bold"><bdi class="numeric">{{ n(r.funnel.viewings) }}</bdi></p></div>
-          <div class="card p-5"><p class="text-sm text-ink-600">تم البيع</p><p class="font-display text-2xl font-bold text-delta-800"><bdi class="numeric">{{ n(r.funnel.dealsWon) }}</bdi></p></div>
+          <div class="card p-5"><p class="text-sm text-ink-600">تم البيع</p><p class="font-display text-2xl font-bold text-brand-800"><bdi class="numeric">{{ n(r.funnel.dealsWon) }}</bdi></p></div>
         </div>
 
         <div class="grid gap-4 lg:grid-cols-2">

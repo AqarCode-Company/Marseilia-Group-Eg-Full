@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AdminApiService } from '@dre/data-access';
-import { AgentOption, LeadListItem, PagedResult, STAGE_LABELS } from '@dre/models';
-import { formatDate, formatEgyptianPhone, relativeArabic } from '@dre/util';
+import { AdminApiService } from '@marseilia/data-access';
+import { AgentOption, LeadListItem, PagedResult, STAGE_LABELS } from '@marseilia/models';
+import { formatDate, formatEgyptianPhone, relativeArabic } from '@marseilia/util';
 
 @Component({
-  selector: 'dre-leads-list',
+  selector: 'marseilia-leads-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink],
   template: `
@@ -129,7 +129,7 @@ import { formatDate, formatEgyptianPhone, relativeArabic } from '@dre/util';
               @for (lead of page()?.items ?? []; track lead.id) {
                 <tr>
                   <td class="font-mono text-xs" dir="ltr">{{ lead.reference }}</td>
-                  <td><a [routerLink]="['/crm', lead.id]" class="font-medium text-delta-800 hover:underline">{{ lead.contactName }}</a></td>
+                  <td><a [routerLink]="['/crm', lead.id]" class="font-medium text-brand-800 hover:underline">{{ lead.contactName }}</a></td>
                   <td><bdi class="numeric" dir="ltr">{{ phone(lead.phone) }}</bdi></td>
                   <td><span class="badge bg-ink-100 text-ink-700">{{ label(lead.stage) }}</span></td>
                   <td class="font-mono text-xs" dir="ltr">{{ lead.propertyReference ?? '-' }}</td>

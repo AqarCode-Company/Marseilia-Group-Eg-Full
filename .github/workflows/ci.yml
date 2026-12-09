@@ -14,16 +14,16 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Restore
-        run: dotnet restore Delta.sln
+        run: dotnet restore Marseilia.sln
       - name: Build (warnings are errors)
-        run: dotnet build Delta.sln --no-restore --configuration Release
+        run: dotnet build Marseilia.sln --no-restore --configuration Release
       - name: Unit and architecture tests
         run: |
-          dotnet test backend/tests/Delta.Domain.Tests --no-build --configuration Release
-          dotnet test backend/tests/Delta.Application.Tests --no-build --configuration Release
-          dotnet test backend/tests/Delta.ArchitectureTests --no-build --configuration Release
+          dotnet test backend/tests/Marseilia.Domain.Tests --no-build --configuration Release
+          dotnet test backend/tests/Marseilia.Application.Tests --no-build --configuration Release
+          dotnet test backend/tests/Marseilia.ArchitectureTests --no-build --configuration Release
       - name: Integration tests (needs Docker on the runner)
-        run: dotnet test backend/tests/Delta.Api.IntegrationTests --no-build --configuration Release
+        run: dotnet test backend/tests/Marseilia.Api.IntegrationTests --no-build --configuration Release
 
   frontend:
     runs-on: ubuntu-latest

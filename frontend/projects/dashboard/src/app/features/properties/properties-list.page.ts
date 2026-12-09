@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AdminApiService } from '@dre/data-access';
-import { AdminPropertyListItem, PagedResult } from '@dre/models';
+import { AdminApiService } from '@marseilia/data-access';
+import { AdminPropertyListItem, PagedResult } from '@marseilia/models';
 import { AuthStore } from '../../core/auth.store';
-import { formatDate, formatPriceShort } from '@dre/util';
+import { formatDate, formatPriceShort } from '@marseilia/util';
 
 @Component({
-  selector: 'dre-properties-list',
+  selector: 'marseilia-properties-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
@@ -101,8 +101,8 @@ import { formatDate, formatPriceShort } from '@dre/util';
                   <td>{{ item.assignedAgentName ?? 'غير مسند' }}</td>
                   <td class="text-xs text-ink-500">{{ updated(item.updatedAtUtc) }}</td>
                   <td class="whitespace-nowrap">
-                    <a [routerLink]="['/properties', item.id, 'media']" class="text-xs font-semibold text-delta-800 hover:underline">الصور</a>
-                    <a [routerLink]="['/properties', item.id, 'price-history']" class="ms-3 text-xs font-semibold text-delta-800 hover:underline">الأسعار</a>
+                    <a [routerLink]="['/properties', item.id, 'media']" class="text-xs font-semibold text-brand-800 hover:underline">الصور</a>
+                    <a [routerLink]="['/properties', item.id, 'price-history']" class="ms-3 text-xs font-semibold text-brand-800 hover:underline">الأسعار</a>
                   </td>
                 </tr>
               }

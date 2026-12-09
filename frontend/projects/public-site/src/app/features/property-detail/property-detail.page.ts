@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore } from '@dre/content';
-import { PropertyDetail } from '@dre/models';
-import { WhatsAppButtonComponent } from '@dre/ui';
-import { formatArea, formatBedrooms, formatFloor, formatPrice, formatRentPeriod } from '@dre/util';
+import { SiteBootstrapStore } from '@marseilia/content';
+import { PropertyDetail } from '@marseilia/models';
+import { WhatsAppButtonComponent } from '@marseilia/ui';
+import { formatArea, formatBedrooms, formatFloor, formatPrice, formatRentPeriod } from '@marseilia/util';
 import { SeoService } from '../../shared/seo.service';
 
 @Component({
-  selector: 'dre-property-detail',
+  selector: 'marseilia-property-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, WhatsAppButtonComponent],
   template: `
@@ -96,7 +96,7 @@ import { SeoService } from '../../shared/seo.service';
               <p class="text-xs text-ink-500">
                 الكود المرجعي: <bdi class="numeric">{{ p.referenceCode }}</bdi>
               </p>
-              <dre-whatsapp-button
+              <marseilia-whatsapp-button
                 [phone]="whatsapp()"
                 [message]="whatsappMessage()"
                 label="اسأل عن العقار واتساب"

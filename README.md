@@ -1,4 +1,4 @@
-# Delta Real Estate Platform
+# Marseilia Real Estate Platform
 
 A scaffold of the approved blueprint: one .NET 10 solution on Clean Architecture, one SQL
 Server schema, and one Angular 22 workspace with a public SSR site and an internal dashboard.
@@ -6,11 +6,27 @@ Server schema, and one Angular 22 workspace with a public SSR site and an intern
 Nothing here is a demo. The pieces that exist are wired; the pieces that do not exist are
 listed at the bottom instead of being faked.
 
+## Branding
+
+The platform ships as **Marseilia**, the El Mahalla El Kubra branch. Project names, namespaces,
+npm packages, settings, page titles and the Arabic copy all say Marseilia.
+
+- **Delta survives only as an alternative trading name**, in settings and content, never in
+  code. The research found a Delta sign on the same street, so the name may still be in use,
+  and `identity.tradingNameAr` has room for it, but nothing in the code depends on it.
+- **No logo ships with this repo.** There is no written permission from Marseilia Group to use
+  their mark, so the header and the dashboard use the typographic wordmark in the site's own
+  typeface. Adding the logo later is a file plus one setting, once permission exists.
+- **The relation to Marseilia Group is confirmed by the owner**, so
+  `identity.marseiliaRelation` seeds as `Confirmed` rather than `Unverified`. Whether the office
+  is a branch or an agent is still his to pin down, and `flags.identityConfirmed` stays `false`
+  until the identity details themselves are confirmed.
+
 ## What actually runs
 
 | Piece | State |
 |---|---|
-| `dotnet build Delta.sln` | builds, zero warnings (warnings are errors) |
+| `dotnet build Marseilia.sln` | builds, zero warnings (warnings are errors) |
 | `dotnet test` - Domain | 37 tests pass (media rules included) |
 | `dotnet test` - Application | 10 tests pass (media handlers against fakes, no database) |
 | `dotnet test` - Architecture | 5 tests pass (layer rules, handler naming, admin policy coverage) |
@@ -22,10 +38,10 @@ listed at the bottom instead of being faked.
 ## Layout
 
 ```
-backend/src/Delta.Domain          entities, value objects, invariants, no framework
-backend/src/Delta.Application     use cases, ports, validators, DTOs
-backend/src/Delta.Infrastructure  EF Core, repositories, JWT, media, jobs
-backend/src/Delta.Api             controllers, auth policies, middleware, health
+backend/src/Marseilia.Domain          entities, value objects, invariants, no framework
+backend/src/Marseilia.Application     use cases, ports, validators, DTOs
+backend/src/Marseilia.Infrastructure  EF Core, repositories, JWT, media, jobs
+backend/src/Marseilia.Api             controllers, auth policies, middleware, health
 backend/tests/*                   domain, application, architecture, api integration
 frontend/projects/public-site     SSR marketing site
 frontend/projects/dashboard       SPA for the office
@@ -41,8 +57,8 @@ docs/adr                          decisions, starting with one solution / two ap
 
 ```bash
 export DOTNET_ROOT="$HOME/.dotnet"; export PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
-dotnet build Delta.sln
-dotnet run --project backend/src/Delta.Api          # http://localhost:5222, /scalar/v1
+dotnet build Marseilia.sln
+dotnet run --project backend/src/Marseilia.Api          # http://localhost:5222, /scalar/v1
 ```
 
 The API needs a database. Two equivalent routes:
@@ -53,7 +69,7 @@ sqlcmd -S localhost -U sa -P 'Your_password123' -C -i sql/schema.sql
 sqlcmd -S localhost -U sa -P 'Your_password123' -C -i sql/seed/001_schema_objects.sql
 
 # B. EF migrations (what the code uses)
-dotnet ef database update --project backend/src/Delta.Infrastructure --startup-project backend/src/Delta.Api
+dotnet ef database update --project backend/src/Marseilia.Infrastructure --startup-project backend/src/Marseilia.Api
 ```
 
 Both produce the same tables. The migration also creates the two triggers, the
@@ -61,13 +77,13 @@ Both produce the same tables. The migration also creates the two triggers, the
 that is why `AddSchemaObjects` exists and why it contains SQL rather than model changes.
 
 Configuration comes from `appsettings.json` plus user secrets or environment variables:
-`ConnectionStrings:DeltaDb`, `Jwt:SigningKey`, `Storage:LocalRoot`. `Jwt:SigningKey` has no
+`ConnectionStrings:MarseiliaDb`, `Jwt:SigningKey`, `Storage:LocalRoot`. `Jwt:SigningKey` has no
 default outside Development on purpose: the API refuses to start without it.
 
 ### Apply the database in one command
 
 ```bash
-export DELTA_DB_CONNECTION="Server=...;Database=DeltaRealEstate;User Id=...;Password=...;TrustServerCertificate=True"
+export MARSEILIA_DB_CONNECTION="Server=...;Database=MarseiliaRealEstate;User Id=...;Password=...;TrustServerCertificate=True"
 ./scripts/db-apply.sh            # EF migrations + seed, then the verification queries
 ./scripts/db-apply.sh --sql      # sqlcmd: sql/schema.sql then sql/seed/001_schema_objects.sql
 ./scripts/db-apply.sh --verify   # counts only
@@ -92,14 +108,15 @@ Both apps expect the API at `/api/v1` (proxied in dev; see `frontend/proxy.conf.
 
 ## Decisions worth knowing
 
-- **Identity is Probable, not Confirmed.** `flags.identityConfirmed` is `false` in the seed.
+- **Identity is Probable, not Confirmed.** `flags.identityConfirmed` is `false` in the seed,
+  even though the brand is now decided and the relation to the group is confirmed.
   The site publishes the street, the phones the research found, and a visible "data pending
   confirmation" note; it does not publish projects, opening hours, a WhatsApp number, or the
   logo. That is a setting, not a code change.
 - **Prices are on request by default** (`flags.showPrices = false`). Every card has a
   first-class price-on-request state instead of an empty field.
-- **`delta-500 #00A549` is not used for text or interactive surfaces** (3.24:1 fails AA).
-  Buttons and links use `delta-700 #007735`; `delta-500` is for fills and accents.
+- **`brand-500 #00A549` is not used for text or interactive surfaces** (3.24:1 fails AA).
+  Buttons and links use `brand-700 #007735`; `brand-500` is for fills and accents.
 - **Arabic RTL from the first line.** `dir="rtl"`, logical properties only, numbers and
   phone numbers isolated in `<bdi class="numeric">`, `letter-spacing: 0` for Arabic.
 - **The refresh token is an HttpOnly cookie**, the access token lives in memory only, and

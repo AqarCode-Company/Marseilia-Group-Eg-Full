@@ -1,20 +1,20 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { SiteBootstrapStore } from '@dre/content';
-import { formatEgyptianPhone } from '@dre/util';
+import { SiteBootstrapStore } from '@marseilia/content';
+import { formatEgyptianPhone } from '@marseilia/util';
 
 @Component({
-  selector: 'dre-site-header',
+  selector: 'marseilia-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive],
   template: `
     <header class="sticky top-0 z-40 border-b border-ink-100 bg-white/95 backdrop-blur">
       <div class="container-page flex h-16 items-center gap-4">
-        <a routerLink="/" class="flex items-center gap-2" aria-label="دلتا العقارية - الصفحة الرئيسية">
-          <span class="grid size-9 place-items-center rounded-md bg-delta-700 font-display text-lg font-bold text-white">
+        <a routerLink="/" class="flex items-center gap-2" aria-label="مرسيليا - الصفحة الرئيسية">
+          <span class="grid size-9 place-items-center rounded-md bg-brand-700 font-display text-lg font-bold text-white">
             د
           </span>
-          <span class="font-display text-lg font-bold text-ink-900">دلتا العقارية</span>
+          <span class="font-display text-lg font-bold text-ink-900">مرسيليا</span>
           <span class="hidden text-xs text-ink-500 sm:block">المحلة الكبرى</span>
         </a>
 
@@ -75,7 +75,7 @@ export class SiteHeaderComponent {
     { path: '/projects', label: 'المشاريع' },
     { path: '/services', label: 'خدماتنا' },
     { path: '/sell-or-rent', label: 'اعرض عقارك' },
-    { path: '/about', label: 'عن دلتا' },
+    { path: '/about', label: 'عن مرسيليا' },
     { path: '/contact', label: 'تواصل معنا' },
   ];
 

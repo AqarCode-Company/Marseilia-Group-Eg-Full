@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthStore } from '../../core/auth.store';
 
 @Component({
-  selector: 'dre-login',
+  selector: 'marseilia-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule],
   template: `

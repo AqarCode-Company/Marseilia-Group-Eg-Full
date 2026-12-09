@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { VERIFICATION_LABELS, verificationHint } from '@dre/content';
-import { VerificationStatus } from '@dre/models';
+import { VERIFICATION_LABELS, verificationHint } from '@marseilia/content';
+import { VerificationStatus } from '@marseilia/models';
 
 /**
  * A small, honest label. It exists because the company identity is Probable: the site
  * says so quietly instead of presenting a guess as fact.
  */
 @Component({
-  selector: 'dre-verification-badge',
+  selector: 'marseilia-verification-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (hint()) {

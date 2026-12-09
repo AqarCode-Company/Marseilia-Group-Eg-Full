@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Apply the schema and the seed to a SQL Server.
 #
-#   DELTA_DB_CONNECTION="Server=...;Database=DeltaRealEstate;User Id=...;Password=...;TrustServerCertificate=True" \
+#   MARSEILIA_DB_CONNECTION="Server=...;Database=MarseiliaRealEstate;User Id=...;Password=...;TrustServerCertificate=True" \
 #     ./scripts/db-apply.sh
 #
 # The connection string comes from the environment (or the vault that exports it into the
@@ -31,11 +31,16 @@ for arg in "$@"; do
   esac
 done
 
-if [[ "$mode" != "print" && -z "${DELTA_DB_CONNECTION:-}" ]]; then
-  cat >&2 <<'MSG'
-DELTA_DB_CONNECTION is not set.
+# Scripts written before the rebrand still export DELTA_DB_CONNECTION; accept it as a fallback.
+if [[ -z "${MARSEILIA_DB_CONNECTION:-}" && -n "${DELTA_DB_CONNECTION:-}" ]]; then
+  MARSEILIA_DB_CONNECTION="$DELTA_DB_CONNECTION"
+fi
 
-  export DELTA_DB_CONNECTION="Server=tcp:your-server,1433;Database=DeltaRealEstate;User Id=delta_app;Password=<from the vault>;TrustServerCertificate=True;Encrypt=True"
+if [[ "$mode" != "print" && -z "${MARSEILIA_DB_CONNECTION:-}" ]]; then
+  cat >&2 <<'MSG'
+MARSEILIA_DB_CONNECTION is not set.
+
+  export MARSEILIA_DB_CONNECTION="Server=tcp:your-server,1433;Database=MarseiliaRealEstate;User Id=marseilia_app;Password=<from the vault>;TrustServerCertificate=True;Encrypt=True"
 
 On a developer machine, keep it in user-secrets or a password manager that exports it,
 not in a file inside this repository.
@@ -45,9 +50,9 @@ fi
 
 export PATH="$PATH:$HOME/.dotnet:$HOME/.dotnet/tools"
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
-if [[ -n "${DELTA_DB_CONNECTION:-}" ]]; then export DELTA_DB_CONNECTION; fi
+if [[ -n "${MARSEILIA_DB_CONNECTION:-}" ]]; then export MARSEILIA_DB_CONNECTION; fi
 
-database="$(printf '%s' "${DELTA_DB_CONNECTION:-}" | tr ';' '\n' | awk -F= 'tolower($1)=="database"||tolower($1)=="initial catalog"{print $2}' | head -1)"
+database="$(printf '%s' "${MARSEILIA_DB_CONNECTION:-}" | tr ';' '\n' | awk -F= 'tolower($1)=="database"||tolower($1)=="initial catalog"{print $2}' | head -1)"
 
 verify() {
   if ! command -v sqlcmd >/dev/null 2>&1; then
@@ -66,24 +71,24 @@ verify() {
     UNION ALL SELECT 'LostReasons', COUNT(*) FROM dbo.LostReasons
     UNION ALL SELECT 'Locations', COUNT(*) FROM dbo.Locations
     UNION ALL SELECT 'AppSettings', COUNT(*) FROM dbo.AppSettings;" \
-    -d "${database:-DeltaRealEstate}" -l 30
+    -d "${database:-MarseiliaRealEstate}" -l 30
 }
 
 case "$mode" in
   print)
     mkdir -p "$repo_root/sql/generated"
     dotnet ef migrations script --idempotent \
-      --project "$repo_root/backend/src/Delta.Infrastructure" \
-      --startup-project "$repo_root/backend/src/Delta.Api" \
+      --project "$repo_root/backend/src/Marseilia.Infrastructure" \
+      --startup-project "$repo_root/backend/src/Marseilia.Api" \
       --output "$repo_root/sql/generated/all-migrations.sql"
     echo "Wrote sql/generated/all-migrations.sql"
     ;;
   sql)
     command -v sqlcmd >/dev/null 2>&1 || { echo "sqlcmd is required for --sql." >&2; exit 1; }
     echo "== sql/schema.sql =="
-    sqlcmd -b -C -i "$repo_root/sql/schema.sql" -d "${database:-DeltaRealEstate}" -l 60
+    sqlcmd -b -C -i "$repo_root/sql/schema.sql" -d "${database:-MarseiliaRealEstate}" -l 60
     echo "== sql/seed/001_schema_objects.sql =="
-    sqlcmd -b -C -i "$repo_root/sql/seed/001_schema_objects.sql" -d "${database:-DeltaRealEstate}" -l 60
+    sqlcmd -b -C -i "$repo_root/sql/seed/001_schema_objects.sql" -d "${database:-MarseiliaRealEstate}" -l 60
     verify
     ;;
   verify)
@@ -92,9 +97,9 @@ case "$mode" in
   migrations)
     echo "== EF Core migrations =="
     dotnet ef database update \
-      --project "$repo_root/backend/src/Delta.Infrastructure" \
-      --startup-project "$repo_root/backend/src/Delta.Api" \
-      --connection "$DELTA_DB_CONNECTION"
+      --project "$repo_root/backend/src/Marseilia.Infrastructure" \
+      --startup-project "$repo_root/backend/src/Marseilia.Api" \
+      --connection "$MARSEILIA_DB_CONNECTION"
     echo "Migrations applied. The seed rows ship inside the AddSchemaObjects migration."
     verify
     ;;

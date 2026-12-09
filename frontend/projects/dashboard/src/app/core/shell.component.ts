@@ -4,22 +4,22 @@ import { AuthStore } from './auth.store';
 import { LoadingState } from './loading.interceptor';
 
 @Component({
-  selector: 'dre-shell',
+  selector: 'marseilia-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     @if (loading.busy()) {
-      <div class="fixed inset-x-0 top-0 z-50 h-0.5 animate-pulse bg-delta-600" role="progressbar" aria-label="جاري التحميل"></div>
+      <div class="fixed inset-x-0 top-0 z-50 h-0.5 animate-pulse bg-brand-600" role="progressbar" aria-label="جاري التحميل"></div>
     }
 
     <div class="flex min-h-dvh">
       <aside class="hidden w-64 shrink-0 border-e border-ink-200 bg-white p-4 lg:block">
-        <p class="mb-6 font-display text-lg font-bold text-ink-900">دلتا · اللوحة</p>
+        <p class="mb-6 font-display text-lg font-bold text-ink-900">مرسيليا · اللوحة</p>
         <nav class="space-y-1" aria-label="التنقل">
           @for (item of nav; track item.path) {
             <a
               [routerLink]="item.path"
-              routerLinkActive="bg-delta-50 text-delta-800"
+              routerLinkActive="bg-brand-50 text-brand-800"
               class="block rounded-sm px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-50"
               >{{ item.label }}</a
             >

@@ -1,4 +1,4 @@
 /*
- * Public API Surface of @dre/ui
+ * Public API Surface of @marseilia/ui
  */
 export * from './lib/ui';

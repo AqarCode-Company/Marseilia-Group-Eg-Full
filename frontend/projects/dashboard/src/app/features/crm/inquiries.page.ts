@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AdminApiService } from '@dre/data-access';
-import { InquiryListItem, PagedResult } from '@dre/models';
-import { formatDateTime, formatEgyptianPhone } from '@dre/util';
+import { AdminApiService } from '@marseilia/data-access';
+import { InquiryListItem, PagedResult } from '@marseilia/models';
+import { formatDateTime, formatEgyptianPhone } from '@marseilia/util';
 
 @Component({
-  selector: 'dre-inquiries',
+  selector: 'marseilia-inquiries',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
@@ -53,7 +53,7 @@ import { formatDateTime, formatEgyptianPhone } from '@dre/util';
                   <td class="text-xs text-ink-500">{{ when(item.createdAtUtc) }}</td>
                   <td>
                     @if (item.leadId) {
-                      <a [routerLink]="['/crm', item.leadId]" class="text-xs font-semibold text-delta-800 hover:underline">فتح</a>
+                      <a [routerLink]="['/crm', item.leadId]" class="text-xs font-semibold text-brand-800 hover:underline">فتح</a>
                     } @else {
                       <span class="text-xs text-ink-400">لم يتحول</span>
                     }

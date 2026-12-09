@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PropertySummary } from '@dre/models';
-import { formatArea, formatBedrooms, formatPriceShort } from '@dre/util';
+import { PropertySummary } from '@marseilia/models';
+import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
 
 /**
  * The one listing card in the product. Price-on-request is a first-class state, not an
@@ -9,7 +9,7 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@dre/util';
  * is worse.
  */
 @Component({
-  selector: 'dre-property-card',
+  selector: 'marseilia-property-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
@@ -38,7 +38,7 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@dre/util';
 
       <div class="flex flex-1 flex-col gap-3 p-4">
         <h3 class="text-lg font-semibold leading-snug text-ink-900">
-          <a [routerLink]="['/property', property().slug]" class="hover:text-delta-800">{{ property().titleAr }}</a>
+          <a [routerLink]="['/property', property().slug]" class="hover:text-brand-800">{{ property().titleAr }}</a>
         </h3>
 
         <p class="text-sm text-ink-600">
