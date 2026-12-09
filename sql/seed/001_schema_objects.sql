@@ -194,9 +194,9 @@ INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPub
  ('identity.tradingNameAr',       'identity', N'مرسيليا',            'string',  1, 'Probable',   N'الاسم التجاري بالعربي', SYSUTCDATETIME()),
  ('identity.tradingNameEn',       'identity', N'Marseilia Real Estate', 'string', 1, 'Probable',  N'الاسم التجاري بالإنجليزي', SYSUTCDATETIME()),
  ('identity.groupNameAr',         'identity', N'مرسيليا جروب',       'string',  1, 'Confirmed',  N'اسم المجموعة الأم، من صفحة الفرع', SYSUTCDATETIME()),
- ('identity.groupWebsite',        'identity', N'https://marseiliagp.com/', 'url', 1, 'Confirmed', N'الموقع الرسمي للمجموعة', SYSUTCDATETIME()),
+ ('identity.groupWebsite',        'identity', N'https://marseilia.com/', 'url', 1, 'Confirmed', N'الموقع الرسمي الحالي للمجموعة (تذييل © ٢٠٢٦)', SYSUTCDATETIME()),
  ('identity.marseiliaRelation',   'identity', N'فرع المحلة الكبرى التابع لمرسيليا جروب', 'string', 1, 'Confirmed', N'أكده صاحب النشاط؛ نوع العلاقة (فرع أو وكيل) محتاج تأكيد نهائي', SYSUTCDATETIME()),
- ('identity.servicesAr',          'identity', N'منتجعات سياحية، مراكز تجارية، ومشاريع سكنية', 'string', 1, 'Confirmed', N'وصف المجموعة لنشاطها كما هو منشور', SYSUTCDATETIME()),
+ ('identity.servicesAr',          'identity', N'استثمار عقاري، مقاولات عامة، استثمار سياحي، وإدارة فنادق ومطاعم', 'string', 1, 'Confirmed', N'مجالات عمل المجموعة كما هي منشورة على موقعها الرسمي', SYSUTCDATETIME()),
  ('identity.categoryAr',          'identity', N'مستشار عقارات',      'string',  1, 'Confirmed',  N'التصنيف المنشور على خرائط جوجل', SYSUTCDATETIME()),
  ('identity.linkedProjectAr',     'identity', N'كمباوند المحلة جراند فيو', 'string', 1, 'Probable', N'المشروع الوحيد المرتبط بالمكتب، من صفحة المشروع وإعلان ٢٠١٩؛ محتاج تأكيد المالك', SYSUTCDATETIME()),
  ('identity.legalName',           'identity', NULL,                  'string',  0, 'Unverified', N'الاسم القانوني، غير منشور', SYSUTCDATETIME()),
@@ -280,7 +280,7 @@ SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.Verifi
         (N'identity.groupProjectsAr', N'identity', N'مرسيليا بيتش 5 (رأس الحكمة)، حياة مرسيليا (الإسكندرية)، جولدن يارد (العاصمة الإدارية)، كاسكاديا (١٢٤.٥ كم غرب الإسكندرية)', N'string', 0, N'Confirmed',
          N'المشروعات الحالية المنشورة على صفحة المشروعات في الموقع الرسمي. داخلية مش منشورة، لأن flags.showProjects = false وعلاقة الفرع بالمشروعات لسه محتاجة تأكيد'),
         (N'identity.groupWebsiteLive', N'identity', N'https://marseilia.com/', N'url', 0, N'Confirmed',
-         N'الموقع الرسمي الحالي للمجموعة: تذييل © ٢٠٢٦، نفس الخط الساخن 19071 ونفس مقر رشدي. سايبين identity.groupWebsite على marseiliagp.com لحد ما المالك يقرر'),
+         N'الموقع الرسمي الحالي للمجموعة: تذييل © ٢٠٢٦، نفس الخط الساخن 19071 ونفس مقر رشدي. ده الموقع اللي identity.groupWebsite بيشاور عليه من ٢٠٢٦-١٢-٠٩ بعد قرار المالك إن الموقع القديم يتشال'),
         (N'flags.branchListedOnGroupSite', N'flags', N'false', N'boolean', 0, N'Confirmed',
          N'صفحة «اتصل بنا» في الموقع الرسمي بترشح الإسكندرية ومصر الجديدة والشيخ زايد والتجمع وجدة بس، ومفيش فيها فرع المحلة الكبرى (مقروءة ٢٠٢٦-١٢-٠٩)')
        ) AS v (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
@@ -343,5 +343,50 @@ SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.Verifi
          N'اللقب الجغرافي للفرع. فاضي يعني العلامة تظهر باسم مرسيليا فقط، والعنوان الكامل في contact.addressFull')
        ) AS v (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
  WHERE NOT EXISTS (SELECT 1 FROM dbo.SiteSettings s WHERE s.SettingKey = v.SettingKey);
+
+GO
+
+/* ---- corrections for a database that was seeded before this pass ---- */
+/* The inserts above only add a row that is missing, and the three append statements add their
+   paragraph once, so a database seeded by an earlier version of this file keeps that version's
+   copy. These statements bring the rows that changed on 2026-12-09 up to the copy above. Each one
+   states the exact old text it is replacing, so a second run finds nothing and changes nothing,
+   and copy the owner has rewritten by hand is left alone. The row-by-row audit that decided these
+   is docs/seed-audit-2026-12-09.md.
+
+   seo.siteName and seo.titleSuffix are deliberately not touched here: the site now builds its
+   name from identity.tradingNameAr and identity.branchNameAr, so those two rows no longer drive
+   anything a visitor sees. */
+
+/* The two blocks that dropped the branch framing: the earlier copy read "مرسيليا من مرسيليا جروب …
+   داخل المدينة" and "… للبيع والإيجار من مرسيليا", which left the city out of both. */
+UPDATE dbo.ContentBlocks
+   SET BodyHtml    = REPLACE(REPLACE(BodyHtml,
+                         N'<p>مرسيليا من مرسيليا جروب،', N'<p>مرسيليا فرع المحلة الكبرى من مرسيليا جروب،'),
+                         N'داخل المدينة.</p>', N'داخل المحلة الكبرى.</p>'),
+       UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE BlockKey = N'about.intro' AND Locale = N'ar'
+   AND BodyHtml LIKE N'%<p>مرسيليا من مرسيليا جروب،%';
+
+UPDATE dbo.ContentBlocks
+   SET BodyHtml    = REPLACE(BodyHtml,
+                         N'للبيع والإيجار من مرسيليا.', N'للبيع والإيجار في المحلة الكبرى، من فرع مرسيليا.'),
+       UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE BlockKey = N'home.hero' AND Locale = N'ar'
+   AND BodyHtml LIKE N'%للبيع والإيجار من مرسيليا.%';
+
+/* The group's site moved from the older URL to the current one. */
+UPDATE dbo.SiteSettings
+   SET ValueText    = N'https://marseilia.com/',
+       UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE SettingKey = N'identity.groupWebsite'
+   AND ISNULL(ValueText, N'') <> N'https://marseilia.com/';
+
+/* The services line named three of the group's activities; its own site names four. */
+UPDATE dbo.SiteSettings
+   SET ValueText    = N'استثمار عقاري، مقاولات عامة، استثمار سياحي، وإدارة فنادق ومطاعم',
+       UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE SettingKey = N'identity.servicesAr'
+   AND ISNULL(ValueText, N'') <> N'استثمار عقاري، مقاولات عامة، استثمار سياحي، وإدارة فنادق ومطاعم';
 
 GO

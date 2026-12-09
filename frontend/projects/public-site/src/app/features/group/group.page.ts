@@ -29,7 +29,7 @@ import { SeoService } from '../../shared/seo.service';
         }
         @if (groupWebsite()) {
           <a [href]="groupWebsite()" target="_blank" rel="noopener" class="btn-secondary mt-6">
-            <bdi>marseiliagp.com</bdi>
+            <bdi>{{ groupWebsiteLabel() }}</bdi>
           </a>
         }
       </div>
@@ -136,6 +136,7 @@ export class GroupPage {
   readonly slogan = computed(() => this.store.identity()?.groupSloganAltAr ?? null);
   readonly relation = this.store.relation;
   readonly groupWebsite = this.store.groupWebsite;
+  readonly groupWebsiteLabel = this.store.groupWebsiteLabel;
 
   /** Fixed order, and only the blocks that are published and non-empty. */
   readonly sections = computed(() => {

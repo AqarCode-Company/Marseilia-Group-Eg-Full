@@ -18,6 +18,11 @@ spec appears anywhere because neither site publishes one.
 | https://marseiliagp.com/about-us/ | Fields of activity, the slogan in English |
 | https://madentee.com/marseilia/ | The Mahalla branch listing. Used only to check the contact rows that were already seeded |
 
+The owner decided on 2026-12-09 that the site points at https://marseilia.com and that the older
+site is retired, so `identity.groupWebsite` now carries the current URL. The older site stays in
+this table only where it is the sole source of a fact: the companies list and the fields of
+activity.
+
 marseiliagp.com is the older WordPress site (footer © 2015, last news August 2020). Its site search
 and `wp-sitemap.xml` both return HTTP 500, so its pages were read directly and the page and post
 sitemaps were used to confirm there is no El Mahalla page. marseilia.com is the current site
@@ -86,6 +91,9 @@ The hotline 19071 appears in the header of every page on that site.
 
 ## Companies, https://marseiliagp.com/ar/شركاتنا/
 
+That page sits on the older site, which is now retired, but it is still the only published list of
+the group's companies: the current site has no companies page.
+
 مرسيليا للاستثمار العقاري ش.م.م، مرسيليا تورز، مرسيليا بيتش للاستثمار السياحي ش.م.م، مرسيليا
 لإدارة الأصول، أهداف للتنمية والمشروعات السياحية، البنيان المرصوص (المسؤولية الاجتماعية)، مدينة
 عمر سعادة، فندق ايسترن المنتزه. The one-liners in the block are shortened from that page.
@@ -94,8 +102,11 @@ The hotline 19071 appears in the header of every page on that site.
 
 - **Unit types, prices, payment plans, delivery dates.** Neither site publishes any. The seed's
   `flags.showPrices` stays `false`.
-- **Project images, the group logo and the subsidiary logos.** The pages carry them, but the repo's
-  recorded position is no mark without written permission. `media.*` stays `NULL`.
+- **The group logo and the subsidiary logos.** The pages carry them, but the repo's recorded
+  position is no mark without written permission, so `brand.logoAssetId` stays `NULL`. The project
+  photographs in `public/img/` are a separate decision: they are the group's own renders, they are
+  now seeded in `media.*` and used on the group page, and if that permission is not written down
+  the four `media.*` rows go back to `NULL` and the files come out.
 - **The group's social accounts** (facebook.com/Marseilia, instagram.com/Marseiliagp,
   linkedin.com/company/marseilia, youtube.com/user/marseiliagp, x.com/marseiliagp). They are the
   group's, not the office's, and putting them in the contact block would attribute them to the
@@ -112,9 +123,10 @@ The hotline 19071 appears in the header of every page on that site.
    branches and Jeddah. The office's existence rests on the owner's confirmation and the directory
    listings, not on the group's site. `flags.branchListedOnGroupSite` records that, and every group
    block says in its opening line that it is the group's.
-2. **`identity.groupWebsite` still points at marseiliagp.com**, the older site, while the current
-   one is marseilia.com. Left for the owner to decide; `identity.groupWebsiteLive` records the live
-   one internally.
+2. **Resolved 2026-12-09: `identity.groupWebsite` now points at https://marseilia.com/.** The owner
+   decided the older site is retired. The footer, header, about and group templates used to print
+   `marseiliagp.com` as hardcoded text next to a link that came from this setting; they now print
+   the host of the configured URL, so the label cannot drift from the link again.
 3. **The hotline is the group's.** 19071 is in the header of marseilia.com and is also listed for
    the office on madentee.com, so the seeded `contact.hotline` is not wrong, but it is a group
    number rather than a line that rings only in the office.

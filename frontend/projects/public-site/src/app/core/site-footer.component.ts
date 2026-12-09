@@ -73,7 +73,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
           <a routerLink="/terms" class="block text-white/75 hover:text-accent-300">الشروط والأحكام</a>
           @if (groupWebsite()) {
             <a [href]="groupWebsite()" target="_blank" rel="noopener" class="block text-accent-300 hover:text-accent-200">
-              <bdi>marseiliagp.com</bdi>
+              <bdi>{{ groupWebsiteLabel() }}</bdi>
             </a>
           }
         </div>
@@ -84,7 +84,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
           <p>© {{ year }} {{ siteName() }}</p>
           @if (groupWebsite()) {
             <a [href]="groupWebsite()" target="_blank" rel="noopener" class="hover:text-accent-300">
-              <bdi>marseiliagp.com</bdi>
+              <bdi>{{ groupWebsiteLabel() }}</bdi>
             </a>
           }
         </div>
@@ -104,6 +104,7 @@ export class SiteFooterComponent {
   readonly relation = this.store.relation;
   readonly services = this.store.services;
   readonly groupWebsite = this.store.groupWebsite;
+  readonly groupWebsiteLabel = this.store.groupWebsiteLabel;
   readonly format = (value: string) => formatEgyptianPhone(value);
 
   readonly mobiles = () => {

@@ -22,8 +22,10 @@ npm packages, settings, page titles and the Arabic copy all say Marseilia.
   is a branch or an agent is still his to pin down, and `flags.identityConfirmed` stays `false`
   until the identity details themselves are confirmed.
 
-- **The palette comes from the group's own site**, https://marseiliagp.com, sampled on
-  2026-12-09: charcoal `#3D3832`, gold `#CF9C54`, warm paper `#FAF8F5`. The Delta green from the
+- **The palette comes from the group's own site**, sampled on 2026-12-09 from
+  https://marseiliagp.com, which was the group's site at the time; the group's site is now
+  https://marseilia.com and it uses the same gold `#CF9C54`. Sampled: charcoal `#3D3832`, gold
+  `#CF9C54`, warm paper `#FAF8F5`. The Delta green from the
   map listing is not in the palette. Gold is a fill and accent colour only, because `#CF9C54` on
   white is 2.46:1; text accents use `#8A6430` (5.32:1). Radii are 2-12px, matching the site's
   square controls.

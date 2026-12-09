@@ -202,7 +202,7 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
  ('identity.tradingNameAr',       'identity', N'مرسيليا',            'string',  1, 'Probable',   N'الاسم التجاري بالعربي'),
  ('identity.tradingNameEn',       'identity', N'Marseilia Real Estate', 'string', 1, 'Probable',  N'الاسم التجاري بالإنجليزي'),
  ('identity.groupNameAr',         'identity', N'مرسيليا جروب',       'string',  1, 'Confirmed',  N'اسم المجموعة الأم، من صفحة الفرع'),
- ('identity.groupWebsite',        'identity', N'https://marseiliagp.com/', 'url', 1, 'Confirmed', N'الموقع الرسمي للمجموعة'),
+ ('identity.groupWebsite',        'identity', N'https://marseilia.com/', 'url', 1, 'Confirmed', N'الموقع الرسمي الحالي للمجموعة (تذييل © ٢٠٢٦)'),
  ('identity.marseiliaRelation',   'identity', N'فرع المحلة الكبرى التابع لمرسيليا جروب', 'string', 1, 'Confirmed', N'أكده صاحب النشاط؛ نوع العلاقة (فرع أو وكيل) محتاج تأكيد نهائي'),
  ('identity.servicesAr',          'identity', N'منتجعات سياحية، مراكز تجارية، ومشاريع سكنية', 'string', 1, 'Confirmed', N'وصف المجموعة لنشاطها كما هو منشور'),
  ('identity.categoryAr',          'identity', N'مستشار عقارات',      'string',  1, 'Confirmed',  N'التصنيف المنشور على خرائط جوجل'),

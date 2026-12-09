@@ -41,6 +41,18 @@ export class SiteBootstrapStore {
   readonly addressFull = computed(() => this._site()?.contact.addressFull ?? null);
   readonly hours = computed(() => this._site()?.contact.hours ?? null);
   readonly groupWebsite = computed(() => this._site()?.identity.groupWebsite ?? null);
+  /** The host shown next to the group link. Read from the configured URL so it cannot go stale. */
+  readonly groupWebsiteLabel = computed(() => {
+    const url = this.groupWebsite();
+    if (!url) {
+      return null;
+    }
+    try {
+      return new URL(url).host;
+    } catch {
+      return url;
+    }
+  });
   readonly relation = computed(() => this._site()?.identity.relationAr ?? null);
   readonly services = computed(() => this._site()?.identity.servicesAr ?? null);
   readonly linkedProject = computed(() => this._site()?.identity.linkedProjectAr ?? null);

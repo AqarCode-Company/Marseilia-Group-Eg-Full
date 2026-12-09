@@ -51,7 +51,7 @@ import { VerificationBadgeComponent } from '@marseilia/ui';
                 <dt class="text-ink-600">موقع المجموعة</dt>
                 <dd>
                   <a [href]="groupWebsite()" target="_blank" rel="noopener" class="font-semibold text-accent-700 hover:underline">
-                    <bdi>marseiliagp.com</bdi>
+                    <bdi>{{ groupWebsiteLabel() }}</bdi>
                   </a>
                 </dd>
               </div>
@@ -97,6 +97,7 @@ export class AboutPage {
   readonly category = () => this.store.identity()?.categoryAr ?? null;
   readonly linkedProject = this.store.linkedProject;
   readonly groupWebsite = this.store.groupWebsite;
+  readonly groupWebsiteLabel = this.store.groupWebsiteLabel;
   readonly aboutImage = () => this.store.media()?.aboutImageUrl ?? null;
   readonly title = () => this.store.blockTitle('about.intro') ?? 'عن مرسيليا';
   readonly intro = () =>

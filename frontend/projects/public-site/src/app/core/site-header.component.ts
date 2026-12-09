@@ -29,7 +29,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
           }
           @if (groupWebsite()) {
             <a [href]="groupWebsite()" target="_blank" rel="noopener" class="text-white/70 transition hover:text-white">
-              <bdi>marseiliagp.com</bdi>
+              <bdi>{{ groupWebsiteLabel() }}</bdi>
             </a>
           }
         </div>
@@ -128,6 +128,7 @@ export class SiteHeaderComponent {
   readonly email = this.store.email;
   readonly hours = this.store.hours;
   readonly groupWebsite = this.store.groupWebsite;
+  readonly groupWebsiteLabel = this.store.groupWebsiteLabel;
 
   readonly nav = [
     { path: '/properties', label: 'العقارات' },
