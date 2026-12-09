@@ -3,7 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, of, tap } from 'rxjs';
 import { PropertiesApiService } from '@marseilia/data-access';
 import { EMPTY_FILTERS, ListingType, PagedResult, PropertyFilters, PropertySummary } from '@marseilia/models';
-import { EmptyStateComponent, PropertyCardComponent, SkeletonComponent } from '@marseilia/ui';
+import { DropdownComponent, EmptyStateComponent, PropertyCardComponent, SkeletonComponent } from '@marseilia/ui';
 import { SeoService } from '../../shared/seo.service';
 
 const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize: 12, totalCount: 0, totalPages: 0 };
@@ -11,7 +11,7 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
 @Component({
   selector: 'marseilia-properties',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PropertyCardComponent, EmptyStateComponent, SkeletonComponent],
+  imports: [RouterLink, PropertyCardComponent, EmptyStateComponent, SkeletonComponent, DropdownComponent],
   template: `
     <section class="container-page py-10">
       <h1 class="font-display text-3xl font-bold text-ink-900">العقارات المتاحة</h1>
@@ -74,15 +74,21 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
                 <bdi class="numeric">{{ page()!.totalCount }}</bdi> عقار
               }
             </p>
-            <label class="text-sm text-ink-600">
-              الترتيب
-              <select class="field mt-1" (change)="setSort($event)">
-                <option value="newest">الأحدث</option>
-                <option value="price_asc">السعر من الأقل</option>
-                <option value="price_desc">السعر من الأعلى</option>
-                <option value="area_desc">المساحة الأكبر</option>
-              </select>
-            </label>
+            <div class="flex items-center gap-2 text-sm text-ink-600">
+              <span>الترتيب</span>
+              <app-dropdown [label]="sortLabel()">
+                @for (option of sortOptions; track option.value) {
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    [class.is-active]="filters().sort === option.value"
+                    (click)="setSort(option.value)"
+                  >
+                    {{ option.label }}
+                  </button>
+                }
+              </app-dropdown>
+            </div>
           </div>
 
           @if (page() === undefined) {
@@ -182,8 +188,16 @@ export class PropertiesPage {
     this.load();
   }
 
-  setSort(event: Event): void {
-    const sort = (event.target as HTMLSelectElement).value as PropertyFilters['sort'];
+  readonly sortOptions: { value: PropertyFilters['sort']; label: string }[] = [
+    { value: 'newest', label: 'الأحدث' },
+    { value: 'price_asc', label: 'السعر من الأقل' },
+    { value: 'price_desc', label: 'السعر من الأعلى' },
+    { value: 'area_desc', label: 'المساحة الأكبر' },
+  ];
+
+  readonly sortLabel = () => this.sortOptions.find((o) => o.value === this.filters().sort)?.label ?? 'الأحدث';
+
+  setSort(sort: PropertyFilters['sort']): void {
     this.filters.update((f) => ({ ...f, sort, page: 1 }));
     this.load();
   }

@@ -492,3 +492,51 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
 ::-webkit-scrollbar-corner {
   background: var(--scrollbar-track);
 }
+
+/* ---------- tooltip: one bubble for any icon or terse label ---------- */
+.has-tip { position: relative; }
+.has-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset-inline-start: 50%;
+  top: calc(100% + 0.45rem);
+  translate: -50% 0;
+  z-index: 60;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink-900);
+  color: var(--color-ink-0);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease-standard), visibility var(--motion-fast) var(--ease-standard);
+}
+.has-tip:hover::after,
+.has-tip:focus-visible::after { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .has-tip::after { transition: none; }
+}
+
+/* ---------- dropdown items: the panel itself is utility classes in the component ---------- */
+.dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: start;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--color-ink-700);
+  transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+.dropdown-item:hover,
+.dropdown-item:focus-visible { background: var(--color-ink-50); color: var(--color-ink-900); }
+.dropdown-item.is-active { color: var(--color-accent-700); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-item { transition: none; }
+}

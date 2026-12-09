@@ -2,12 +2,13 @@
 import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SiteBootstrapStore, ThemeService } from '@marseilia/content';
+import { TooltipDirective } from '@marseilia/ui';
 import { formatEgyptianPhone } from '@marseilia/util';
 
 @Component({
   selector: 'marseilia-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TooltipDirective],
   template: `
     <div class="bg-brand-900 text-white/70">
       <div class="container-page flex h-9 items-center justify-between gap-4 text-xs">
@@ -67,7 +68,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
             class="btn-ghost px-2"
             (click)="openSearch()"
             aria-label="ابحث في العقارات"
-            title="ابحث في العقارات"
+            [appTooltip]="'ابحث في العقارات'"
           >
             <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
               <circle cx="11" cy="11" r="6.5" />
@@ -80,7 +81,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
             (click)="theme.toggle()"
             [attr.aria-label]="isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'"
             [attr.aria-pressed]="isDark()"
-            [attr.title]="isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'"
+            [appTooltip]="isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'"
           >
             @if (isDark()) {
               <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">

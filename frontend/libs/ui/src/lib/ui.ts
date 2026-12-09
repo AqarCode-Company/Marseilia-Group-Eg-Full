@@ -5,3 +5,5 @@ export * from './empty-state.component';
 export * from './skeleton.component';
 export * from './reveal.directive';
 export * from './count-up.directive';
+export * from './dropdown.component';
+export * from './tooltip.directive';
