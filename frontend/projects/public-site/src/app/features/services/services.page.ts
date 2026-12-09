@@ -6,9 +6,9 @@ import { SiteBootstrapStore, I18nService } from '@marseilia/content';
  * One content block per service card, so each card carries its own source and verification
  * status in the dashboard instead of sharing one paragraph of hardcoded copy.
  */
-const SERVICE_KEYS = ['services.sale', 'services.buy', 'services.rent', 'services.manage'] as const;
+const SERVICE_KEYS = ['services.sale', 'services.buy', 'services.rent'] as const;
 
-/** Wording used until the four blocks are seeded; it is what the page shipped with. */
+/** Wording used until the three blocks are seeded; it is what the page shipped with. */
 const SERVICE_DEFAULTS: readonly { key: string; title: string; body: string }[] = [
   {
     key: 'services.sale',
@@ -25,11 +25,6 @@ const SERVICE_DEFAULTS: readonly { key: string; title: string; body: string }[] 
     title: 'تأجير',
     body: 'إيجار سكني وتجاري، بعقد موثق ومتابعة تحصيل لو العميل طلب.',
   },
-  {
-    key: 'services.manage',
-    title: 'إدارة أملاك',
-    body: 'متابعة إيجارات وصيانة وتقارير شهرية للمالك، بمصاريف موافَق عليها مقدماً.',
-  },
 ];
 
 @Component({
@@ -43,7 +38,10 @@ const SERVICE_DEFAULTS: readonly { key: string; title: string; body: string }[] 
 
       <div class="mt-8 grid gap-5 sm:grid-cols-2">
         @for (service of cards(); track service.key) {
-          <article class="card p-6 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-ink-900 [&_p]:mt-1 [&_p]:text-sm [&_p]:text-ink-600" [innerHTML]="service.html"></article>
+          <article
+            class="card p-6 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-ink-900 [&_p]:mt-1 [&_p]:text-sm [&_p]:text-ink-600"
+            [innerHTML]="service.html"
+          ></article>
         }
       </div>
 
@@ -71,7 +69,7 @@ export class ServicesPage {
   readonly linkedProject = this.store.linkedProject;
   readonly intro = () =>
     this.store.block('services.intro') ??
-    this.i18n.t('<p>بنشتغل على أربع حاجات، وكل واحدة ليها خطوات واضحة ومسؤول واحد.</p>');
+    this.i18n.t('<p>بنشتغل على تلات حاجات، وكل واحدة ليها خطوات واضحة ومسؤول واحد.</p>');
 
   /** The dashboard's blocks when they exist, the shipped wording otherwise. */
   readonly cards = computed<{ key: string; html: string }[]>(() => {
