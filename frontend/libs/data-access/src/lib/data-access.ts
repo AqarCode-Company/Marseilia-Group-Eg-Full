@@ -6,6 +6,7 @@ export * from './admin-api.service';
 export * from './properties-api.service';
 export * from './site-api.service';
 export * from './news-api.service';
+export * from './achievements-api.service';
 export * from './inquiries-api.service';
 export * from './auth-api.service';
 export * from './settings-api.service';

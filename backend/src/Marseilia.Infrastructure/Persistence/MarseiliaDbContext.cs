@@ -1,4 +1,5 @@
 using Marseilia.Application.Common.Ports;
+using Marseilia.Domain.Achievements;
 using Marseilia.Domain.Auditing;
 using Marseilia.Domain.Branches;
 using Marseilia.Domain.Content;
@@ -46,6 +47,8 @@ public sealed class MarseiliaDbContext(DbContextOptions<MarseiliaDbContext> opti
     public DbSet<Project> Projects => Set<Project>();
 
     public DbSet<NewsArticle> NewsArticles => Set<NewsArticle>();
+
+    public DbSet<Achievement> Achievements => Set<Achievement>();
 
     public DbSet<LeadSource> LeadSources => Set<LeadSource>();
 

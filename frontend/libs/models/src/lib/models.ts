@@ -6,3 +6,4 @@ export * from './auth';
 export * from './api-error';
 export * from './admin';
 export * from './news';
+export * from './achievement';
