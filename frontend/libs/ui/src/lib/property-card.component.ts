@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { I18nService } from '@marseilia/content';
+import { I18nService, LanguageService } from '@marseilia/content';
 import { RouterLink } from '@angular/router';
 import { PropertySummary } from '@marseilia/models';
-import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
+import { FormatLanguage, formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
 
 /**
  * The one listing card in the product. Price-on-request is a first-class state, not an
@@ -86,19 +86,22 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
 })
 export class PropertyCardComponent {
   readonly i18n = inject(I18nService);
+  private readonly language = inject(LanguageService);
 
   readonly property = input.required<PropertySummary>();
 
   readonly listingLabel = computed(() => (this.property().listingType === 'rent' ? this.i18n.t('للإيجار') : this.i18n.t('للبيع')));
   readonly priceLabel = computed(() =>
-    formatPriceShort(this.property().priceOnRequest ? null : this.property().price),
+    formatPriceShort(this.property().priceOnRequest ? null : this.property().price, this.t, this.lang()),
   );
-  readonly areaLabel = computed(() => formatArea(this.property().areaSqm));
-  readonly bedroomLabel = computed(() => formatBedrooms(this.property().bedrooms));
+  readonly areaLabel = computed(() => formatArea(this.property().areaSqm, this.t, this.lang()));
+  readonly bedroomLabel = computed(() => formatBedrooms(this.property().bedrooms, this.t, this.lang()));
   readonly typeLabel = computed(() => this.i18n.t(PROPERTY_TYPE_LABELS[this.property().propertyType] ?? ''));
+  readonly t = (source: string) => this.i18n.t(source);
+  readonly lang = computed<FormatLanguage>(() => (this.language.isArabic() ? 'ar' : 'en'));
 }
 
-const PROPERTY_TYPE_LABELS: Record<string, string> = {
+export const PROPERTY_TYPE_LABELS: Record<string, string> = {
   apartment: 'شقة',
   villa: 'فيلا',
   townhouse: 'تاون هاوس',
