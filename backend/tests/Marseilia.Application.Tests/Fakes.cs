@@ -208,3 +208,30 @@ public static class EntityIds
         }
     }
 }
+
+public sealed class FakeContentBlockRepository : IContentBlockRepository
+{
+    public List<Marseilia.Domain.Content.ContentBlock> Rows { get; } = [];
+
+    public Task<IReadOnlyList<Marseilia.Domain.Content.ContentBlock>> ListAsync(string? key, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Marseilia.Domain.Content.ContentBlock>>(
+            Rows.Where(b => key is null || b.BlockKey == key).ToList());
+
+    public Task<Marseilia.Domain.Content.ContentBlock?> GetAsync(int id, CancellationToken cancellationToken) =>
+        Task.FromResult(Rows.FirstOrDefault(b => b.Id == id));
+
+    public Task<Marseilia.Domain.Content.ContentBlock?> FindAsync(string key, string locale, CancellationToken cancellationToken) =>
+        Task.FromResult(Rows.FirstOrDefault(b => b.BlockKey == key && b.Locale == locale));
+
+    public Task<bool> HasOtherLocalesAsync(string key, string locale, CancellationToken cancellationToken) =>
+        Task.FromResult(Rows.Any(b => b.BlockKey == key && b.Locale != locale));
+
+    public Task AddAsync(Marseilia.Domain.Content.ContentBlock block, CancellationToken cancellationToken)
+    {
+        EntityIds.Assign(block, (long)(Rows.Count + 1));
+        Rows.Add(block);
+        return Task.CompletedTask;
+    }
+
+    public void Remove(Marseilia.Domain.Content.ContentBlock block) => Rows.Remove(block);
+}
