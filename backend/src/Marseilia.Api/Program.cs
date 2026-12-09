@@ -139,10 +139,34 @@ if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
     app.MapScalarApiReference();
 }
 
-// Client-side routes resolve to the SPA shell; anything under /api or /scalar that no
-// controller matched stays a 404 instead of being answered with HTML.
+// The public site is published into wwwroot as one prerendered document per static
+// route (wwwroot/about/index.html and so on) plus the SPA shell. This host runs no Node
+// process, so the fallback is what decides which document a clean URL gets:
+//   1. a prerendered document for the route, served as it was built;
+//   2. the SPA shell for a route the browser renders itself (they need live inventory);
+//   3. the app's own not-found document with a 404 for anything else.
+// Serving the shell for every route made a crawler see the home page at every URL and
+// answered 200 for addresses that do not exist.
 if (!app.Environment.IsDevelopment())
 {
+    var webRoot = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+    var shellPath = Path.Combine(webRoot, "index.html");
+    var notFoundPath = Path.Combine(webRoot, "404.html");
+
+    // Mirrors the RenderMode.Server entries in
+    // frontend/projects/public-site/src/app/app.routes.server.ts. Those pages are
+    // rendered by the Angular SSR server in the frontend build, which this host does
+    // not run, so the browser renders them from the shell instead.
+    string[] clientRenderedRoutes = ["properties", "property", "projects", "sell-or-rent", "request-property"];
+
+    static Task SendDocumentAsync(HttpContext context, string file, int statusCode)
+    {
+        context.Response.StatusCode = statusCode;
+        context.Response.ContentType = "text/html; charset=utf-8";
+        context.Response.Headers.CacheControl = "no-cache";
+        return context.Response.SendFileAsync(file);
+    }
+
     app.MapFallback(async context =>
     {
         if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/scalar"))
@@ -151,20 +175,60 @@ if (!app.Environment.IsDevelopment())
             return;
         }
 
-        var webRoot = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
-        var index = context.Request.Path.StartsWithSegments("/dashboard")
-            ? Path.Combine(webRoot, "dashboard", "index.html")
-            : Path.Combine(webRoot, "index.html");
+        // The dashboard keeps its own shell for every path beneath it.
+        if (context.Request.Path.StartsWithSegments("/dashboard"))
+        {
+            var dashboardShell = Path.Combine(webRoot, "dashboard", "index.html");
+            await SendDocumentAsync(
+                context,
+                File.Exists(dashboardShell) ? dashboardShell : shellPath,
+                File.Exists(dashboardShell) || File.Exists(shellPath)
+                    ? StatusCodes.Status200OK
+                    : StatusCodes.Status404NotFound);
+            return;
+        }
 
-        if (!File.Exists(index))
+        var trimmed = (context.Request.Path.Value ?? "/").Trim('/');
+
+        // The home page is the shell itself.
+        if (trimmed.Length == 0)
+        {
+            await SendDocumentAsync(
+                context,
+                shellPath,
+                File.Exists(shellPath) ? StatusCodes.Status200OK : StatusCodes.Status404NotFound);
+            return;
+        }
+
+        if (trimmed.Length > 0)
+        {
+            var candidate = Path.GetFullPath(Path.Combine(webRoot, trimmed, "index.html"));
+            if (candidate.StartsWith(Path.GetFullPath(webRoot) + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+                && File.Exists(candidate))
+            {
+                await SendDocumentAsync(context, candidate, StatusCodes.Status200OK);
+                return;
+            }
+        }
+
+        var firstSegment = trimmed.Split('/', 2)[0];
+        if (clientRenderedRoutes.Contains(firstSegment, StringComparer.OrdinalIgnoreCase))
+        {
+            await SendDocumentAsync(
+                context,
+                shellPath,
+                File.Exists(shellPath) ? StatusCodes.Status200OK : StatusCodes.Status404NotFound);
+            return;
+        }
+
+        var notFound = File.Exists(notFoundPath) ? notFoundPath : shellPath;
+        if (!File.Exists(notFound))
         {
             context.Response.StatusCode = StatusCodes.Status404NotFound;
             return;
         }
 
-        context.Response.ContentType = "text/html; charset=utf-8";
-        context.Response.Headers.CacheControl = "no-cache";
-        await context.Response.SendFileAsync(index);
+        await SendDocumentAsync(context, notFound, StatusCodes.Status404NotFound);
     });
 }
 
