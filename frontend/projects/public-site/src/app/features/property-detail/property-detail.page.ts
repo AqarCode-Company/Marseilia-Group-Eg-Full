@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore } from '@marseilia/content';
+import { SiteBootstrapStore, I18nService } from '@marseilia/content';
 import { PropertyDetail } from '@marseilia/models';
 import { WhatsAppButtonComponent } from '@marseilia/ui';
 import { formatArea, formatBedrooms, formatFloor, formatPrice, formatRentPeriod } from '@marseilia/util';
@@ -13,10 +13,10 @@ import { SeoService } from '../../shared/seo.service';
   template: `
     @if (property(); as p) {
       <article class="container-page py-8">
-        <nav class="mb-4 text-sm text-ink-600" aria-label="مسار التنقل">
-          <a routerLink="/" class="hover:underline">الرئيسية</a>
+        <nav class="mb-4 text-sm text-ink-600" [attr.aria-label]="i18n.t('مسار التنقل')">
+          <a routerLink="/" class="hover:underline">{{ i18n.t('الرئيسية') }}</a>
           <span aria-hidden="true"> / </span>
-          <a routerLink="/properties" class="hover:underline">العقارات</a>
+          <a routerLink="/properties" class="hover:underline">{{ i18n.t('العقارات') }}</a>
           <span aria-hidden="true"> / </span>
           <span class="text-ink-800">{{ p.titleAr }}</span>
         </nav>
@@ -33,7 +33,7 @@ import { SeoService } from '../../shared/seo.service';
                   class="aspect-[4/3] w-full object-cover"
                 />
               } @else {
-                <div class="grid aspect-[4/3] place-items-center bg-ink-100 text-sm text-ink-500">لا توجد صور بعد</div>
+                <div class="grid aspect-[4/3] place-items-center bg-ink-100 text-sm text-ink-500">{{ i18n.t('لا توجد صور بعد') }}</div>
               }
             </div>
 
@@ -53,19 +53,19 @@ import { SeoService } from '../../shared/seo.service';
 
               <dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
                 <div>
-                  <dt class="text-ink-500">المساحة</dt>
+                  <dt class="text-ink-500">{{ i18n.t('المساحة') }}</dt>
                   <dd class="font-semibold text-ink-900"><bdi class="numeric">{{ areaLabel() }}</bdi></dd>
                 </div>
                 <div>
-                  <dt class="text-ink-500">الغرف</dt>
+                  <dt class="text-ink-500">{{ i18n.t('الغرف') }}</dt>
                   <dd class="font-semibold text-ink-900">{{ bedroomLabel() }}</dd>
                 </div>
                 <div>
-                  <dt class="text-ink-500">الحمامات</dt>
+                  <dt class="text-ink-500">{{ i18n.t('الحمامات') }}</dt>
                   <dd class="font-semibold text-ink-900">{{ p.bathrooms ?? '-' }}</dd>
                 </div>
                 <div>
-                  <dt class="text-ink-500">الدور</dt>
+                  <dt class="text-ink-500">{{ i18n.t('الدور') }}</dt>
                   <dd class="font-semibold text-ink-900">{{ floorLabel() || '-' }}</dd>
                 </div>
               </dl>
@@ -86,7 +86,7 @@ import { SeoService } from '../../shared/seo.service';
 
           <aside class="space-y-4 lg:sticky lg:top-24 lg:h-fit">
             <div class="card space-y-3 p-6">
-              <p class="text-sm text-ink-500">السعر</p>
+              <p class="text-sm text-ink-500">{{ i18n.t('السعر') }}</p>
               <p class="font-display text-2xl font-bold text-ink-900">
                 <bdi class="numeric">{{ priceLabel() }}</bdi>
                 @if (p.rentPeriod) {
@@ -94,22 +94,22 @@ import { SeoService } from '../../shared/seo.service';
                 }
               </p>
               <p class="text-xs text-ink-500">
-                الكود المرجعي: <bdi class="numeric">{{ p.referenceCode }}</bdi>
+                {{ i18n.t('الكود المرجعي') }}: <bdi class="numeric">{{ p.referenceCode }}</bdi>
               </p>
               <marseilia-whatsapp-button
                 [phone]="whatsapp()"
                 [message]="whatsappMessage()"
-                label="اسأل عن العقار واتساب"
+                [label]="i18n.t('اسأل عن العقار واتساب')"
               />
               <a [routerLink]="['/request-property']" [queryParams]="{ ref: p.referenceCode }" class="btn-secondary w-full">
-                ابعت طلب معاينة
+                {{ i18n.t('ابعت طلب معاينة') }}
               </a>
             </div>
 
             <div class="card space-y-2 p-5 text-sm text-ink-600">
-              <p class="font-semibold text-ink-900">قبل ما تعاين</p>
-              <p>الموقع على الخريطة يحدد الشارع فقط، مش رقم العمارة، حفاظاً على خصوصية المالك.</p>
-              <p>الكود المرجعي هو اللي بيتم عليه أي كلام بينا وبينك.</p>
+              <p class="font-semibold text-ink-900">{{ i18n.t('قبل ما تعاين') }}</p>
+              <p>{{ i18n.t('الموقع على الخريطة يحدد الشارع فقط، مش رقم العمارة، حفاظاً على خصوصية المالك.') }}</p>
+              <p>{{ i18n.t('الكود المرجعي هو اللي بيتم عليه أي كلام بينا وبينك.') }}</p>
             </div>
           </aside>
         </div>
@@ -118,6 +118,7 @@ import { SeoService } from '../../shared/seo.service';
   `,
 })
 export class PropertyDetailPage {
+  readonly i18n = inject(I18nService);
   private readonly store = inject(SiteBootstrapStore);
   private readonly seo = inject(SeoService);
 

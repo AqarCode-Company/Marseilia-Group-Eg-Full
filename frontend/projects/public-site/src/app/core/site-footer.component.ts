@@ -1,7 +1,7 @@
 
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore } from '@marseilia/content';
+import { I18nService, SiteBootstrapStore } from '@marseilia/content';
 import { formatEgyptianPhone } from '@marseilia/util';
 
 @Component({
@@ -23,7 +23,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
               decoding="async"
               class="h-[56px] w-[67px] shrink-0 object-contain"
             />
-            <span class="font-display text-lg font-bold text-white">مرسيليا</span>
+            <span class="font-display text-lg font-bold text-white">{{ i18n.t('مرسيليا') }}</span>
           </div>
           @if (relation()) {
             <p class="text-sm text-white/75">{{ relation() }}</p>
@@ -33,20 +33,20 @@ import { formatEgyptianPhone } from '@marseilia/util';
           }
         </div>
 
-        <nav aria-label="روابط الموقع" class="space-y-2 text-sm">
-          <p class="font-semibold text-white">الموقع</p>
-          <a routerLink="/properties" class="block text-white/75 hover:text-accent-300">العقارات</a>
-          <a routerLink="/projects" class="block text-white/75 hover:text-accent-300">المشاريع</a>
-          <a routerLink="/services" class="block text-white/75 hover:text-accent-300">خدماتنا</a>
-          <a routerLink="/sell-or-rent" class="block text-white/75 hover:text-accent-300">اعرض عقارك</a>
-          <a routerLink="/about" class="block text-white/75 hover:text-accent-300">عن مرسيليا</a>
+        <nav [attr.aria-label]="i18n.t('روابط الموقع')" class="space-y-2 text-sm">
+          <p class="font-semibold text-white">{{ i18n.t('الموقع') }}</p>
+          <a routerLink="/properties" class="block text-white/75 hover:text-accent-300">{{ i18n.t('العقارات') }}</a>
+          <a routerLink="/projects" class="block text-white/75 hover:text-accent-300">{{ i18n.t('المشاريع') }}</a>
+          <a routerLink="/services" class="block text-white/75 hover:text-accent-300">{{ i18n.t('خدماتنا') }}</a>
+          <a routerLink="/sell-or-rent" class="block text-white/75 hover:text-accent-300">{{ i18n.t('اعرض عقارك') }}</a>
+          <a routerLink="/about" class="block text-white/75 hover:text-accent-300">{{ i18n.t('عن مرسيليا') }}</a>
         </nav>
 
         <div class="space-y-2 text-sm">
-          <p class="font-semibold text-white">تواصل</p>
+          <p class="font-semibold text-white">{{ i18n.t('تواصل') }}</p>
           @if (hotline()) {
             <a [href]="'tel:' + hotline()" class="block text-white/75 hover:text-accent-300">
-              الخط الساخن <bdi class="numeric">{{ hotline() }}</bdi>
+              {{ i18n.t('الخط الساخن') }} <bdi class="numeric">{{ hotline() }}</bdi>
             </a>
           }
           @for (number of mobiles(); track number) {
@@ -73,9 +73,9 @@ import { formatEgyptianPhone } from '@marseilia/util';
         </div>
 
         <div class="space-y-2 text-sm">
-          <p class="font-semibold text-white">قانوني</p>
-          <a routerLink="/privacy" class="block text-white/75 hover:text-accent-300">سياسة الخصوصية</a>
-          <a routerLink="/terms" class="block text-white/75 hover:text-accent-300">الشروط والأحكام</a>
+          <p class="font-semibold text-white">{{ i18n.t('قانوني') }}</p>
+          <a routerLink="/privacy" class="block text-white/75 hover:text-accent-300">{{ i18n.t('سياسة الخصوصية') }}</a>
+          <a routerLink="/terms" class="block text-white/75 hover:text-accent-300">{{ i18n.t('الشروط والأحكام') }}</a>
           @if (groupWebsite()) {
             <a [href]="groupWebsite()" target="_blank" rel="noopener" class="block text-accent-300 hover:text-accent-200">
               <bdi>{{ groupWebsiteLabel() }}</bdi>
@@ -99,6 +99,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
 })
 export class SiteFooterComponent {
   private readonly store = inject(SiteBootstrapStore);
+  readonly i18n = inject(I18nService);
   readonly year = new Date().getFullYear();
   readonly siteName = this.store.siteName;
   readonly hotline = this.store.hotline;

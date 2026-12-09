@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { I18nService } from '@marseilia/content';
 import { RouterLink } from '@angular/router';
 import { PropertySummary } from '@marseilia/models';
 import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
@@ -45,9 +46,9 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
           <span class="absolute inset-3 rounded-xs border border-accent-500/40" aria-hidden="true"></span>
           <div class="absolute inset-x-0 bottom-0 p-4">
             <p class="font-display text-2xl font-bold text-white">{{ typeLabel() }}</p>
-            <p class="text-xs text-white/75">كود <bdi class="numeric">{{ property().referenceCode }}</bdi></p>
+            <p class="text-xs text-white/75">{{ i18n.t('كود') }} <bdi class="numeric">{{ property().referenceCode }}</bdi></p>
           </div>
-          <p class="absolute end-4 top-4 rounded-pill bg-brand-950/70 px-2 py-0.5 text-[0.6875rem] text-white/85">صورة توضيحية</p>
+          <p class="absolute end-4 top-4 rounded-pill bg-brand-950/70 px-2 py-0.5 text-[0.6875rem] text-white/85">{{ i18n.t('صورة توضيحية') }}</p>
         }
         <span class="badge absolute end-3 top-3 bg-white/95 text-ink-800 shadow-xs">
           {{ listingLabel() }}
@@ -67,7 +68,7 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
           <li><bdi class="numeric">{{ areaLabel() }}</bdi></li>
           <li>{{ bedroomLabel() }}</li>
           @if (property().bathrooms) {
-            <li>{{ property().bathrooms }} حمام</li>
+            <li>{{ property().bathrooms }} {{ i18n.t('حمام') }}</li>
           }
         </ul>
 
@@ -76,7 +77,7 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
             <bdi class="numeric">{{ priceLabel() }}</bdi>
           </p>
           <span class="text-xs text-ink-500">
-            كود <bdi class="numeric">{{ property().referenceCode }}</bdi>
+            {{ i18n.t('كود') }} <bdi class="numeric">{{ property().referenceCode }}</bdi>
           </span>
         </div>
       </div>
@@ -84,15 +85,17 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
   `,
 })
 export class PropertyCardComponent {
+  readonly i18n = inject(I18nService);
+
   readonly property = input.required<PropertySummary>();
 
-  readonly listingLabel = computed(() => (this.property().listingType === 'rent' ? 'للإيجار' : 'للبيع'));
+  readonly listingLabel = computed(() => (this.property().listingType === 'rent' ? this.i18n.t('للإيجار') : this.i18n.t('للبيع')));
   readonly priceLabel = computed(() =>
     formatPriceShort(this.property().priceOnRequest ? null : this.property().price),
   );
   readonly areaLabel = computed(() => formatArea(this.property().areaSqm));
   readonly bedroomLabel = computed(() => formatBedrooms(this.property().bedrooms));
-  readonly typeLabel = computed(() => PROPERTY_TYPE_LABELS[this.property().propertyType] ?? 'عقار');
+  readonly typeLabel = computed(() => this.i18n.t(PROPERTY_TYPE_LABELS[this.property().propertyType] ?? ''));
 }
 
 const PROPERTY_TYPE_LABELS: Record<string, string> = {

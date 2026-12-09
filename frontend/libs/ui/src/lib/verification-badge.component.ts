@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { VERIFICATION_LABELS, verificationHint } from '@marseilia/content';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { I18nService, VERIFICATION_LABELS, verificationHint } from '@marseilia/content';
 import { VerificationStatus } from '@marseilia/models';
 
 /**
@@ -21,10 +21,12 @@ import { VerificationStatus } from '@marseilia/models';
   `,
 })
 export class VerificationBadgeComponent {
+  private readonly i18n = inject(I18nService);
+
   readonly status = input<VerificationStatus | null>(null);
   readonly label = computed(() => {
     const status = this.status();
-    return status ? `بيانات ${VERIFICATION_LABELS[status]}` : '';
+    return status ? `${this.i18n.t('بيانات')} ${this.i18n.t(VERIFICATION_LABELS[status])}` : '';
   });
-  readonly hint = computed(() => verificationHint(this.status()));
+  readonly hint = computed(() => this.i18n.t(verificationHint(this.status()) ?? ''));
 }

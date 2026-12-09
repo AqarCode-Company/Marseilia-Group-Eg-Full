@@ -1,7 +1,7 @@
 
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore } from '@marseilia/content';
+import { SiteBootstrapStore, I18nService } from '@marseilia/content';
 import { RevealDirective, VerificationBadgeComponent } from '@marseilia/ui';
 
 @Component({
@@ -18,37 +18,37 @@ import { RevealDirective, VerificationBadgeComponent } from '@marseilia/ui';
           <dl class="card mt-8 grid gap-0 divide-y divide-ink-200 text-sm">
             @if (relation()) {
               <div class="flex flex-wrap items-center justify-between gap-2 p-4">
-                <dt class="text-ink-600">العلاقة بالمجموعة</dt>
+                <dt class="text-ink-600">{{ i18n.t('العلاقة بالمجموعة') }}</dt>
                 <dd class="font-semibold text-ink-900">{{ relation() }}</dd>
               </div>
             }
             @if (category()) {
               <div class="flex flex-wrap items-center justify-between gap-2 p-4">
-                <dt class="text-ink-600">التصنيف</dt>
+                <dt class="text-ink-600">{{ i18n.t('التصنيف') }}</dt>
                 <dd class="font-semibold text-ink-900">{{ category() }}</dd>
               </div>
             }
             @if (services()) {
               <div class="flex flex-wrap items-center justify-between gap-2 p-4">
-                <dt class="text-ink-600">نشاط المجموعة</dt>
+                <dt class="text-ink-600">{{ i18n.t('نشاط المجموعة') }}</dt>
                 <dd class="max-w-sm text-end font-semibold text-ink-900">{{ services() }}</dd>
               </div>
             }
             @if (linkedProject()) {
               <div class="flex flex-wrap items-center justify-between gap-2 p-4">
-                <dt class="text-ink-600">المشروع المرتبط</dt>
+                <dt class="text-ink-600">{{ i18n.t('المشروع المرتبط') }}</dt>
                 <dd class="font-semibold text-ink-900">{{ linkedProject() }}</dd>
               </div>
             }
             <div class="flex flex-wrap items-center justify-between gap-2 p-4">
-              <dt class="text-ink-600">المجموعة</dt>
+              <dt class="text-ink-600">{{ i18n.t('المجموعة') }}</dt>
               <dd>
-                <a routerLink="/group" class="font-semibold text-accent-700 hover:underline">مشاريع وشركات وفروع مرسيليا جروب</a>
+                <a routerLink="/group" class="font-semibold text-accent-700 hover:underline">{{ i18n.t('مشاريع وشركات وفروع مرسيليا جروب') }}</a>
               </dd>
             </div>
             @if (groupWebsite()) {
               <div class="flex flex-wrap items-center justify-between gap-2 p-4">
-                <dt class="text-ink-600">موقع المجموعة</dt>
+                <dt class="text-ink-600">{{ i18n.t('موقع المجموعة') }}</dt>
                 <dd>
                   <a [href]="groupWebsite()" target="_blank" rel="noopener" class="font-semibold text-accent-700 hover:underline">
                     <bdi>{{ groupWebsiteLabel() }}</bdi>
@@ -66,20 +66,20 @@ import { RevealDirective, VerificationBadgeComponent } from '@marseilia/ui';
             <div class="brand-pattern frame-gold relative flex aspect-[4/3] flex-col justify-end p-6">
               <p class="eyebrow text-accent-300">{{ siteName() }}</p>
               @if (branchName()) {
-                <p class="mt-2 font-display text-2xl font-bold text-white">فرع {{ branchName() }}</p>
+                <p class="mt-2 font-display text-2xl font-bold text-white">{{ i18n.t('فرع') }} {{ branchName() }}</p>
               }
-              <p class="mt-1 text-sm text-white/75">شارع شكري القواتلي، فوق البنك العربي الأفريقي الدولي</p>
+              <p class="mt-1 text-sm text-white/75">{{ i18n.t('شارع شكري القواتلي، فوق البنك العربي الأفريقي الدولي') }}</p>
             </div>
           }
 
           <div class="card space-y-2 p-5 text-sm text-ink-600">
             <div class="flex items-center gap-2">
-              <p class="font-semibold text-ink-900">حالة البيانات</p>
+              <p class="font-semibold text-ink-900">{{ i18n.t('حالة البيانات') }}</p>
               <marseilia-verification-badge [status]="status()" />
             </div>
             <p>
-              بيانات التواصل من مصادر عامة، وفي انتظار تأكيد المالك على الأرقام والمواعيد.
-              <a routerLink="/contact" class="text-accent-700 underline">كلمنا للتصحيح</a>.
+              {{ i18n.t('بيانات التواصل من مصادر عامة، وفي انتظار تأكيد المالك على الأرقام والمواعيد.') }}
+              <a routerLink="/contact" class="text-accent-700 underline">{{ i18n.t('كلمنا للتصحيح') }}</a>.
             </p>
           </div>
         </div>
@@ -92,9 +92,9 @@ import { RevealDirective, VerificationBadgeComponent } from '@marseilia/ui';
       <section appReveal class="section border-t border-ink-200 bg-ink-0">
         <div class="container-page">
           <div class="section-head max-w-prose">
-            <p class="eyebrow">المجموعة</p>
+            <p class="eyebrow">{{ i18n.t('المجموعة') }}</p>
             <h2 class="mt-3 font-display text-2xl font-bold text-ink-900 sm:text-3xl">
-              {{ whyTitle() ?? 'لماذا مرسيليا' }}
+              {{ whyTitle() ?? i18n.t('لماذا مرسيليا') }}
             </h2>
           </div>
           <div
@@ -107,6 +107,8 @@ import { RevealDirective, VerificationBadgeComponent } from '@marseilia/ui';
   `,
 })
 export class AboutPage {
+  readonly i18n = inject(I18nService);
+
   private readonly store = inject(SiteBootstrapStore);
   readonly status = () => this.store.identity()?.verificationStatus ?? 'Probable';
   readonly siteName = this.store.siteName;
@@ -120,8 +122,8 @@ export class AboutPage {
   readonly whyTitle = computed(() => this.store.blockTitle('home.why'));
   readonly whyBody = computed(() => this.store.block('home.why'));
   readonly aboutImage = () => this.store.media()?.aboutImageUrl ?? null;
-  readonly title = () => this.store.blockTitle('about.intro') ?? 'عن مرسيليا';
+  readonly title = () => this.store.blockTitle('about.intro') ?? this.i18n.t('عن مرسيليا');
   readonly intro = () =>
     this.store.block('about.intro') ??
-    '<p>مرسيليا من مرسيليا جروب. بنشتغل في بيع وتأجير الشقق والفيلات والمحلات.</p>';
+    this.i18n.t('<p>مرسيليا من مرسيليا جروب. بنشتغل في بيع وتأجير الشقق والفيلات والمحلات.</p>');
 }
