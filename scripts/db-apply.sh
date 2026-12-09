@@ -100,7 +100,10 @@ case "$mode" in
       --project "$repo_root/backend/src/Marseilia.Infrastructure" \
       --startup-project "$repo_root/backend/src/Marseilia.Api" \
       --connection "$MARSEILIA_DB_CONNECTION"
-    echo "Migrations applied. The seed rows ship inside the AddSchemaObjects migration."
+    echo "Migrations applied. The seed rows ship inside the migrations: AddSchemaObjects for the"
+    echo "original set, ContentBlockWordingAndEnglish for the 2026-12-09 wording corrections and"
+    echo "the English content rows. The seed file and the migrations carry the same statements, so"
+    echo "the --sql path and the migration path agree."
     verify
     ;;
 esac
