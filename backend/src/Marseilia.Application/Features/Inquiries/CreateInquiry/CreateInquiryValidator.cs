@@ -14,10 +14,10 @@ public sealed class CreateInquiryRequestValidator : AbstractValidator<CreateInqu
             .Matches(@"^(\+?20|0)?1[0125][0-9]{8}$")
             .WithMessage("اكتب رقم موبايل صحيح يبدأ بـ 01");
 
-        RuleFor(x => x.FullName)
-            .NotEmpty()
-            .MaximumLength(160)
-            .WithMessage("اكتب اسمك");
+        // A name is optional here on purpose: the office calls the number back, and the handler
+        // already falls back to the phone as the contact's display name. Requiring it on a public
+        // form costs leads, and the phone is the identity in this business.
+        RuleFor(x => x.FullName).MaximumLength(160).WithMessage("الاسم أطول من المسموح");
 
         RuleFor(x => x.Message).MaximumLength(2000);
         RuleFor(x => x.Email).EmailAddress().When(x => !string.IsNullOrWhiteSpace(x.Email))

@@ -371,6 +371,19 @@ export const ENGLISH: Record<string, string> = {
   'الخبر ده مش منشور عندنا. الأخبار المنشورة كلها في صفحة الأخبار.':
     'This story is not published here. Every published story is on the news page.',
   'كل الأخبار': 'All news',
+  // ---- the error path every form shares ----
+  'تعذر الاتصال بالسيرفر. جرّب تاني بعد لحظة.':
+    'We could not reach the server. Try again in a moment.',
+  'البيانات المرسلة غير صحيحة.': 'The details sent are not valid.',
+  'الجلسة انتهت. سجّل الدخول من جديد.': 'Your session has ended. Sign in again.',
+  'مالكش صلاحية للحركة دي.': 'You do not have permission for that.',
+  'الصفحة أو العقار مش موجود.': 'That page or property is not there.',
+  'حصل تعارض مع تعديل تاني. حدّث الصفحة.': 'That clashed with another change. Refresh the page.',
+  'فيه حقول محتاجة تصحيح.': 'Some fields need correcting.',
+  'محاولات كتير في وقت قصير. استنى دقيقة.': 'Too many attempts in a short time. Wait a minute.',
+  'حصل خطأ عندنا. جرّب تاني، ولو تكرر ابعتلنا رقم التتبع.':
+    'Something failed on our side. Try again, and if it repeats send us the tracking number.',
+  'حصل خطأ غير متوقع.': 'Something unexpected went wrong.',
   // ---- achievements ----
   إنجازاتنا: 'Our record',
   'مشروعات المجموعة المنجزة': 'Projects the group has delivered',

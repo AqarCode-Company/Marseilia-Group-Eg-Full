@@ -1,13 +1,13 @@
 export type LeadStage =
-  | 'new'
-  | 'contacted'
-  | 'qualified'
-  | 'viewing'
-  | 'negotiating'
-  | 'won'
-  | 'lost';
+  'new' | 'contacted' | 'qualified' | 'viewing' | 'negotiating' | 'won' | 'lost';
 
-export type InquiryKind = 'property_enquiry' | 'sell_request' | 'rent_request' | 'general';
+/**
+ * Exactly the four kinds CreateInquiryRequestValidator accepts. This used to read
+ * 'sell_request' | 'rent_request' | 'general', none of which the API has ever known, and both public
+ * forms were written against it.
+ */
+export type InquiryKind =
+  'property_enquiry' | 'buyer_request' | 'owner_request' | 'contact_message';
 
 export interface CreateInquiryRequest {
   kind: InquiryKind;
