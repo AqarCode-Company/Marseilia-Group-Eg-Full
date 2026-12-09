@@ -66,6 +66,11 @@ export class AdminProjectsApiService {
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
   }
 
+  /** All projects available to an achievement link picker, including unpublished rows. */
+  allForAchievements(): Observable<ProjectAdminRow[]> {
+    return this.list();
+  }
+
   options(): Observable<ProjectOptions> {
     return this.http
       .get<ProjectOptions>(`${this.base}/admin/projects/options`)

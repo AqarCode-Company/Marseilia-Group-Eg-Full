@@ -334,6 +334,9 @@ export interface AdminAchievement {
   lastVerifiedAtUtc: string | null;
   updatedAtUtc: string;
   rowVersion: string;
+  /** The project page this item is, when the office linked one. */
+  projectId: number | null;
+  projectNameAr: string | null;
 }
 
 /** What the office types for an achievement. */
@@ -350,6 +353,7 @@ export interface SaveAchievementPayload {
   sortOrder: number;
   verificationStatus: string;
   rowVersion: string | null;
+  projectId: number | null;
 }
 
 /** The item kinds the section publishes, in the codes the API reads. */

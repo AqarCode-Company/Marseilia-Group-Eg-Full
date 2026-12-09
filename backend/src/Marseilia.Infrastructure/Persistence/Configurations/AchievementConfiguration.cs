@@ -1,4 +1,4 @@
-using Marseilia.Domain.Achievements;
+﻿using Marseilia.Domain.Achievements;
 using Marseilia.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -36,5 +36,12 @@ public sealed class AchievementConfiguration : IEntityTypeConfiguration<Achievem
 
         builder.HasIndex(a => a.Slug).IsUnique().HasDatabaseName("UQ_Achievements_Slug");
         builder.HasIndex(a => a.SortOrder).HasDatabaseName("IX_Achievements_SortOrder");
+        builder.HasIndex(a => a.ProjectId)
+            .HasDatabaseName("IX_Achievements_Project")
+            .HasFilter("[ProjectId] IS NOT NULL AND [IsDeleted] = 0");
+
+        builder.HasOne<Domain.Reference.Project>().WithMany().HasForeignKey(a => a.ProjectId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_Achievements_Projects");
     }
 }

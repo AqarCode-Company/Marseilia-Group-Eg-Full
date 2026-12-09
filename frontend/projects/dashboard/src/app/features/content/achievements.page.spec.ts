@@ -28,6 +28,8 @@ function item(id: number, sortOrder: number, isPublished = false) {
     lastVerifiedAtUtc: null,
     updatedAtUtc: '2026-12-09T00:00:00Z',
     rowVersion: 'AAAA',
+    projectId: null,
+    projectNameAr: null,
   };
 }
 

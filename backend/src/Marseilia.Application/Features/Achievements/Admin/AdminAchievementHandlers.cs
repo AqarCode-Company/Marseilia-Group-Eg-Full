@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using Marseilia.Application.Common;
 using Marseilia.Application.Common.Ports;
 using Marseilia.Domain.Achievements;
@@ -42,6 +42,11 @@ public sealed record AchievementAdminResponse
 
     public string RowVersion { get; init; } = string.Empty;
 
+    /// <summary>The project page this item is, when the office linked one.</summary>
+    public int? ProjectId { get; init; }
+
+    public string? ProjectNameAr { get; init; }
+
     internal static AchievementAdminResponse From(AchievementAdminRow row) => new()
     {
         Id = row.Id,
@@ -60,6 +65,8 @@ public sealed record AchievementAdminResponse
         LastVerifiedAtUtc = row.LastVerifiedAtUtc,
         UpdatedAtUtc = row.UpdatedAtUtc,
         RowVersion = row.RowVersion,
+        ProjectId = row.ProjectId,
+        ProjectNameAr = row.ProjectNameAr,
     };
 }
 
@@ -136,11 +143,18 @@ public sealed record SaveAchievementRequest
 
     public string VerificationStatus { get; init; } = "Unverified";
 
+    /// <summary>
+    /// The project this item is, when it is one. Null is the normal case: a mark or a brand is not a
+    /// project, and nothing here infers the link from a name.
+    /// </summary>
+    public int? ProjectId { get; init; }
+
     public string? RowVersion { get; init; }
 }
 
 public sealed class CreateAchievementHandler(
     IAchievementRepository achievements,
+    IProjectRepository projects,
     IUnitOfWork unitOfWork,
     IClock clock,
     ICurrentUser currentUser)
@@ -168,9 +182,17 @@ public sealed class CreateAchievementHandler(
                 Error.Duplicate($"الرابط {value.Slug} مستخدم في إنجاز تاني"));
         }
 
+        if (request.ProjectId is { } projectId &&
+            await projects.FindAsync(projectId, cancellationToken) is null)
+        {
+            return Result<AchievementAdminResponse>.Failure(
+                Error.Validation("projectId", "المشروع المختار مش موجود"));
+        }
+
         var now = clock.UtcNow;
         var achievement = new Achievement
         {
+            ProjectId = request.ProjectId,
             Slug = value.Slug,
             NameAr = value.NameAr,
             NameEn = AchievementCodes.Blank(request.NameEn),
@@ -201,6 +223,7 @@ public sealed class CreateAchievementHandler(
 
 public sealed class UpdateAchievementHandler(
     IAchievementRepository achievements,
+    IProjectRepository projects,
     IUnitOfWork unitOfWork,
     IClock clock,
     ICurrentUser currentUser)
@@ -242,6 +265,14 @@ public sealed class UpdateAchievementHandler(
                 Error.Duplicate($"الرابط {value.Slug} مستخدم في إنجاز تاني"));
         }
 
+        if (request.ProjectId is { } projectId &&
+            await projects.FindAsync(projectId, cancellationToken) is null)
+        {
+            return Result<AchievementAdminResponse>.Failure(
+                Error.Validation("projectId", "المشروع المختار مش موجود"));
+        }
+
+        achievement.ProjectId = request.ProjectId;
         achievement.Slug = value.Slug;
         achievement.NameAr = value.NameAr;
         achievement.NameEn = AchievementCodes.Blank(request.NameEn);

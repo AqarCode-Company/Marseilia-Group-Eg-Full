@@ -83,6 +83,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("int");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -116,6 +119,10 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(16)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ProjectId")
+                        .HasDatabaseName("IX_Achievements_Project")
+                        .HasFilter("[ProjectId] IS NOT NULL AND [IsDeleted] = 0");
 
                     b.HasIndex("Slug")
                         .IsUnique()
@@ -2163,6 +2170,15 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UQ_PropertyTypes_Code");
 
                     b.ToTable("PropertyTypes", (string)null);
+                });
+
+            modelBuilder.Entity("Marseilia.Domain.Achievements.Achievement", b =>
+                {
+                    b.HasOne("Marseilia.Domain.Reference.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Achievements_Projects");
                 });
 
             modelBuilder.Entity("Marseilia.Domain.Crm.CrmTask", b =>

@@ -1,4 +1,4 @@
-using Marseilia.Application.Common.Ports;
+﻿using Marseilia.Application.Common.Ports;
 using Marseilia.Domain.Achievements;
 using Marseilia.Domain.Common;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +15,10 @@ public sealed class AchievementRepository(MarseiliaDbContext db) : IAchievementR
             .ThenBy(a => a.Id)
             .Select(a => new AchievementRow(
                 a.Slug, a.NameAr, a.NameEn, a.Kind,
-                a.LocationLineAr, a.DescriptionAr, a.SourceUrl, a.SortOrder))
+                a.LocationLineAr, a.DescriptionAr, a.SourceUrl, a.SortOrder,
+                a.ProjectId == null
+                    ? null
+                    : db.Projects.Where(p => p.Id == a.ProjectId).Select(p => p.Slug).FirstOrDefault()))
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<AchievementAdminRow>> GetForAdminAsync(CancellationToken cancellationToken) =>
@@ -28,7 +31,10 @@ public sealed class AchievementRepository(MarseiliaDbContext db) : IAchievementR
                 a.Id, a.Slug, a.NameAr, a.NameEn, a.Kind, a.LocationLineAr, a.DescriptionAr,
                 a.SourceUrl, a.ImageUrl, a.ImageRightsNote, a.SortOrder, a.IsPublished,
                 a.VerificationStatus.ToCode(), a.LastVerifiedAtUtc, a.UpdatedAtUtc,
-                Convert.ToBase64String(a.RowVersion)))
+                Convert.ToBase64String(a.RowVersion), a.ProjectId,
+                a.ProjectId == null
+                    ? null
+                    : db.Projects.Where(p => p.Id == a.ProjectId).Select(p => p.NameAr).FirstOrDefault()))
             .ToListAsync(cancellationToken);
 
     public Task<AchievementAdminRow?> GetForAdminAsync(int id, CancellationToken cancellationToken) =>
@@ -38,7 +44,10 @@ public sealed class AchievementRepository(MarseiliaDbContext db) : IAchievementR
                 a.Id, a.Slug, a.NameAr, a.NameEn, a.Kind, a.LocationLineAr, a.DescriptionAr,
                 a.SourceUrl, a.ImageUrl, a.ImageRightsNote, a.SortOrder, a.IsPublished,
                 a.VerificationStatus.ToCode(), a.LastVerifiedAtUtc, a.UpdatedAtUtc,
-                Convert.ToBase64String(a.RowVersion)))
+                Convert.ToBase64String(a.RowVersion), a.ProjectId,
+                a.ProjectId == null
+                    ? null
+                    : db.Projects.Where(p => p.Id == a.ProjectId).Select(p => p.NameAr).FirstOrDefault()))
             .FirstOrDefaultAsync(cancellationToken);
 
     public Task<Achievement?> GetForUpdateAsync(int id, CancellationToken cancellationToken) =>
