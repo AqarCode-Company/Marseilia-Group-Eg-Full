@@ -67,6 +67,7 @@ public static class DependencyInjection
         services.AddScoped<IContentBlockRepository, ContentBlockRepository>();
         services.AddScoped<IIdentityRepository, IdentityRepository>();
         services.AddScoped<IReferenceDataRepository, ReferenceDataRepository>();
+        services.AddScoped<IBranchRepository, BranchRepository>();
 
         services.AddScoped<IPropertyReadModel, PropertyReadModel>();
         services.AddScoped<IReferenceDataReadModel, ReferenceDataReadModel>();

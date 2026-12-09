@@ -1,20 +1,25 @@
 
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteBootstrapStore, I18nService } from '@marseilia/content';
+import { BranchRow, BranchesApiService } from '@marseilia/data-access';
 import { WhatsAppButtonComponent } from '@marseilia/ui';
 import { formatEgyptianPhone } from '@marseilia/util';
+import { BranchListComponent } from './branch-list.component';
 
 @Component({
   selector: 'marseilia-contact',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, WhatsAppButtonComponent],
+  imports: [RouterLink, WhatsAppButtonComponent, BranchListComponent],
   template: `
     <section class="container-page grid grid-gap section lg:grid-cols-2">
       <div class="space-y-5">
         <div>
           <h1 class="font-display text-3xl font-bold text-ink-900">{{ i18n.t('تواصل معنا') }}</h1>
           <div class="mt-2 max-w-prose text-ink-600 [&_p]:m-0" [innerHTML]="note()"></div>
+          @if (relation()) {
+            <p class="mt-2 inline-block rounded-sm bg-ink-100 px-2 py-1 text-xs font-semibold text-ink-700">{{ relation() }}</p>
+          }
         </div>
 
         <dl class="card divide-y divide-ink-200 text-sm">
@@ -109,6 +114,18 @@ import { formatEgyptianPhone } from '@marseilia/util';
         </div>
       </div>
     </section>
+
+    @if (branches().length) {
+      <section class="container-page mt-12 space-y-4">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-ink-900">{{ i18n.t('فروع المجموعة') }}</h2>
+          <p class="mt-1 max-w-prose text-sm text-ink-600">
+            {{ i18n.t('فروع مجموعة مرسيليا زي ما هي منشورة على موقعها الرسمي. دي فروع المجموعة، والمكتب اللي فوق هو اللي بيخدم العملاء هنا.') }}
+          </p>
+        </div>
+        <marseilia-branch-list [branches]="branches()" />
+      </section>
+    }
   `,
 })
 export class ContactPage {
@@ -139,6 +156,22 @@ export class ContactPage {
     );
   };
 
+  /** The group's published offices, which are not this office. */
+  readonly branches = signal<readonly BranchRow[]>([]);
+
+  readonly relation = () => this.store.relation();
+
   readonly mapsUrl = () => `https://www.google.com/maps/search/?api=1&query=${this.lat()},${this.lng()}`;
   readonly osmUrl = () => `https://www.openstreetmap.org/?mlat=${this.lat()}&mlon=${this.lng()}#map=17/${this.lat()}/${this.lng()}`;
+
+  constructor() {
+    // A directory that fails to load must not take the contact page with it: the office's own
+    // number and address are the reason someone opens this page.
+    this.branchesApi.list().subscribe({
+      next: (rows) => this.branches.set(rows),
+      error: () => this.branches.set([]),
+    });
+  }
+
+  private readonly branchesApi = inject(BranchesApiService);
 }

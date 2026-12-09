@@ -188,6 +188,26 @@ BEGIN
      (@city, 'district', N'المشحمة',              N'El Mashhama',             'Observed', SYSUTCDATETIME(), SYSUTCDATETIME());
 END;
 
+/* The five offices the group publishes on its own contact page
+   (https://marseilia.com/ar/contact-us/, read 2026-12-09). Only what that page publishes is
+   stored: Jeddah has map coordinates and no street address and no telephone, so those columns
+   stay null rather than being filled with something plausible. The office this site belongs to is
+   deliberately not one of these rows: it is not one of the group's five, its details live in the
+   contact.* settings, and the contact page labels it with identity.marseiliaRelation.
+
+   Guarded per slug, so a row the owner has edited in the dashboard is never replaced. */
+INSERT INTO dbo.Branches (Slug, Kind, NameAr, NameEn, AddressAr, AddressEn, Phone, PhoneAlt, PhoneAlt2, Fax, Mobile, Latitude, Longitude, SourceUrl, LastVerifiedAtUtc, VerificationStatus, SortOrder, IsPublished, CreatedAtUtc, UpdatedAtUtc)
+SELECT v.Slug, N'corporate', v.NameAr, v.NameEn, v.AddressAr, v.AddressEn, v.Phone, v.PhoneAlt, v.PhoneAlt2, v.Fax, v.Mobile, v.Latitude, v.Longitude,
+       N'https://marseilia.com/ar/contact-us/', SYSUTCDATETIME(), N'Confirmed', v.SortOrder, 1, SYSUTCDATETIME(), SYSUTCDATETIME()
+  FROM (VALUES
+        ('alexandria', N'الإسكندرية (الفرع الرئيسي)', N'Alexandria (head office)', N'17 شارع سوريا، فوق البنك التجاري الدولي (CIB)، رشدي، الإسكندرية', N'17 Syria St, above the Commercial International Bank (CIB), Rushdy, Alexandria', N'03 5414202', N'03 5414203', N'03 5414204', N'03 5414205', N'01001772467', NULL, NULL, 10),
+        ('nasr-city', N'مصر الجديدة', N'Heliopolis', N'154 شارع العروبة، مصر الجديدة', N'154 El Oroba St, Heliopolis', N'02 24199213', N'02 24199215', NULL, NULL, N'01000074712', NULL, NULL, 20),
+        ('sheikh-zayed', N'الشيخ زايد', N'Sheikh Zayed', N'طريق وصلة دهشور، بيفرلي هيلز، ذا ستريب مول، متجر رقم F11', N'Dahshour link road, Beverly Hills, The Strip mall, unit F11', N'02 38863820', N'02 38863821', NULL, NULL, N'01061111137', NULL, NULL, 30),
+        ('tagamoa', N'التجمع', N'Tagamoa', N'76 شارع جامع الدول العربية، فوق المصرف المتحد', N'76 Gamea El Dol El Arabeya St, above the United Bank', N'02 33365102', N'02 33352198', NULL, NULL, N'01002590278', NULL, NULL, 40),
+        ('jeddah', N'المملكة العربية السعودية - جدة', N'Saudi Arabia - Jeddah', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 21.521561, 39.156177, 50)
+       ) AS v (Slug, NameAr, NameEn, AddressAr, AddressEn, Phone, PhoneAlt, PhoneAlt2, Fax, Mobile, Latitude, Longitude, SortOrder)
+ WHERE NOT EXISTS (SELECT 1 FROM dbo.Branches b WHERE b.Slug = v.Slug);
+
 IF NOT EXISTS (SELECT 1 FROM dbo.SiteSettings)
 INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr, UpdatedAtUtc) VALUES
  ('identity.status',              'identity', N'Probable',           'string',  1, 'Probable',   N'حالة تأكيد هوية الشركة', SYSUTCDATETIME()),

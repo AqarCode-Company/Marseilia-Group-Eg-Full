@@ -1,5 +1,6 @@
 using Marseilia.Application.Common.Ports;
 using Marseilia.Domain.Auditing;
+using Marseilia.Domain.Branches;
 using Marseilia.Domain.Content;
 using Marseilia.Domain.Crm;
 using Marseilia.Domain.Identity;
@@ -30,6 +31,8 @@ public sealed class MarseiliaDbContext(DbContextOptions<MarseiliaDbContext> opti
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     public DbSet<Agent> Agents => Set<Agent>();
+
+    public DbSet<Branch> Branches => Set<Branch>();
 
     public DbSet<Location> Locations => Set<Location>();
 

@@ -123,6 +123,108 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                     b.ToTable("OutboxMessages", (string)null);
                 });
 
+            modelBuilder.Entity("Marseilia.Domain.Branches.Branch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AddressAr")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("AddressEn")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Fax")
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<bool>("IsPublished")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("corporate");
+
+                    b.Property<DateTime?>("LastVerifiedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<string>("Mobile")
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("PhoneAlt")
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("PhoneAlt2")
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("varchar(60)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceUrl")
+                        .HasColumnType("varchar(400)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("VerificationStatus")
+                        .IsRequired()
+                        .HasColumnType("varchar(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_Branches_Slug");
+
+                    b.ToTable("Branches", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Branches_Kind", "[Kind] IN ('corporate','own_office')");
+
+                            t.HasCheckConstraint("CK_Branches_LatLng", "([Latitude] IS NULL AND [Longitude] IS NULL) OR ([Latitude] IS NOT NULL AND [Longitude] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Branches_Verif", "[VerificationStatus] IN ('Confirmed','Probable','Unverified','NotPublished')");
+                        });
+                });
+
             modelBuilder.Entity("Marseilia.Domain.Content.ContentBlock", b =>
                 {
                     b.Property<int>("Id")
@@ -199,7 +301,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(true);
 
                     b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<int?>("UpdatedByUserId")
                         .HasColumnType("int");
