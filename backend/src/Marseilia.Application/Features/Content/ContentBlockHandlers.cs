@@ -1,4 +1,4 @@
-using Marseilia.Application.Common;
+﻿using Marseilia.Application.Common;
 using Marseilia.Application.Common.Ports;
 using Marseilia.Domain.Common;
 using Marseilia.Domain.Content;
@@ -75,6 +75,12 @@ public sealed class CreateContentBlockHandler(
                 Error.Validation("key", "اكتب الفقرة بالعربي الأول قبل النسخة الإنجليزي"));
         }
 
+        var codeRefusal = VerificationCodeCheck.Check(request.VerificationStatus);
+        if (codeRefusal is not null)
+        {
+            return Result<ContentBlockResponse>.Failure(codeRefusal);
+        }
+
         var block = new ContentBlock
         {
             BlockKey = key,
@@ -131,6 +137,12 @@ public sealed class UpdateContentBlockHandler(
         {
             return Result<ContentBlockResponse>.Failure(
                 Error.Validation("bodyHtml", "اكتب نص الفقرة بالعربي"));
+        }
+
+        var codeRefusal = VerificationCodeCheck.Check(request.VerificationStatus);
+        if (codeRefusal is not null)
+        {
+            return Result<ContentBlockResponse>.Failure(codeRefusal);
         }
 
         row.Title = string.IsNullOrWhiteSpace(request.Title) ? null : request.Title;

@@ -1,4 +1,4 @@
-using Marseilia.Application.Common;
+﻿using Marseilia.Application.Common;
 using Marseilia.Application.Common.Ports;
 using Marseilia.Domain.Branches;
 using Marseilia.Domain.Common;
@@ -66,6 +66,12 @@ public sealed class CreateBranchHandler(
                 Error.Duplicate($"الفرع {slug} موجود بالفعل"));
         }
 
+        var codeRefusal = VerificationCodeCheck.Check(request.VerificationStatus);
+        if (codeRefusal is not null)
+        {
+            return Result<BranchAdminResponse>.Failure(codeRefusal);
+        }
+
         var branch = new Branch
         {
             Slug = slug,
@@ -115,6 +121,12 @@ public sealed class UpdateBranchHandler(
         if (row is null)
         {
             return Result<BranchAdminResponse>.Failure(Error.NotFound());
+        }
+
+        var codeRefusal = VerificationCodeCheck.Check(request.VerificationStatus);
+        if (codeRefusal is not null)
+        {
+            return Result<BranchAdminResponse>.Failure(codeRefusal);
         }
 
         row.Kind = request.Kind;
