@@ -309,3 +309,63 @@
 /* Unlayered on purpose: the header bar must follow the theme even though its
    background is a translucent surface, which Tailwind resolves at build time. */
 .site-header { background-color: color-mix(in srgb, var(--color-ink-0) 95%, transparent); }
+
+/* ---- Scrollbars: one definition, both apps, light and dark ----
+   tokens.css is imported by the public site and the dashboard, so this block is the
+   only scrollbar style in the codebase. Thin, no arrow buttons anywhere (the webkit
+   button pseudo-element is removed and Firefox gets the same via scrollbar-width),
+   track in the surface colour, thumb in the brand gold with a hover state. It is
+   written on the universal selector so inner scroll areas - dashboard tables, modals,
+   dropdown panels - follow it too, not just the page. */
+:root {
+  --scrollbar-size: 10px;
+  --scrollbar-track: #F6F8F5;
+  --scrollbar-thumb: #CF9C54;
+  --scrollbar-thumb-hover: #B9873F;
+}
+:root[data-theme="dark"] {
+  --scrollbar-track: #1B1A19;
+  --scrollbar-thumb: #CF9C54;
+  --scrollbar-thumb-hover: #E0B36C;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-button:single-button,
+::-webkit-scrollbar-button:double-button,
+::-webkit-scrollbar-button:start,
+::-webkit-scrollbar-button:end {
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track-piece {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
