@@ -198,24 +198,56 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
             
             IF NOT EXISTS (SELECT 1 FROM dbo.SiteSettings)
             INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr) VALUES
-             ('identity.status',            'identity', N'Probable',          'string',  1, 'Probable',   N'حالة تأكيد هوية الشركة'),
-             ('identity.tradingNameAr',     'identity', N'مرسيليا',   'string',  1, 'Probable',   N'الاسم التجاري بالعربي'),
-             ('identity.tradingNameEn',     'identity', N'Marseilia Real Estate', 'string',  1, 'Probable',   N'الاسم التجاري بالإنجليزي'),
-             ('identity.legalName',         'identity', NULL,                 'string',  0, 'Unverified', N'الاسم القانوني، غير منشور'),
-             ('identity.marseiliaRelation', 'identity', N'مرسيليا جروب - فرع المحلة', 'string', 0, 'Confirmed', N'أكده صاحب النشاط؛ نوع العلاقة (فرع أو وكيل) محتاج تأكيد نهائي'),
-             ('contact.phoneMobile',        'contact',  N'01066675512',       'phone',   1, 'Probable',   N'موبايل البريف، منشور أيضًا لفرع مرسيليا'),
-             ('contact.phoneLandline',      'contact',  N'0402253301',        'phone',   1, 'Probable',   N'أرضي اللافتة'),
-             ('contact.whatsapp',           'contact',  NULL,                 'phone',   1, 'Unverified', N'رقم واتساب الرسمي'),
-             ('contact.addressAr',          'contact',  N'شارع شكري القواتلي، المحلة الكبرى، الغربية', 'string', 1, 'Confirmed', N'الشارع فقط، بدون رقم عقار'),
-             ('contact.lat',                'contact',  N'30.976935',         'number',  1, 'Confirmed',  N'إحداثيات اللافتة'),
-             ('contact.lng',                'contact',  N'31.1707868',        'number',  1, 'Confirmed',  N'إحداثيات اللافتة'),
-             ('contact.hours',              'contact',  NULL,                 'json',    1, 'Unverified', N'مواعيد العمل غير منشورة'),
-             ('brand.logoAssetId',          'flags',    NULL,                 'string',  1, 'Unverified', N'لا نستخدم اللوجو قبل إذن مكتوب'),
-             ('flags.identityConfirmed',    'flags',    N'false',              'boolean', 1, 'Confirmed',  N'مفتاح إخفاء كل ما هو غير مؤكد'),
-             ('flags.showPrices',           'flags',    N'false',              'boolean', 1, 'Confirmed',  N'السعر عند الطلب حتى يثبت العكس'),
-             ('flags.showProjects',         'flags',    N'false',              'boolean', 1, 'Confirmed',  N'المشاريع مخفية لحد تأكيد العلاقة'),
-             ('seo.siteName',               'seo',      N'مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء'),
-             ('seo.titleSuffix',            'seo',      N'| مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'لاحقة عنوان الصفحة');
+             ('identity.status',              'identity', N'Probable',           'string',  1, 'Probable',   N'حالة تأكيد هوية الشركة'),
+ ('identity.tradingNameAr',       'identity', N'مرسيليا',            'string',  1, 'Probable',   N'الاسم التجاري بالعربي'),
+ ('identity.tradingNameEn',       'identity', N'Marseilia Real Estate', 'string', 1, 'Probable',  N'الاسم التجاري بالإنجليزي'),
+ ('identity.groupNameAr',         'identity', N'مرسيليا جروب',       'string',  1, 'Confirmed',  N'اسم المجموعة الأم، من صفحة الفرع'),
+ ('identity.groupWebsite',        'identity', N'https://marseiliagp.com/', 'url', 1, 'Confirmed', N'الموقع الرسمي للمجموعة'),
+ ('identity.marseiliaRelation',   'identity', N'فرع المحلة الكبرى التابع لمرسيليا جروب', 'string', 1, 'Confirmed', N'أكده صاحب النشاط؛ نوع العلاقة (فرع أو وكيل) محتاج تأكيد نهائي'),
+ ('identity.servicesAr',          'identity', N'منتجعات سياحية، مراكز تجارية، ومشاريع سكنية', 'string', 1, 'Confirmed', N'وصف المجموعة لنشاطها كما هو منشور'),
+ ('identity.categoryAr',          'identity', N'مستشار عقارات',      'string',  1, 'Confirmed',  N'التصنيف المنشور على خرائط جوجل'),
+ ('identity.linkedProjectAr',     'identity', N'كمباوند المحلة جراند فيو', 'string', 1, 'Probable', N'المشروع الوحيد المرتبط بالمكتب، من صفحة المشروع وإعلان ٢٠١٩؛ محتاج تأكيد المالك'),
+ ('identity.legalName',           'identity', NULL,                  'string',  0, 'Unverified', N'الاسم القانوني، غير منشور'),
+ ('identity.altTradingNameAr',    'identity', N'الدلتا العقارية',    'string',  0, 'Probable',   N'اسم تجاري بديل محفوظ للإعدادات فقط، غير منشور على الموقع'),
+ ('contact.phoneMobile',          'contact',  N'01066675512',        'phone',   1, 'Confirmed',  N'موبايل البريف، منشور أيضًا لفرع مرسيليا'),
+ ('contact.phoneMobileAlt',       'contact',  N'01000006018',        'phone',   1, 'Confirmed',  N'موبايل ثانٍ منشور لفرع مرسيليا'),
+ ('contact.phoneMobileAlt2',      'contact',  N'01003227557',        'phone',   1, 'Confirmed',  N'موبايل ثالث منشور لفرع مرسيليا'),
+ ('contact.phoneLandline',        'contact',  N'0402253301',         'phone',   1, 'Confirmed',  N'أرضي اللافتة'),
+ ('contact.phoneLandlineAlt',     'contact',  N'0402230286',         'phone',   1, 'Confirmed',  N'أرضي ثانٍ على نفس القائمة'),
+ ('contact.hotline',              'contact',  N'19071',              'phone',   1, 'Confirmed',  N'الخط الساخن المنشور'),
+ ('contact.whatsapp',             'contact',  N'01066675512',        'phone',   1, 'Probable',   N'مفيش رقم واتساب منشور؛ بنستخدم الموبايل الأساسي لحد ما المالك يأكد'),
+ ('contact.email',                'contact',  N'M.mahalla@yahoo.com', 'string', 1, 'Confirmed',  N'بريد الفرع، مستخرج من مصدر الصفحة'),
+ ('contact.addressAr',            'contact',  N'شارع شكري القواتلي، المحلة الكبرى، الغربية', 'string', 1, 'Confirmed', N'الشارع والمدينة'),
+ ('contact.addressFull',          'contact',  N'١٠ شارع شكري القواتلي، الدور الأول، فوق البنك العربي الأفريقي الدولي، المحلة الكبرى', 'string', 1, 'Confirmed', N'عنوان الفرع الكامل كما هو منشور'),
+ ('contact.lat',                  'contact',  N'30.976935',          'number',  1, 'Confirmed',  N'إحداثيات اللافتة'),
+ ('contact.lng',                  'contact',  N'31.1707868',         'number',  1, 'Confirmed',  N'إحداثيات اللافتة'),
+ ('contact.plusCode',             'contact',  N'X5GC+Q8F',           'string',  1, 'Confirmed',  N'بلس كود من خرائط جوجل'),
+ ('contact.hours',                'contact',  N'الأحد – الخميس، ١٠:٠٠ ص – ٧:٠٠ م', 'string', 1, 'Confirmed', N'مواعيد الفرع المنشورة'),
+ ('brand.logoAssetId',            'flags',    NULL,                  'string',  1, 'Unverified', N'لا نستخدم اللوجو قبل إذن مكتوب'),
+ ('flags.identityConfirmed',      'flags',    N'false',              'boolean', 1, 'Confirmed',  N'مفتاح إخفاء كل ما هو غير مؤكد'),
+ ('flags.showPrices',             'flags',    N'false',              'boolean', 1, 'Confirmed',  N'السعر عند الطلب حتى يثبت العكس'),
+ ('flags.showProjects',           'flags',    N'false',              'boolean', 1, 'Confirmed',  N'المشاريع مخفية لحد تأكيد العلاقة'),
+ ('media.heroImageUrl',           'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة الهيرو: فاضي يعني السطح البراندي المرسوم من التوكنز'),
+ ('media.heroImageAlt',           'media',    NULL,                  'string',  1, 'Confirmed',  N'نص بديل لصورة الهيرو'),
+ ('media.aboutImageUrl',          'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة صفحة عن مرسيليا'),
+ ('media.ogImageUrl',             'media',    NULL,                  'string',  1, 'Confirmed',  N'صورة المشاركة على السوشيال (١٢٠٠×٦٣٠)'),
+ ('seo.siteName',                 'seo',      N'مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء'),
+ ('seo.titleSuffix',              'seo',      N'| مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'لاحقة عنوان الصفحة');
+
+IF NOT EXISTS (SELECT 1 FROM dbo.ContentBlocks)
+INSERT INTO dbo.ContentBlocks (BlockKey, Locale, Title, BodyHtml, IsPublished, VerificationStatus, UpdatedAtUtc) VALUES
+ ('about.intro', 'ar', N'عن مرسيليا',
+  N'<p>مرسيليا فرع المحلة الكبرى من مرسيليا جروب، ومكتبنا في شارع شكري القواتلي فوق البنك العربي الأفريقي الدولي. بنشتغل في بيع وتأجير الشقق والفيلات والمحلات داخل المحلة الكبرى.</p><p>المجموعة نشاطها منتجعات سياحية ومراكز تجارية ومشاريع سكنية، والفرع بيغطي سوق المحلة. كل عقار على الموقع له كود مرجعي، والسعر إما مكتوب أو مكتوب إنه عند الطلب.</p>',
+  1, 'Probable', SYSUTCDATETIME()),
+ ('home.hero', 'ar', N'عقار تعرفه، بسعر مكتوب، وكود تقدر ترجعله.',
+  N'<p>شقق وفيلات ومحلات للبيع والإيجار في المحلة الكبرى، من فرع مرسيليا. كل عقار بكود مرجعي، وكل سعر مكتوب أو مكتوب إنه عند الطلب.</p>',
+  1, 'Probable', SYSUTCDATETIME()),
+ ('services.intro', 'ar', N'خدماتنا',
+  N'<p>بيع وتأجير ووساطة عقارية داخل المحلة الكبرى، وتقييم مبدئي للسعر، ومتابعة من أول معاينة لحد التسليم.</p>',
+  1, 'Probable', SYSUTCDATETIME()),
+ ('contact.note', 'ar', NULL,
+  N'<p>المكالمة أسرع من الفورم لو مستعجل. المكتب مفتوح من الأحد للخميس، ١٠ الصبح لـ٧ بالليل.</p>',
+  1, 'Probable', SYSUTCDATETIME());
             
             IF NOT EXISTS (SELECT 1 FROM dbo.NumberSequences)
             INSERT INTO dbo.NumberSequences (Name, NextValue) VALUES ('property_reference', 1001), ('inquiry_reference', 1);
@@ -230,6 +262,7 @@ DROP VIEW IF EXISTS dbo.vw_PublicProperties;
 DROP TRIGGER IF EXISTS dbo.TR_Tasks_SyncLeadNextAction;
 DROP TRIGGER IF EXISTS dbo.TR_Properties_BlockHardDelete;
 
+DELETE FROM dbo.ContentBlocks;
 DELETE FROM dbo.SiteSettings;
 DELETE FROM dbo.NumberSequences;
 DELETE FROM dbo.LeadSources;

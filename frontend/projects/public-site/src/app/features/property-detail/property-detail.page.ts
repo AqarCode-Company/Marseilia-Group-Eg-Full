@@ -134,7 +134,7 @@ export class PropertyDetailPage {
   readonly floorLabel = computed(() => formatFloor(this.property()?.floor));
   readonly rentLabel = computed(() => formatRentPeriod(this.property()?.rentPeriod));
   readonly typeLabel = computed(() => this.property()?.propertyType ?? '');
-  readonly whatsapp = computed(() => this.store.contact()?.whatsapp ?? this.store.phone());
+  readonly whatsapp = computed(() => this.store.contact()?.whatsApp ?? this.store.phone());
   readonly whatsappMessage = computed(() => {
     const p = this.property();
     return p ? `السلام عليكم، مهتم بالعقار كود ${p.referenceCode} (${p.titleAr}).` : 'السلام عليكم.';

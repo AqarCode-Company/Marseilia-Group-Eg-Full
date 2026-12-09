@@ -1,41 +1,116 @@
-/* Marseilia Real Estate - design tokens (Tailwind v4, CSS-first)
+/* Marseilia - design tokens (Tailwind v4, CSS-first)
    Single source of truth for colour, type, radius, shadow and spacing.
-   Brand green #00A549 and brand black #1B1C19 are sampled from the logo on the
-   Google Maps listing (research brand_assets.csv A-01, A-02). Nothing else here is brand. */
+
+   Palette sampled from the group's own site, https://marseiliagp.com (2026-12-09):
+     charcoal #3D3832 (dark bands, text), gold #CF9C54 (accents, outlines),
+     white #FFFFFF and warm paper #FAF8F5 (surfaces).
+   The Delta green that came from the map listing is gone: it belongs to the other
+   sign on the same street. */
 
 @import "tailwindcss";
-/* Optional legacy config: content globs and plugins only, tokens stay in this file. */
 @config "./tailwind.config.js";
 
+/* ---------- self-hosted Arabic type (no CDN, no system fallback) ---------- */
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/cairo-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/cairo-arabic-700-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/cairo-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
 @theme {
-  /* ---------- brand green scale (500 = sampled logo green) */
-  --color-brand-50: #F2FAF6;
-  --color-brand-100: #E6F6ED;
-  --color-brand-200: #CCEDDB;
-  --color-brand-300: #A6E0BF;
-  --color-brand-400: #73CE9B;
-  --color-brand-500: #00A549;
-  --color-brand-600: #009140;
-  --color-brand-700: #007735;
-  --color-brand-800: #00602A;
-  --color-brand-900: #004920;
-  --color-brand-950: #003216;
-  /* ---------- ink / neutral scale (900 = sampled logo black) */
+  /* ---------- brand: warm charcoal, 800 is the sampled #3D3832 */
+  --color-brand-50: #F7F5F2;
+  --color-brand-100: #EFEAE3;
+  --color-brand-200: #DED5C8;
+  --color-brand-300: #C6B9A6;
+  --color-brand-400: #A6977F;
+  --color-brand-500: #857763;
+  --color-brand-600: #655A4B;
+  --color-brand-700: #4E453A;
+  --color-brand-800: #3D3832;
+  --color-brand-900: #2B2723;
+  --color-brand-950: #1B1916;
+
+  /* ---------- accent: gold, 500 is the sampled #CF9C54, 700 is the accessible text shade */
+  --color-accent-50: #FBF6EC;
+  --color-accent-100: #F6EAD4;
+  --color-accent-200: #EED8AC;
+  --color-accent-300: #E3C17F;
+  --color-accent-400: #D9AE63;
+  --color-accent-500: #CF9C54;
+  --color-accent-600: #B8843E;
+  --color-accent-700: #8A6430;
+  --color-accent-800: #6A4C22;
+  --color-accent-900: #4A3517;
+
+  /* ---------- warm neutral scale for text, borders and paper surfaces */
   --color-ink-0: #FFFFFF;
-  --color-ink-50: #F7F7F6;
-  --color-ink-100: #EFEFED;
-  --color-ink-200: #E2E2DF;
-  --color-ink-300: #C9C9C5;
-  --color-ink-400: #A3A39E;
-  --color-ink-500: #7C7C77;
-  --color-ink-600: #5E5E59;
-  --color-ink-700: #454542;
-  --color-ink-800: #2E2E2B;
-  --color-ink-900: #1B1C19;
-  --color-ink-950: #0F100E;
-  /* ---------- functional colours (UI only, not brand) */
-  --color-success-600: #067647;
-  --color-success-50:  #ECFDF3;
+  --color-ink-50: #FAF8F5;
+  --color-ink-100: #F2EEE8;
+  --color-ink-200: #E5DFD5;
+  --color-ink-300: #CFC7BA;
+  --color-ink-400: #A9A093;
+  --color-ink-500: #7E7568;
+  --color-ink-600: #60584C;
+  --color-ink-700: #4A443B;
+  --color-ink-800: #3D3832;
+  --color-ink-900: #2B2723;
+  --color-ink-950: #1A1714;
+
+  /* ---------- functional colours (UI only, never brand) */
+  --color-success-600: #1F7A4D;
+  --color-success-50:  #ECF7F0;
   --color-warning-700: #8A5A00;
   --color-warning-50:  #FFF8E6;
   --color-danger-700:  #B42318;
@@ -43,49 +118,48 @@
   --color-info-700:    #0B5CAD;
   --color-info-50:     #EFF6FF;
 
-  /* ---------- typography */
-  --font-display: "Rubik", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans Arabic", "Rubik", system-ui, sans-serif;
+  /* ---------- typography: Cairo display, IBM Plex Sans Arabic body */
+  --font-display: "Cairo", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Cairo", "Segoe UI", system-ui, sans-serif;
   --font-numeric: "IBM Plex Sans Arabic", ui-monospace, monospace;
 
   /* Arabic needs more leading than Latin at the same size. */
-  --text-xs: 0.8125rem;   --text-xs--line-height: 1.6;
-  --text-sm: 0.875rem;    --text-sm--line-height: 1.7;
-  --text-base: 1rem;      --text-base--line-height: 1.8;
-  --text-lg: 1.125rem;    --text-lg--line-height: 1.75;
-  --text-xl: 1.25rem;     --text-xl--line-height: 1.6;
-  --text-2xl: 1.5rem;     --text-2xl--line-height: 1.45;
-  --text-3xl: 1.875rem;   --text-3xl--line-height: 1.35;
-  --text-4xl: 2.25rem;    --text-4xl--line-height: 1.3;
-  --text-5xl: 3rem;       --text-5xl--line-height: 1.2;
-  --text-6xl: 3.75rem;    --text-6xl--line-height: 1.15;
+  --text-xs: 0.8125rem;   --text-xs--line-height: 1.65;
+  --text-sm: 0.875rem;    --text-sm--line-height: 1.75;
+  --text-base: 1rem;      --text-base--line-height: 1.85;
+  --text-lg: 1.125rem;    --text-lg--line-height: 1.8;
+  --text-xl: 1.25rem;     --text-xl--line-height: 1.65;
+  --text-2xl: 1.5rem;     --text-2xl--line-height: 1.5;
+  --text-3xl: 1.875rem;   --text-3xl--line-height: 1.4;
+  --text-4xl: 2.25rem;    --text-4xl--line-height: 1.35;
+  --text-5xl: 3rem;       --text-5xl--line-height: 1.25;
+  --text-6xl: 3.75rem;    --text-6xl--line-height: 1.2;
 
-  /* ---------- radii: the rounded look */
-  --radius-xs: 0.375rem;  /* 6px  chips, tags */
-  --radius-sm: 0.5rem;    /* 8px  inputs, small buttons */
-  --radius-md: 0.75rem;   /* 12px default control radius */
-  --radius-lg: 1rem;      /* 16px cards */
-  --radius-xl: 1.25rem;   /* 20px panels, modals */
-  --radius-2xl: 1.5rem;   /* 24px hero blocks, image frames */
-  --radius-3xl: 2rem;     /* 32px large surfaces */
-  --radius-pill: 999px;   /* filter chips, avatars, badges */
+  /* ---------- radii: the group site is square, 4-8px, not pill-shaped */
+  --radius-xs: 0.125rem;  /* 2px  hairlines, frames */
+  --radius-sm: 0.25rem;   /* 4px  inputs, buttons */
+  --radius-md: 0.375rem;  /* 6px  default control */
+  --radius-lg: 0.5rem;    /* 8px  cards */
+  --radius-xl: 0.75rem;   /* 12px panels */
+  --radius-2xl: 1rem;     /* 16px large surfaces */
+  --radius-3xl: 1.25rem;
+  --radius-pill: 999px;   /* chips, badges only */
 
-  /* ---------- shadows: low contrast, one light source */
-  --shadow-xs: 0 1px 2px rgba(27,28,25,.06);
-  --shadow-sm: 0 1px 3px rgba(27,28,25,.08), 0 1px 2px rgba(27,28,25,.04);
-  --shadow-md: 0 4px 12px -2px rgba(27,28,25,.10), 0 2px 4px -2px rgba(27,28,25,.06);
-  --shadow-lg: 0 12px 32px -12px rgba(27,28,25,.18), 0 4px 8px -4px rgba(27,28,25,.08);
-  --shadow-xl: 0 24px 48px -16px rgba(27,28,25,.22);
-  --shadow-focus: 0 0 0 3px rgba(0,165,73,.35);
+  /* ---------- shadows: warm, low contrast, one light source */
+  --shadow-xs: 0 1px 2px rgba(61,56,50,.06);
+  --shadow-sm: 0 1px 3px rgba(61,56,50,.08), 0 1px 2px rgba(61,56,50,.04);
+  --shadow-md: 0 4px 12px -2px rgba(61,56,50,.10), 0 2px 4px -2px rgba(61,56,50,.06);
+  --shadow-lg: 0 12px 32px -12px rgba(61,56,50,.18), 0 4px 8px -4px rgba(61,56,50,.08);
+  --shadow-xl: 0 24px 48px -16px rgba(61,56,50,.22);
+  --shadow-focus: 0 0 0 3px rgba(207,156,84,.40);
 
   /* ---------- layout */
   --spacing: 0.25rem;
-  --container-page: 78rem;   /* 1248px content width */
+  --container-page: 78rem;
   --container-prose: 44rem;
   --ease-out-soft: cubic-bezier(.22,.61,.36,1);
 }
 
-/* ---------- base layer ---------- */
 @layer base {
   :root { color-scheme: light; }
   html { -webkit-text-size-adjust: 100%; }
@@ -95,27 +169,58 @@
     color: var(--color-ink-900);
     font-family: var(--font-sans);
     font-size: var(--text-base);
-    line-height: 1.8;
+    line-height: 1.85;
     text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
-  /* Latin words inside Arabic text keep their own direction. */
+  /* Arabic has no case and no italics: weight and spacing carry emphasis instead. */
+  h1 { line-height: 1.35; }
+  h2 { line-height: 1.4; }
   .ltr-inline, bdi, .numeric { direction: ltr; unicode-bidi: isolate; }
   .numeric { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
-  :focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 2px; }
-  ::selection { background: var(--color-brand-200); color: var(--color-ink-900); }
+  :focus-visible { outline: 2px solid var(--color-accent-600); outline-offset: 2px; }
+  ::selection { background: var(--color-accent-200); color: var(--color-ink-900); }
 }
 
-/* ---------- component classes (used by both apps) ----------
-   Tailwind v4 refuses to @apply a class declared in @layer components, so the
-   shared button base is registered as a custom utility instead. One definition,
-   every variant applies it. */
+/* ---------- brand surfaces: the hero and image placeholders ----------
+   No licensed photography exists yet, so the dark panels are a designed surface:
+   charcoal, a gold lattice drawn in gradients, and a hairline frame. */
+@utility brand-pattern {
+  background-color: var(--color-brand-800);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(207,156,84,.22) 1.1px, transparent 1.1px),
+    linear-gradient(160deg, rgba(207,156,84,.07), rgba(61,56,50,0) 60%);
+  background-size: 26px 26px, 100% 100%;
+}
+
+@utility brand-pattern-light {
+  background-color: var(--color-brand-100);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(138,100,48,.25) 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+@layer components {
+  /* A hairline frame inset from the edge, the way the group site frames its hero. */
+  .frame-gold { position: relative; }
+  .frame-gold::after {
+    content: "";
+    position: absolute;
+    inset: 0.875rem;
+    border: 1px solid rgba(207,156,84,.55);
+    pointer-events: none;
+    border-radius: var(--radius-xs);
+  }
+  .rule-gold { border-color: var(--color-accent-500); }
+}
+
+/* ---------- component classes (used by both apps) ---------- */
 @utility btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   padding-inline: 1.25rem;
   min-height: 2.75rem;
   font-size: var(--text-sm);
@@ -124,16 +229,20 @@
 }
 
 @layer components {
-  .btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900 disabled:opacity-50 disabled:pointer-events-none; }
-  .btn-secondary { @apply btn bg-white text-ink-900 ring-1 ring-inset ring-ink-200 hover:bg-ink-50 disabled:opacity-50; }
+  /* charcoal on white: 11.6:1 */
+  .btn-primary { @apply btn bg-brand-800 text-white hover:bg-brand-900 active:bg-brand-950 disabled:opacity-50 disabled:pointer-events-none; }
+  /* gold with charcoal text: 4.72:1, the site's accent call to action */
+  .btn-accent { @apply btn bg-accent-500 text-brand-900 hover:bg-accent-400 active:bg-accent-600 disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-secondary { @apply btn bg-white text-ink-900 ring-1 ring-inset ring-ink-300 hover:bg-ink-100 disabled:opacity-50; }
   .btn-ghost { @apply btn text-ink-700 hover:bg-ink-100; }
-  .btn-whatsapp { @apply btn bg-[#25D366] text-ink-900 hover:bg-[#1FBF5B] active:bg-[#1AAE52]; }
-  .field { @apply w-full rounded-sm bg-white px-4 py-3 text-base text-ink-900 ring-1 ring-inset ring-ink-300 placeholder:text-ink-500 focus:ring-2 focus:ring-brand-600 focus:outline-none; }
+  .btn-whatsapp { @apply btn bg-brand-800 text-white hover:bg-brand-900 active:bg-brand-950; }
+  .field { @apply w-full rounded-sm bg-white px-4 py-3 text-base text-ink-900 ring-1 ring-inset ring-ink-300 placeholder:text-ink-500 focus:ring-2 focus:ring-accent-600 focus:outline-none; }
   .label { @apply mb-2 block text-sm font-medium text-ink-700; }
-  .card { @apply rounded-lg bg-white shadow-sm ring-1 ring-ink-100; }
+  .card { @apply rounded-lg bg-white shadow-sm ring-1 ring-ink-200; }
   .card-hover { @apply transition-shadow duration-200 hover:shadow-lg; }
   .chip { @apply inline-flex items-center gap-1.5 rounded-pill bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700; }
-  .chip-active { @apply bg-brand-700 text-white; }
+  .chip-active { @apply bg-brand-800 text-white; }
   .badge { @apply inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-semibold; }
+  .eyebrow { @apply text-xs font-semibold tracking-[0.18em] text-accent-700; }
   .container-page { @apply mx-auto w-full max-w-[78rem] px-4 sm:px-6 lg:px-8; }
 }

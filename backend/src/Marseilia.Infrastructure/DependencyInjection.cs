@@ -63,6 +63,7 @@ public static class DependencyInjection
         services.AddScoped<IInquiryRepository, InquiryRepository>();
         services.AddScoped<ICrmWriteRepository, CrmWriteRepository>();
         services.AddScoped<ISiteSettingsRepository, SiteSettingsRepository>();
+        services.AddScoped<ISiteContentRepository, SiteContentRepository>();
         services.AddScoped<IIdentityRepository, IdentityRepository>();
         services.AddScoped<IReferenceDataRepository, ReferenceDataRepository>();
 

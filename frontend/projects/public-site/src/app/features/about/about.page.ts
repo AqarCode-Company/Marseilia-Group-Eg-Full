@@ -1,3 +1,4 @@
+
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteBootstrapStore } from '@marseilia/content';
@@ -8,32 +9,72 @@ import { VerificationBadgeComponent } from '@marseilia/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, VerificationBadgeComponent],
   template: `
-    <section class="container-page max-w-prose py-12">
-      <h1 class="font-display text-3xl font-bold text-ink-900">عن مرسيليا</h1>
+    <section class="container-page py-12">
+      <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+        <div>
+          <h1 class="font-display text-3xl font-bold text-ink-900">{{ title() }}</h1>
+          <div class="mt-4 space-y-4 text-ink-700 [&_p]:m-0" [innerHTML]="intro()"></div>
 
-      <div class="mt-6 space-y-4 text-ink-700">
-        <p>
-          مرسيليا مكتب عقاري بيشتغل في المحلة الكبرى. طريقة الشغل بسيطة: كل عقار له كود مرجعي، والسعر إما مكتوب
-          أو مكتوب إنه عند الطلب، والمكالمة بترجع في نفس يوم العمل.
-        </p>
-        <p>
-          بنشتغل على الشارع اللي إحنا عارفينه كويس: شكري القواتلي، الإنتاج، المأمون، والشيخ محمد سلمى.
-          وبنقول بصراحة لو حاجة مش في إيدينا.
-        </p>
-      </div>
-
-      <div class="card mt-8 space-y-3 p-6">
-        <div class="flex items-center gap-2">
-          <h2 class="text-lg font-semibold text-ink-900">حالة البيانات</h2>
-          <marseilia-verification-badge [status]="status()" />
+          <dl class="card mt-8 grid gap-0 divide-y divide-ink-200 text-sm">
+            @if (relation()) {
+              <div class="flex flex-wrap items-center justify-between gap-2 p-4">
+                <dt class="text-ink-600">العلاقة بالمجموعة</dt>
+                <dd class="font-semibold text-ink-900">{{ relation() }}</dd>
+              </div>
+            }
+            @if (category()) {
+              <div class="flex flex-wrap items-center justify-between gap-2 p-4">
+                <dt class="text-ink-600">التصنيف</dt>
+                <dd class="font-semibold text-ink-900">{{ category() }}</dd>
+              </div>
+            }
+            @if (services()) {
+              <div class="flex flex-wrap items-center justify-between gap-2 p-4">
+                <dt class="text-ink-600">نشاط المجموعة</dt>
+                <dd class="max-w-sm text-end font-semibold text-ink-900">{{ services() }}</dd>
+              </div>
+            }
+            @if (linkedProject()) {
+              <div class="flex flex-wrap items-center justify-between gap-2 p-4">
+                <dt class="text-ink-600">المشروع المرتبط</dt>
+                <dd class="font-semibold text-ink-900">{{ linkedProject() }}</dd>
+              </div>
+            }
+            @if (groupWebsite()) {
+              <div class="flex flex-wrap items-center justify-between gap-2 p-4">
+                <dt class="text-ink-600">موقع المجموعة</dt>
+                <dd>
+                  <a [href]="groupWebsite()" target="_blank" rel="noopener" class="font-semibold text-accent-700 hover:underline">
+                    <bdi>marseiliagp.com</bdi>
+                  </a>
+                </dd>
+              </div>
+            }
+          </dl>
         </div>
-        <p class="text-sm text-ink-600">
-          بيانات الشركة على الموقع متطابقة من أكتر من مصدر عام، وفي انتظار تأكيد المالك. عشان كده مش بننشر
-          أسماء مشاريع أو أرقام واتساب أو مواعيد عمل غير مؤكدة.
-        </p>
-        <p class="text-sm text-ink-600">
-          لو أنت المالك وعايز تصحح أي بيانات، <a routerLink="/contact" class="underline">كلمنا</a>.
-        </p>
+
+        <div class="space-y-4">
+          @if (aboutImage()) {
+            <img [src]="aboutImage()!" alt="مرسيليا المحلة الكبرى" class="w-full rounded-lg object-cover" />
+          } @else {
+            <div class="brand-pattern frame-gold relative flex aspect-[4/3] flex-col justify-end p-6">
+              <p class="eyebrow text-accent-300">مرسيليا · المحلة الكبرى</p>
+              <p class="mt-2 font-display text-2xl font-bold text-white">فرع المحلة الكبرى</p>
+              <p class="mt-1 text-sm text-ink-200">شارع شكري القواتلي، فوق البنك العربي الأفريقي الدولي</p>
+            </div>
+          }
+
+          <div class="card space-y-2 p-5 text-sm text-ink-600">
+            <div class="flex items-center gap-2">
+              <p class="font-semibold text-ink-900">حالة البيانات</p>
+              <marseilia-verification-badge [status]="status()" />
+            </div>
+            <p>
+              بيانات التواصل من مصادر عامة، وفي انتظار تأكيد المالك على الأرقام والمواعيد.
+              <a routerLink="/contact" class="text-accent-700 underline">كلمنا للتصحيح</a>.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   `,
@@ -41,4 +82,14 @@ import { VerificationBadgeComponent } from '@marseilia/ui';
 export class AboutPage {
   private readonly store = inject(SiteBootstrapStore);
   readonly status = () => this.store.identity()?.verificationStatus ?? 'Probable';
+  readonly relation = this.store.relation;
+  readonly services = this.store.services;
+  readonly category = () => this.store.identity()?.categoryAr ?? null;
+  readonly linkedProject = this.store.linkedProject;
+  readonly groupWebsite = this.store.groupWebsite;
+  readonly aboutImage = () => this.store.media()?.aboutImageUrl ?? null;
+  readonly title = () => this.store.blockTitle('about.intro') ?? 'عن مرسيليا';
+  readonly intro = () =>
+    this.store.block('about.intro') ??
+    '<p>مرسيليا فرع المحلة الكبرى من مرسيليا جروب. بنشتغل في بيع وتأجير الشقق والفيلات والمحلات داخل المحلة الكبرى.</p>';
 }

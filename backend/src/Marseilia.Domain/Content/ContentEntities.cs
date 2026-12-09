@@ -44,6 +44,28 @@ public sealed class SiteSetting
         public const string ShowProjects = "flags.showProjects";
         public const string SiteName = "seo.siteName";
         public const string SiteTitleSuffix = "seo.titleSuffix";
+
+        // Group and branch facts taken from the research package (company_master_data.csv).
+        public const string GroupNameAr = "identity.groupNameAr";
+        public const string GroupWebsite = "identity.groupWebsite";
+        public const string RelationAr = "identity.marseiliaRelation";
+        public const string ServicesAr = "identity.servicesAr";
+        public const string CategoryAr = "identity.categoryAr";
+        public const string LinkedProjectAr = "identity.linkedProjectAr";
+
+        public const string PhoneMobileAlt = "contact.phoneMobileAlt";
+        public const string PhoneMobileAlt2 = "contact.phoneMobileAlt2";
+        public const string PhoneLandlineAlt = "contact.phoneLandlineAlt";
+        public const string Hotline = "contact.hotline";
+        public const string Email = "contact.email";
+        public const string AddressFull = "contact.addressFull";
+        public const string PlusCode = "contact.plusCode";
+
+        // Image slots. Empty means "use the branded token surface", not "broken image".
+        public const string HeroImageUrl = "media.heroImageUrl";
+        public const string HeroImageAlt = "media.heroImageAlt";
+        public const string AboutImageUrl = "media.aboutImageUrl";
+        public const string OgImageUrl = "media.ogImageUrl";
     }
 }
 

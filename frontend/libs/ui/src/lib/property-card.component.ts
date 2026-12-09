@@ -29,7 +29,14 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
             class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         } @else {
-          <div class="flex h-full items-center justify-center text-sm text-ink-500">لا توجد صورة بعد</div>
+          <!-- No photograph yet: the branded surface, drawn from the tokens, instead of a grey box. -->
+          <div class="brand-pattern relative flex h-full flex-col justify-end p-4">
+            <span class="pointer-events-none absolute inset-3 rounded-xs border border-accent-500/40" aria-hidden="true"></span>
+            <div class="relative space-y-0.5">
+              <p class="font-display text-2xl font-bold text-white">{{ typeLabel() }}</p>
+              <p class="text-xs text-ink-300">كود <bdi class="numeric">{{ property().referenceCode }}</bdi></p>
+            </div>
+          </div>
         }
         <span class="badge absolute end-3 top-3 bg-white/95 text-ink-800 shadow-xs">
           {{ listingLabel() }}

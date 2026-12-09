@@ -1,10 +1,11 @@
+
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { PropertiesApiService } from '@marseilia/data-access';
 import { SiteBootstrapStore } from '@marseilia/content';
-import { PropertyCardComponent, SkeletonComponent } from '@marseilia/ui';
+import { PropertyCardComponent, SkeletonComponent, WhatsAppButtonComponent } from '@marseilia/ui';
 import { EMPTY_FILTERS, PropertySummary } from '@marseilia/models';
 import { formatEgyptianPhone } from '@marseilia/util';
 import { SeoService } from '../../shared/seo.service';
@@ -12,21 +13,23 @@ import { SeoService } from '../../shared/seo.service';
 @Component({
   selector: 'marseilia-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PropertyCardComponent, SkeletonComponent],
+  imports: [RouterLink, PropertyCardComponent, SkeletonComponent, WhatsAppButtonComponent],
   template: `
-    <section class="border-b border-ink-100 bg-white">
-      <div class="container-page grid gap-10 py-16 lg:grid-cols-2 lg:py-24">
-        <div class="space-y-6">
-          <p class="chip">المحلة الكبرى · الغربية</p>
-          <h1 class="font-display text-4xl font-bold leading-tight text-ink-900 sm:text-5xl">
-            عقار تعرفه، بسعر مكتوب، وكود تقدر ترجعله.
+    <!-- Hero: the dark branded surface until a real photograph is supplied. -->
+    <section class="relative isolate overflow-hidden brand-pattern">
+      @if (heroImage()) {
+        <img [src]="heroImage()!" [alt]="heroAlt()" class="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <div class="absolute inset-0 -z-10 bg-brand-950/75"></div>
+      }
+      <div class="container-page py-12 lg:py-20">
+        <div class="frame-gold px-6 py-10 sm:px-12 sm:py-14">
+          <p class="eyebrow text-accent-300">{{ relation() ?? 'المحلة الكبرى · الغربية' }}</p>
+          <h1 class="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight text-white sm:text-5xl">
+            {{ heroTitle() }}
           </h1>
-          <p class="max-w-prose text-lg text-ink-600">
-            شقق وفيلات ومحلات للبيع والإيجار في المحلة الكبرى. كل عقار له كود مرجعي، وكل سعر إما مكتوب أو
-            مكتوب إنه عند الطلب، مش رقم تقريبي.
-          </p>
+          <div class="mt-5 max-w-2xl text-lg text-ink-100 [&_p]:m-0" [innerHTML]="heroBody()"></div>
 
-          <form class="card flex flex-col gap-3 p-4 sm:flex-row" (submit)="search($event)">
+          <form class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" (submit)="search($event)">
             <label class="sr-only" for="home-q">بتدور على إيه؟</label>
             <input
               id="home-q"
@@ -36,42 +39,96 @@ import { SeoService } from '../../shared/seo.service';
               [value]="query()"
               (input)="onQuery($event)"
             />
-            <button type="submit" class="btn-primary">ابحث</button>
+            <button type="submit" class="btn-accent">ابحث</button>
           </form>
 
-          <div class="flex flex-wrap gap-3 text-sm">
-            <a routerLink="/properties" [queryParams]="{ listingType: 'sale' }" class="chip">عقارات للبيع</a>
-            <a routerLink="/properties" [queryParams]="{ listingType: 'rent' }" class="chip">عقارات للإيجار</a>
-            <a routerLink="/sell-or-rent" class="chip">اعرض عقارك</a>
-          </div>
-        </div>
-
-        <div class="card flex flex-col justify-between gap-4 bg-brand-50 p-6">
-          <div class="space-y-2">
-            <p class="text-sm font-semibold text-brand-800">محتاج تكلم حد؟</p>
-            <p class="text-sm text-ink-700">
-              المكتب في {{ address() ?? 'المحلة الكبرى' }}. المكالمة أسرع من الفورم لو مستعجل.
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            @if (phone()) {
-              <a [href]="'tel:' + phone()" class="btn-secondary">
-                <bdi class="numeric">{{ phoneLabel() }}</bdi>
-              </a>
-            }
-            <a routerLink="/request-property" class="btn-primary">اطلب عقار</a>
+          <div class="mt-5 flex flex-wrap gap-2 text-sm">
+            <a
+              routerLink="/properties"
+              [queryParams]="{ listingType: 'sale' }"
+              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-ink-100 transition-colors hover:border-accent-400 hover:text-white"
+              >عقارات للبيع</a
+            >
+            <a
+              routerLink="/properties"
+              [queryParams]="{ listingType: 'rent' }"
+              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-ink-100 transition-colors hover:border-accent-400 hover:text-white"
+              >عقارات للإيجار</a
+            >
+            <a
+              routerLink="/sell-or-rent"
+              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-ink-100 transition-colors hover:border-accent-400 hover:text-white"
+              >اعرض عقارك</a
+            >
           </div>
         </div>
       </div>
     </section>
 
-    <section class="container-page py-14">
+    <!-- The verified facts, straight from the research package. -->
+    <section class="container-page grid gap-4 pt-8 sm:grid-cols-2 lg:grid-cols-3">
+      <article class="card space-y-2 p-5">
+        <p class="eyebrow">المكتب</p>
+        @if (addressFull()) {
+          <p class="text-sm font-semibold leading-relaxed text-ink-900">{{ addressFull() }}</p>
+        }
+        @if (hours()) {
+          <p class="text-sm text-ink-600">{{ hours() }}</p>
+        }
+        @if (plusCode()) {
+          <p class="text-xs text-ink-500">بلس كود <bdi class="numeric">{{ plusCode() }}</bdi></p>
+        }
+        <a routerLink="/contact" class="inline-block pt-1 text-sm font-semibold text-accent-700 hover:underline"
+          >الموقع والاتجاهات</a
+        >
+      </article>
+
+      <article class="card space-y-2 p-5">
+        <p class="eyebrow">الكلام المباشر</p>
+        @if (hotline()) {
+          <a [href]="'tel:' + hotline()" class="block font-display text-2xl font-bold text-ink-900">
+            <bdi class="numeric">{{ hotline() }}</bdi>
+            <span class="text-sm font-medium text-ink-500">الخط الساخن</span>
+          </a>
+        }
+        @if (phone()) {
+          <a [href]="'tel:' + phone()" class="block text-sm text-ink-700 hover:text-accent-700">
+            موبايل <bdi class="numeric">{{ phoneLabel() }}</bdi>
+          </a>
+        }
+        @if (landline()) {
+          <a [href]="'tel:' + landline()" class="block text-sm text-ink-700 hover:text-accent-700">
+            أرضي <bdi class="numeric">{{ landline() }}</bdi>
+          </a>
+        }
+        <div class="pt-1">
+          <marseilia-whatsapp-button [phone]="whatsapp()" message="السلام عليكم، مهتم بعقار من الموقع." label="واتساب" />
+        </div>
+      </article>
+
+      <article class="card space-y-2 p-5 sm:col-span-2 lg:col-span-1">
+        <p class="eyebrow">المشروع المرتبط</p>
+        @if (linkedProject()) {
+          <p class="font-display text-lg font-bold text-ink-900">{{ linkedProject() }}</p>
+          <p class="text-sm text-ink-600">{{ services() ?? 'بيع وتأجير ووساطة عقارية داخل المحلة الكبرى.' }}</p>
+        } @else {
+          <p class="text-sm text-ink-600">{{ services() ?? 'بيع وتأجير ووساطة عقارية داخل المحلة الكبرى.' }}</p>
+        }
+        @if (groupWebsite()) {
+          <a [href]="groupWebsite()" target="_blank" rel="noopener" class="inline-block pt-1 text-sm font-semibold text-accent-700 hover:underline"
+            >موقع مرسيليا جروب</a
+          >
+        }
+      </article>
+    </section>
+
+    <section class="container-page py-12">
       <div class="mb-6 flex items-end justify-between gap-4">
         <div>
           <h2 class="font-display text-2xl font-bold text-ink-900">أحدث العقارات</h2>
           <p class="text-sm text-ink-600">آخر ما نزل على الموقع.</p>
         </div>
-        <a routerLink="/properties" class="text-sm font-semibold text-brand-800 hover:underline">كل العقارات</a>
+        <a routerLink="/properties" class="text-sm font-semibold text-accent-700 hover:underline">كل العقارات</a>
       </div>
 
       @if (listings() === undefined) {
@@ -80,15 +137,29 @@ import { SeoService } from '../../shared/seo.service';
             <marseilia-skeleton height="18rem" />
           }
         </div>
-      } @else if (listings()?.items.length) {
+      } @else if (listings()?.items?.length) {
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           @for (item of listings()!.items; track item.id) {
             <marseilia-property-card [property]="item" />
           }
         </div>
       } @else {
-        <div class="card p-8 text-center text-sm text-ink-600">
-          مفيش عقارات منشورة دلوقتي. سيب طلبك وهنكلمك أول ما ينزل المناسب.
+        <div class="card overflow-hidden">
+          <div class="brand-pattern-light flex flex-col items-center gap-3 px-6 py-14 text-center">
+            <p class="font-display text-xl font-bold text-brand-900">القائمة بتتحدث كل أسبوع</p>
+            <p class="max-w-prose text-sm text-ink-700">
+              مفيش عقارات منشورة على الموقع في اللحظة دي. سيب طلبك بالتفاصيل اللي بتدور عليها، وهنكلمك أول ما ينزل
+              المناسب بدل ما تلف على إعلانات قديمة.
+            </p>
+            <div class="mt-1 flex flex-wrap justify-center gap-2">
+              <a routerLink="/request-property" class="btn-primary">اطلب عقار</a>
+              @if (phone()) {
+                <a [href]="'tel:' + phone()" class="btn-secondary">
+                  <bdi class="numeric">{{ phoneLabel() }}</bdi>
+                </a>
+              }
+            </div>
+          </div>
         </div>
       }
     </section>
@@ -103,8 +174,26 @@ export class HomePage {
   private currentQuery = '';
 
   readonly phone = this.store.phone;
-  readonly address = this.store.address;
+  readonly whatsapp = () => this.store.contact()?.whatsApp ?? null;
+  readonly hotline = this.store.hotline;
+  readonly landline = this.store.landline;
+  readonly hours = this.store.hours;
+  readonly plusCode = () => this.store.contact()?.plusCode ?? null;
+  readonly addressFull = this.store.addressFull;
+  readonly relation = this.store.relation;
+  readonly services = this.store.services;
+  readonly linkedProject = this.store.linkedProject;
+  readonly groupWebsite = this.store.groupWebsite;
+  readonly heroImage = this.store.heroImage;
+  readonly heroAlt = () => this.store.media()?.heroImageAlt ?? 'مرسيليا المحلة الكبرى';
   readonly phoneLabel = () => formatEgyptianPhone(this.phone());
+
+  readonly heroTitle = computed(() => this.store.blockTitle('home.hero') ?? 'عقار تعرفه، بسعر مكتوب، وكود تقدر ترجعله.');
+  readonly heroBody = computed(
+    () =>
+      this.store.block('home.hero') ??
+      '<p>شقق وفيلات ومحلات للبيع والإيجار في المحلة الكبرى، من فرع مرسيليا. كل عقار بكود مرجعي، وكل سعر مكتوب أو مكتوب إنه عند الطلب.</p>',
+  );
 
   readonly listings = toSignal(
     this.api.search({ ...EMPTY_FILTERS, pageSize: 6 }).pipe(

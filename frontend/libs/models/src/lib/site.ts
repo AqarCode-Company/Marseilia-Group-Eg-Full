@@ -3,6 +3,12 @@ export type VerificationStatus = 'Confirmed' | 'Probable' | 'Observed' | 'Unveri
 export interface SiteIdentity {
   tradingNameAr: string | null;
   tradingNameEn: string | null;
+  groupNameAr: string | null;
+  groupWebsite: string | null;
+  relationAr: string | null;
+  servicesAr: string | null;
+  categoryAr: string | null;
+  linkedProjectAr: string | null;
   cityAr: string;
   verificationStatus: VerificationStatus;
   identityConfirmed: boolean;
@@ -10,9 +16,16 @@ export interface SiteIdentity {
 
 export interface SiteContact {
   phoneMobile: string | null;
+  phoneMobileAlt: string | null;
+  phoneMobileAlt2: string | null;
   phoneLandline: string | null;
-  whatsapp: string | null;
+  phoneLandlineAlt: string | null;
+  hotline: string | null;
+  whatsApp: string | null;
+  email: string | null;
   addressAr: string | null;
+  addressFull: string | null;
+  plusCode: string | null;
   latitude: number | null;
   longitude: number | null;
   hours: string | null;
@@ -21,7 +34,9 @@ export interface SiteContact {
 export interface SiteBranding {
   logoUrl: string | null;
   primaryColor: string;
+  accentColor: string;
   inkColor: string;
+  surfaceColor: string;
 }
 
 export interface SiteFlags {
@@ -35,12 +50,28 @@ export interface SiteSeo {
   defaultTitleSuffix: string;
 }
 
+/** One documented slot per photograph. Null means the site draws its branded surface. */
+export interface SiteMedia {
+  heroImageUrl: string | null;
+  heroImageAlt: string | null;
+  aboutImageUrl: string | null;
+  ogImageUrl: string | null;
+}
+
+export interface SiteContentBlock {
+  key: string;
+  title: string | null;
+  bodyHtml: string | null;
+}
+
 export interface SiteBootstrap {
   identity: SiteIdentity;
   contact: SiteContact;
   branding: SiteBranding;
   flags: SiteFlags;
   seo: SiteSeo;
+  media: SiteMedia;
+  content: SiteContentBlock[];
 }
 
 export interface ReferenceData {

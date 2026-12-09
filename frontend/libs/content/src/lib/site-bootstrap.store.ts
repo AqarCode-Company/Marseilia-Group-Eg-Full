@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { SiteApiService } from '@marseilia/data-access';
-import { SiteBootstrap } from '@marseilia/models';
+import { SiteBootstrap, SiteContentBlock, SiteMedia } from '@marseilia/models';
 
 /**
  * Loaded once before the first render (APP_INITIALIZER on the public site), so the
@@ -19,6 +19,8 @@ export class SiteBootstrapStore {
 
   readonly identity = computed(() => this._site()?.identity ?? null);
   readonly contact = computed(() => this._site()?.contact ?? null);
+  readonly media = computed<SiteMedia | null>(() => this._site()?.media ?? null);
+  readonly content = computed<SiteContentBlock[]>(() => this._site()?.content ?? []);
   readonly flags = computed(
     () => this._site()?.flags ?? { showPrices: false, showReviews: false, showProjects: false },
   );
@@ -26,10 +28,28 @@ export class SiteBootstrapStore {
   readonly titleSuffix = computed(() => this._site()?.seo.defaultTitleSuffix ?? '| مرسيليا المحلة الكبرى');
   readonly phone = computed(() => this._site()?.contact.phoneMobile ?? null);
   readonly landline = computed(() => this._site()?.contact.phoneLandline ?? null);
+  readonly hotline = computed(() => this._site()?.contact.hotline ?? null);
+  readonly email = computed(() => this._site()?.contact.email ?? null);
   readonly address = computed(() => this._site()?.contact.addressAr ?? null);
+  readonly addressFull = computed(() => this._site()?.contact.addressFull ?? null);
+  readonly hours = computed(() => this._site()?.contact.hours ?? null);
+  readonly groupWebsite = computed(() => this._site()?.identity.groupWebsite ?? null);
+  readonly relation = computed(() => this._site()?.identity.relationAr ?? null);
+  readonly services = computed(() => this._site()?.identity.servicesAr ?? null);
+  readonly linkedProject = computed(() => this._site()?.identity.linkedProjectAr ?? null);
+  readonly heroImage = computed(() => this._site()?.media.heroImageUrl ?? null);
   readonly showPrices = computed(() => this.flags().showPrices);
   readonly showProjects = computed(() => this.flags().showProjects);
-  readonly identityConfirmed = computed(() => this.identity()?.identityConfirmed ?? false);
+  readonly identityConfirmed = computed(() => this._site()?.identity.identityConfirmed ?? false);
+
+  /** Owner-editable paragraph, by block key. Null when the block is absent or unpublished. */
+  block(key: string): string | null {
+    return this.content().find((b) => b.key === key)?.bodyHtml ?? null;
+  }
+
+  blockTitle(key: string): string | null {
+    return this.content().find((b) => b.key === key)?.title ?? null;
+  }
 
   async load(): Promise<void> {
     if (this._site()) return;

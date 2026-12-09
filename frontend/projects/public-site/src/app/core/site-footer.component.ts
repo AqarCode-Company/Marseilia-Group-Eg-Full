@@ -1,3 +1,4 @@
+
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteBootstrapStore } from '@marseilia/content';
@@ -8,48 +9,84 @@ import { formatEgyptianPhone } from '@marseilia/util';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <footer class="mt-16 border-t border-ink-200 bg-white">
-      <div class="container-page grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
+    <footer class="mt-16 border-t border-ink-200 bg-brand-900 text-ink-100">
+      <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div class="space-y-3">
-          <p class="font-display text-lg font-bold text-ink-900">مرسيليا</p>
-          <p class="text-sm text-ink-600">
-            مكتب عقاري في المحلة الكبرى. كل عقار بكود مرجعي، والسعر مكتوب أو مكتوب إنه عند الطلب.
-          </p>
+          <div class="flex items-center gap-2.5">
+            <span
+              class="grid size-9 place-items-center rounded-sm border border-accent-500 font-display text-lg font-bold text-accent-400"
+              aria-hidden="true"
+              >م</span
+            >
+            <span class="font-display text-lg font-bold text-white">مرسيليا</span>
+          </div>
+          @if (relation()) {
+            <p class="text-sm text-ink-200">{{ relation() }}</p>
+          }
+          @if (services()) {
+            <p class="text-xs leading-relaxed text-ink-300">{{ services() }}</p>
+          }
         </div>
 
         <nav aria-label="روابط الموقع" class="space-y-2 text-sm">
-          <p class="font-semibold text-ink-900">الموقع</p>
-          <a routerLink="/properties" class="block text-ink-600 hover:text-brand-800">العقارات</a>
-          <a routerLink="/projects" class="block text-ink-600 hover:text-brand-800">المشاريع</a>
-          <a routerLink="/services" class="block text-ink-600 hover:text-brand-800">خدماتنا</a>
-          <a routerLink="/sell-or-rent" class="block text-ink-600 hover:text-brand-800">اعرض عقارك</a>
+          <p class="font-semibold text-white">الموقع</p>
+          <a routerLink="/properties" class="block text-ink-200 hover:text-accent-300">العقارات</a>
+          <a routerLink="/projects" class="block text-ink-200 hover:text-accent-300">المشاريع</a>
+          <a routerLink="/services" class="block text-ink-200 hover:text-accent-300">خدماتنا</a>
+          <a routerLink="/sell-or-rent" class="block text-ink-200 hover:text-accent-300">اعرض عقارك</a>
+          <a routerLink="/about" class="block text-ink-200 hover:text-accent-300">عن مرسيليا</a>
         </nav>
 
         <div class="space-y-2 text-sm">
-          <p class="font-semibold text-ink-900">تواصل</p>
-          @if (mobile()) {
-            <a [href]="'tel:' + mobile()" class="block text-ink-600 hover:text-brand-800">
-              موبايل: <bdi class="numeric">{{ mobileLabel() }}</bdi>
+          <p class="font-semibold text-white">تواصل</p>
+          @if (hotline()) {
+            <a [href]="'tel:' + hotline()" class="block text-ink-200 hover:text-accent-300">
+              الخط الساخن <bdi class="numeric">{{ hotline() }}</bdi>
+            </a>
+          }
+          @for (number of mobiles(); track number) {
+            <a [href]="'tel:' + number" class="block text-ink-200 hover:text-accent-300">
+              <bdi class="numeric">{{ format(number) }}</bdi>
             </a>
           }
           @if (landline()) {
-            <a [href]="'tel:' + landline()" class="block text-ink-600 hover:text-brand-800">
-              أرضي: <bdi class="numeric">{{ landline() }}</bdi>
+            <a [href]="'tel:' + landline()" class="block text-ink-200 hover:text-accent-300">
+              <bdi class="numeric">{{ landline() }}</bdi>
             </a>
           }
-          @if (address()) {
-            <p class="text-ink-600">{{ address() }}</p>
+          @if (email()) {
+            <a [href]="'mailto:' + email()" class="block text-ink-200 hover:text-accent-300">
+              <bdi>{{ email() }}</bdi>
+            </a>
+          }
+          @if (addressFull()) {
+            <p class="text-ink-300">{{ addressFull() }}</p>
+          }
+          @if (hours()) {
+            <p class="text-ink-300">{{ hours() }}</p>
           }
         </div>
 
         <div class="space-y-2 text-sm">
-          <p class="font-semibold text-ink-900">قانوني</p>
-          <a routerLink="/privacy" class="block text-ink-600 hover:text-brand-800">سياسة الخصوصية</a>
-          <a routerLink="/terms" class="block text-ink-600 hover:text-brand-800">الشروط والأحكام</a>
-          <p class="pt-4 text-xs text-ink-500">
-            البيانات المعروضة عن الشركة تحت التأكيد. راجع
-            <a routerLink="/about" class="underline">صفحة عن مرسيليا</a>.
-          </p>
+          <p class="font-semibold text-white">قانوني</p>
+          <a routerLink="/privacy" class="block text-ink-200 hover:text-accent-300">سياسة الخصوصية</a>
+          <a routerLink="/terms" class="block text-ink-200 hover:text-accent-300">الشروط والأحكام</a>
+          @if (groupWebsite()) {
+            <a [href]="groupWebsite()" target="_blank" rel="noopener" class="block text-accent-300 hover:text-accent-200">
+              <bdi>marseiliagp.com</bdi>
+            </a>
+          }
+        </div>
+      </div>
+
+      <div class="border-t border-white/10">
+        <div class="container-page flex flex-wrap items-center justify-between gap-2 py-4 text-xs text-ink-400">
+          <p>© {{ year }} مرسيليا جروب – فرع المحلة الكبرى</p>
+          @if (groupWebsite()) {
+            <a [href]="groupWebsite()" target="_blank" rel="noopener" class="hover:text-accent-300">
+              <bdi>marseiliagp.com</bdi>
+            </a>
+          }
         </div>
       </div>
     </footer>
@@ -57,8 +94,22 @@ import { formatEgyptianPhone } from '@marseilia/util';
 })
 export class SiteFooterComponent {
   private readonly store = inject(SiteBootstrapStore);
-  readonly mobile = this.store.phone;
+  readonly year = new Date().getFullYear();
+  readonly hotline = this.store.hotline;
+  readonly email = this.store.email;
   readonly landline = this.store.landline;
-  readonly address = this.store.address;
-  readonly mobileLabel = () => formatEgyptianPhone(this.mobile());
+  readonly addressFull = this.store.addressFull;
+  readonly hours = this.store.hours;
+  readonly relation = this.store.relation;
+  readonly services = this.store.services;
+  readonly groupWebsite = this.store.groupWebsite;
+  readonly format = (value: string) => formatEgyptianPhone(value);
+
+  readonly mobiles = () => {
+    const contact = this.store.contact();
+    if (!contact) return [] as string[];
+    return [contact.phoneMobile, contact.phoneMobileAlt, contact.phoneMobileAlt2].filter(
+      (value): value is string => !!value,
+    );
+  };
 }
