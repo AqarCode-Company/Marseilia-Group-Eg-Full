@@ -12,7 +12,12 @@
     "build:dashboard": "ng build dashboard",
     "test:web": "ng test --watch=false",
     "lint": "eslint . && node scripts/check-boundaries.mjs",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "e2e": "playwright test",
+    "e2e:update": "playwright test --update-snapshots",
+    "e2e:report": "playwright show-report",
+    "serve:ssr:e2e": "PORT=4100 node e2e/serve.mjs",
+    "e2e:baseline": "VISUAL_BASELINE=1 playwright test --update-snapshots"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -35,7 +40,9 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/forms": "0.5.11",
     "@tailwindcss/postcss": "4.3.5",
     "@tailwindcss/typography": "0.5.20",
