@@ -16,39 +16,14 @@ import { SeoService } from '../../shared/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, PropertyCardComponent, SkeletonComponent, WhatsAppButtonComponent, RevealDirective, CountUpDirective],
   template: `
-    <!-- Hero: a still photograph from the group's own projects, drifting the way the film used to.
-         The film itself now sits in its own strip below, where nothing of ours sits on top of it. -->
-    <section class="relative isolate overflow-hidden brand-pattern">
-      <img
-        [src]="heroStill()"
-        [alt]="heroAlt()"
-        class="hero-film absolute inset-0 -z-10 h-full w-full object-cover object-[50%_32%]"
-      />
-      <div class="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/85 via-brand-950/30 to-brand-950/20"></div>
-      <div class="container-page flex min-h-[clamp(30rem,68svh,46rem)] flex-col justify-end pb-14 pt-24 sm:min-h-[clamp(34rem,74svh,50rem)] sm:pb-20 lg:pb-24">
-        <form
-          class="mx-auto w-full max-w-2xl rounded-lg bg-brand-950/45 p-2.5 shadow-lg ring-1 ring-white/15 backdrop-blur-sm sm:p-3"
-          (submit)="search($event)"
-        >
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <label class="sr-only" for="home-q">{{ i18n.t('بتدور على إيه؟') }}</label>
-            <input
-              id="home-q"
-              name="q"
-              class="field flex-1"
-              [placeholder]="i18n.t('مثال: شقة ٣ غرف في شارع الإنتاج')"
-              [value]="query()"
-              (input)="onQuery($event)"
-            />
-            <button type="submit" class="btn-accent">{{ i18n.t('ابحث') }}</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- The group's own film, on its own: full width, no caption, no scrim, no search field.
-         Every frame already carries their burned-in counter and QR mark, so nothing of ours may sit on it. -->
+    <!-- The hero is the group's own film, and nothing else. Every frame already carries their
+         burned-in counter, their Arabic headline and a QR mark, so no caption, scrim, search field
+         or text of ours sits over it. It runs at the clip's own aspect ratio, full width, so it is
+         never cropped either. The film appears once on the page: there is no second film strip. -->
     <section class="bg-brand-950">
+      <!-- The film is decorative and carries no text of ours, so the page keeps its one heading
+           here: the home page's own title, read by crawlers and screen readers, never drawn. -->
+      <h1 class="sr-only">{{ i18n.t('عقارات للبيع والإيجار') }}</h1>
       @if (!reduceMotion()) {
         <video
           class="block h-auto w-full"
@@ -304,8 +279,6 @@ export class HomePage {
   readonly i18n = inject(I18nService);
   private readonly seo = inject(SeoService);
 
-  readonly query = () => this.currentQuery;
-  private currentQuery = '';
 
   readonly siteName = this.store.siteName;
   /** The group's own project photographs, shared with the group page. */
@@ -357,33 +330,21 @@ export class HomePage {
   readonly services = this.store.services;
   readonly linkedProject = this.store.linkedProject;
   readonly groupWebsite = this.store.groupWebsite;
-  readonly heroImage = this.store.heroImage;
 
   /* The group's own films. Downloaded, re-encoded and served from /video; the poster is a
      frame from the same clip so nothing jumps when playback starts. */
   readonly heroVideo = signal<string | null>('/video/hero-1600.mp4');
   readonly heroVideoMobile = signal<string | null>('/video/hero-720.mp4');
-  /* The hero is a still photograph now, drifting slowly the way the film used to. It is the same
-     Beach 5 shot the poster used, so the page keeps the frame visitors already saw. */
-  readonly heroStill = computed(() => this.store.heroImage() ?? '/img/hero-beach5.webp');
   /* The film's poster is a photograph of the same project, never a frame of the clip: their film
      burns a counter and a QR mark into every frame, and a poster would freeze them on screen. */
   readonly filmPoster = signal('/img/projects/beach5-03-1402.webp');
   readonly contactVideo = signal<string | null>('/video/contact-us.mp4');
+  /* Motion is a preference, not a default: with reduce-motion the film is replaced by its poster
+     still and nothing autoplays. */
+  readonly reduceMotion = signal(false);
   readonly contactPoster = signal('/img/contact-poster.webp');
 
-  /* Motion is a preference, not a default: with reduce-motion the hero falls back to the
-     poster still and nothing autoplays. */
-  readonly reduceMotion = signal(false);
-  readonly heroAlt = () => this.store.media()?.heroImageAlt ?? this.store.siteName();
   readonly phoneLabel = () => formatEgyptianPhone(this.phone());
-
-  readonly heroTitle = computed(() => this.store.blockTitle('home.hero') ?? this.i18n.t('عقار تعرفه، بسعر مكتوب، وكود تقدر ترجعله.'));
-  readonly heroBody = computed(
-    () =>
-      this.store.block('home.hero') ??
-      this.i18n.t('<p>شقق وفيلات ومحلات للبيع والإيجار من مرسيليا. كل عقار بكود مرجعي، وكل سعر مكتوب أو مكتوب إنه عند الطلب.</p>'),
-  );
 
   readonly listings = toSignal(
     this.api.search({ ...EMPTY_FILTERS, pageSize: 6 }).pipe(
@@ -405,13 +366,6 @@ export class HomePage {
     });
   }
 
-  onQuery(event: Event): void {
-    this.currentQuery = (event.target as HTMLInputElement).value;
-  }
-
-  search(event: Event): void {
-    event.preventDefault();
-  }
 }
 
 /** Arabic-Indic digits as Latin ones, so a figure can be read out of an Arabic sentence. */
