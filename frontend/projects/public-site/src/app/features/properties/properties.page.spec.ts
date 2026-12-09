@@ -70,3 +70,34 @@ describe('PropertiesPage filters', () => {
     expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ listingType: 'rent', bedroomsMin: 3 }));
   });
 });
+
+describe('PropertiesPage filter panel below the desktop breakpoint', () => {
+  it('keeps the panel folded until the visitor opens it', async () => {
+    setup();
+    const harness = await RouterTestingHarness.create('/properties');
+    const page = harness.routeDebugElement!.componentInstance as PropertiesPage;
+    const panel = harness.routeDebugElement!.nativeElement.querySelector('#filters-panel') as HTMLElement;
+
+    expect(page.filtersOpen()).toBe(false);
+    expect(panel.classList.contains('hidden')).toBe(true);
+    expect(panel.classList.contains('lg:block')).toBe(true);
+
+    const toggle = harness.routeDebugElement!.nativeElement.querySelector('[aria-controls="filters-panel"]') as HTMLButtonElement;
+    toggle.click();
+    await harness.fixture.whenStable();
+
+    expect(page.filtersOpen()).toBe(true);
+    expect(panel.classList.contains('hidden')).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('counts the filters a visitor would have to clear', async () => {
+    setup();
+    const harness = await RouterTestingHarness.create('/properties?listingType=rent&priceMin=500000&sort=price_asc');
+    const page = harness.routeDebugElement!.componentInstance as PropertiesPage;
+
+    expect(page.activeFilterCount()).toBe(3);
+    const badge = harness.routeDebugElement!.nativeElement.querySelector('[aria-controls="filters-panel"] .chip') as HTMLElement;
+    expect(badge.textContent?.trim()).toBe('3');
+  });
+});

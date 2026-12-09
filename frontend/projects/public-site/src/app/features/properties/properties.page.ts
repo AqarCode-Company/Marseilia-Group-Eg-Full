@@ -19,7 +19,27 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = { items: [], page: 1, pageSize:
       <p class="mt-1 text-sm text-ink-600">{{ i18n.t('الفلاتر بتتحفظ في اللينك، فتقدر تبعته لحد زي ما هو.') }}</p>
 
       <div class="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
-        <aside class="card h-fit space-y-5 p-5" [attr.aria-label]="i18n.t('الفلاتر')">
+        <div class="lg:hidden">
+          <button
+            type="button"
+            class="btn-secondary flex w-full items-center justify-center gap-2"
+            [attr.aria-expanded]="filtersOpen()"
+            aria-controls="filters-panel"
+            (click)="filtersOpen.set(!filtersOpen())"
+          >
+            <span>{{ i18n.t('الفلاتر') }}</span>
+            @if (activeFilterCount()) {
+              <span class="chip chip-active"><bdi class="numeric">{{ activeFilterCount() }}</bdi></span>
+            }
+          </button>
+        </div>
+
+        <aside
+          id="filters-panel"
+          class="card h-fit space-y-5 p-5 lg:block"
+          [class.hidden]="!filtersOpen()"
+          [attr.aria-label]="i18n.t('الفلاتر')"
+        >
           <fieldset>
             <legend class="label">{{ i18n.t('النوع') }}</legend>
             <div class="flex gap-2">
@@ -151,6 +171,8 @@ export class PropertiesPage {
   ];
 
   readonly filters = signal<PropertyFilters>({ ...EMPTY_FILTERS });
+  /** Below the desktop breakpoint the filter panel is folded behind a button; at lg it is always shown. */
+  readonly filtersOpen = signal(false);
   private lastFilters: string | null = null;
   readonly page = signal<PagedResult<PropertySummary> | undefined>(undefined);
 
@@ -200,6 +222,19 @@ export class PropertiesPage {
   ];
 
   readonly bedroomOptions = [1, 2, 3, 4];
+
+  /** How many filters a visitor would have to clear to get back to the whole list. */
+  readonly activeFilterCount = computed(() => {
+    const f = this.filters();
+    return [
+      f.listingType !== null,
+      !!f.q,
+      f.priceMin !== null,
+      f.priceMax !== null,
+      f.bedroomsMin !== null,
+      f.sort !== 'newest',
+    ].filter(Boolean).length;
+  });
 
   readonly sortLabel = () => this.sortOptions.find((o) => o.value === this.filters().sort)?.label ?? this.i18n.t('الأحدث');
 
