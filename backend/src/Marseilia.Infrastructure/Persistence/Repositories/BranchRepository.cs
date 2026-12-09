@@ -12,4 +12,18 @@ public sealed class BranchRepository(MarseiliaDbContext db) : IBranchRepository
             .OrderBy(b => b.SortOrder)
             .ThenBy(b => b.Id)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Branch>> ListAllAsync(CancellationToken cancellationToken) =>
+        await db.Branches.AsNoTracking()
+            .OrderBy(b => b.SortOrder)
+            .ThenBy(b => b.Id)
+            .ToListAsync(cancellationToken);
+
+    public Task<Branch?> FindAsync(int id, CancellationToken cancellationToken) =>
+        db.Branches.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+
+    public Task<bool> SlugExistsAsync(string slug, int? exceptId, CancellationToken cancellationToken) =>
+        db.Branches.AnyAsync(b => b.Slug == slug && (exceptId == null || b.Id != exceptId), cancellationToken);
+
+    public void Add(Branch branch) => db.Branches.Add(branch);
 }

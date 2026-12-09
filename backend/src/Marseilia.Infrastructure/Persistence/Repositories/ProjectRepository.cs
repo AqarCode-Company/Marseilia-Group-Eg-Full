@@ -1,4 +1,5 @@
 using Marseilia.Application.Common.Ports;
+using Marseilia.Domain.Reference;
 using Microsoft.EntityFrameworkCore;
 
 namespace Marseilia.Infrastructure.Persistence.Repositories;
@@ -14,6 +15,35 @@ public sealed class ProjectRepository(MarseiliaDbContext db) : IProjectRepositor
 
     public Task<ProjectListRow?> GetPublishedBySlugAsync(string slug, CancellationToken cancellationToken) =>
         Query().FirstOrDefaultAsync(p => p.Slug == slug, cancellationToken);
+
+    public async Task<IReadOnlyList<Project>> ListAllAsync(CancellationToken cancellationToken) =>
+        await db.Projects.AsNoTracking()
+            .Where(p => !p.IsDeleted)
+            .OrderBy(p => p.NameAr)
+            .ThenBy(p => p.Id)
+            .ToListAsync(cancellationToken);
+
+    public Task<Project?> FindAsync(int id, CancellationToken cancellationToken) =>
+        db.Projects.FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, cancellationToken);
+
+    public Task<bool> SlugExistsAsync(string slug, int? exceptId, CancellationToken cancellationToken) =>
+        db.Projects.AnyAsync(
+            p => p.Slug == slug && (exceptId == null || p.Id != exceptId), cancellationToken);
+
+    public void Add(Project project) => db.Projects.Add(project);
+
+    public async Task<IReadOnlyList<NamedOption>> ListLocationOptionsAsync(CancellationToken cancellationToken) =>
+        await db.Locations.AsNoTracking()
+            .Where(l => l.IsActive)
+            .OrderBy(l => l.NameAr)
+            .Select(l => new NamedOption(l.Id, l.NameAr, l.NameEn))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<NamedOption>> ListDeveloperOptionsAsync(CancellationToken cancellationToken) =>
+        await db.Developers.AsNoTracking()
+            .OrderBy(d => d.NameAr)
+            .Select(d => new NamedOption(d.Id, d.NameAr, d.NameEn))
+            .ToListAsync(cancellationToken);
 
     private IQueryable<ProjectListRow> Query() =>
         db.Projects.AsNoTracking()
