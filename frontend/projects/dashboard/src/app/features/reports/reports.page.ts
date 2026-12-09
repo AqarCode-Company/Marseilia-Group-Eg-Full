@@ -22,25 +22,25 @@ import { formatNumber } from '@marseilia/util';
 
       @if (reports(); as r) {
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="card p-5">
+          <div class="card min-w-0 p-5">
             <p class="text-sm text-ink-600">طلبات واردة</p>
             <p class="font-display text-2xl font-bold">
               <bdi class="numeric">{{ n(r.funnel.inquiries) }}</bdi>
             </p>
           </div>
-          <div class="card p-5">
-            <p class="text-sm text-ink-600">عملاء (Leads)</p>
+          <div class="card min-w-0 p-5">
+            <p class="text-sm text-ink-600">عملاء</p>
             <p class="font-display text-2xl font-bold">
               <bdi class="numeric">{{ n(r.funnel.leads) }}</bdi>
             </p>
           </div>
-          <div class="card p-5">
+          <div class="card min-w-0 p-5">
             <p class="text-sm text-ink-600">وصلوا لمعاينة</p>
             <p class="font-display text-2xl font-bold">
               <bdi class="numeric">{{ n(r.funnel.viewings) }}</bdi>
             </p>
           </div>
-          <div class="card p-5">
+          <div class="card min-w-0 p-5">
             <p class="text-sm text-ink-600">تم البيع</p>
             <p class="font-display text-2xl font-bold text-brand-800">
               <bdi class="numeric">{{ n(r.funnel.dealsWon) }}</bdi>
@@ -49,7 +49,7 @@ import { formatNumber } from '@marseilia/util';
         </div>
 
         <div class="grid gap-4 lg:grid-cols-2">
-          <div class="card p-5">
+          <div class="card min-w-0 p-5">
             <h2 class="mb-3 text-base font-semibold text-ink-900">خط السير المفتوح</h2>
             <ul class="space-y-2 text-sm">
               @for (stage of r.pipeline; track stage.stage) {
@@ -63,43 +63,45 @@ import { formatNumber } from '@marseilia/util';
             </ul>
           </div>
 
-          <div class="card p-5">
+          <div class="card min-w-0 p-5">
             <h2 class="mb-3 text-base font-semibold text-ink-900">أداء الوسطاء</h2>
-            <table class="table-dense w-full text-sm">
-              <thead class="text-ink-600">
-                <tr>
-                  <th scope="col">الوسيط</th>
-                  <th scope="col">مفتوح</th>
-                  <th scope="col">مغلق بنجاح</th>
-                  <th scope="col">متأخر</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (agent of r.agents; track agent.agentName) {
+            <div class="overflow-x-auto">
+              <table class="table-dense w-full text-sm">
+                <thead class="text-ink-600">
                   <tr>
-                    <td>{{ agent.agentName }}</td>
-                    <td>
-                      <bdi class="numeric">{{ n(agent.openLeads) }}</bdi>
-                    </td>
-                    <td>
-                      <bdi class="numeric">{{ n(agent.wonDeals) }}</bdi>
-                    </td>
-                    <td>
-                      <bdi class="numeric" [class.text-danger-700]="agent.overdueTasks > 0">{{
-                        n(agent.overdueTasks)
-                      }}</bdi>
-                    </td>
+                    <th scope="col">الوسيط</th>
+                    <th scope="col">مفتوح</th>
+                    <th scope="col">مغلق بنجاح</th>
+                    <th scope="col">متأخر</th>
                   </tr>
-                } @empty {
-                  <tr>
-                    <td colspan="4" class="text-ink-500">مفيش وسطاء مسجلين.</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  @for (agent of r.agents; track agent.agentName) {
+                    <tr>
+                      <td>{{ agent.agentName }}</td>
+                      <td>
+                        <bdi class="numeric">{{ n(agent.openLeads) }}</bdi>
+                      </td>
+                      <td>
+                        <bdi class="numeric">{{ n(agent.wonDeals) }}</bdi>
+                      </td>
+                      <td>
+                        <bdi class="numeric" [class.text-danger-700]="agent.overdueTasks > 0">{{
+                          n(agent.overdueTasks)
+                        }}</bdi>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="4" class="text-ink-500">مفيش وسطاء مسجلين.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div class="card p-5">
+          <div class="card min-w-0 p-5">
             <h2 class="mb-3 text-base font-semibold text-ink-900">عقارات راكدة (٤٥ يوم+)</h2>
             <ul class="space-y-2 text-sm">
               @for (item of r.staleListings; track item.propertyId) {
@@ -117,7 +119,7 @@ import { formatNumber } from '@marseilia/util';
             </ul>
           </div>
 
-          <div class="card p-5">
+          <div class="card min-w-0 p-5">
             <h2 class="mb-3 text-base font-semibold text-ink-900">متوسط سعر المتر (سعر طلب)</h2>
             <ul class="space-y-2 text-sm">
               @for (street of r.streetPricing; track street.locationNameAr) {
