@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminProjectsApiService, NamedOption, ProjectAdminRow } from '@marseilia/data-access';
+import { dateFormatHint, formatDateForDisplay, parseDateInput } from '../../core/date-field';
 
 interface Draft {
   nameAr: string;
@@ -214,7 +215,10 @@ interface Draft {
                   <input
                     class="field text-sm"
                     dir="ltr"
-                    type="date"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    [placeholder]="dateHint()"
                     [ngModel]="draftOf(row).deliveryDate"
                     (ngModelChange)="setDraft(row, { deliveryDate: $event })"
                     [attr.aria-label]="'تاريخ التسليم لـ ' + row.nameAr"
@@ -240,6 +244,9 @@ interface Draft {
                     }
                   </select>
                   <div class="flex flex-wrap items-center gap-2 sm:col-span-2">
+                    @if (dateError(row)) {
+                      <p class="text-xs text-warning-700">{{ dateError(row) }}</p>
+                    }
                     @if (isDirty(row)) {
                       <span class="text-xs text-warning-700">تعديل مش محفوظ</span>
                     }
@@ -346,7 +353,7 @@ export class ProjectsAdminPage {
       descriptionAr: row.descriptionAr ?? '',
       locationId: row.locationId === null ? '' : String(row.locationId),
       developerId: row.developerId === null ? '' : String(row.developerId),
-      deliveryDate: row.deliveryDate ?? '',
+      deliveryDate: formatDateForDisplay(row.deliveryDate),
       status: row.status,
       verificationStatus: row.verificationStatus,
     };
@@ -397,6 +404,7 @@ export class ProjectsAdminPage {
   }
 
   save(row: ProjectAdminRow): void {
+    if (this.dateError(row)) return;
     const draft = this.draftOf(row);
     this.busyId.set(row.id);
     this.api
@@ -407,7 +415,7 @@ export class ProjectsAdminPage {
         descriptionAr: this.blank(draft.descriptionAr),
         locationId: draft.locationId ? Number(draft.locationId) : null,
         developerId: draft.developerId ? Number(draft.developerId) : null,
-        deliveryDate: draft.deliveryDate ? draft.deliveryDate : null,
+        deliveryDate: draft.deliveryDate.trim() ? parseDateInput(draft.deliveryDate) : null,
         status: draft.status,
         verificationStatus: draft.verificationStatus,
       })
@@ -445,6 +453,20 @@ export class ProjectsAdminPage {
 
   private blank(value: string): string | null {
     return value.trim().length ? value.trim() : null;
+  }
+
+  /** The shape this field wants, which is the dashboard's language, not the browser's. */
+  readonly dateHint = dateFormatHint;
+
+  /**
+   * A date that cannot be read is refused here, before it reaches the API as a wrong day: the
+   * field's order belongs to the language, so 30/06 in an English dashboard is not a date.
+   */
+  dateError(row: ProjectAdminRow): string | null {
+    const typed = this.draftOf(row).deliveryDate;
+    if (!typed.trim()) return null;
+    if (parseDateInput(typed)) return null;
+    return `التاريخ مش مقروء. اكتبه بالشكل ${dateFormatHint()}، أو سيبه فاضي.`;
   }
 
   locationLabel(option: NamedOption): string {
