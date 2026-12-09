@@ -1,5 +1,9 @@
-export type LeadStage =
-  'new' | 'contacted' | 'qualified' | 'viewing' | 'negotiating' | 'won' | 'lost';
+/**
+ * Exactly the stage codes the API accepts, in order. 'offer' is the fifth stage and it used to be
+ * missing here, spelled 'negotiating' instead: a lead the office moved to offer vanished from the
+ * pipeline, and choosing the stage from the lead screen sent a code the API refused.
+ */
+export type LeadStage = 'new' | 'contacted' | 'qualified' | 'viewing' | 'offer' | 'won' | 'lost';
 
 /**
  * Exactly the four kinds CreateInquiryRequestValidator accepts. This used to read
@@ -53,7 +57,7 @@ export const STAGE_LABELS: Record<LeadStage, string> = {
   contacted: 'تم التواصل',
   qualified: 'مؤهل',
   viewing: 'معاينة',
-  negotiating: 'تفاوض',
+  offer: 'تفاوض',
   won: 'تم البيع',
   lost: 'مغلق',
 };
