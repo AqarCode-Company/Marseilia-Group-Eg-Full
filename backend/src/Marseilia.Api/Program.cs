@@ -53,6 +53,38 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// The public site is published into this app's wwwroot, so one site serves the API and
+// the SPA. Development keeps the Angular dev server as the frontend.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        OnPrepareResponse = context =>
+        {
+            var name = context.File.Name;
+            var hashed = System.Text.RegularExpressions.Regex.IsMatch(
+                name, "-[A-Za-z0-9_]{6,}\\.(js|css|woff2?|ttf|otf|svg|png|jpe?g|webp|avif|ico)$");
+            context.Context.Response.Headers.CacheControl = hashed
+                ? "public,max-age=31536000,immutable"
+                : "no-cache";
+        },
+    });
+
+    // A bare /dashboard would otherwise fall through to the public SPA fallback and
+    // show the public shell (and its 404 page). Send it to the dashboard's own root.
+    app.Use(async (context, next) =>
+    {
+        if (context.Request.Path.Equals("/dashboard", StringComparison.OrdinalIgnoreCase))
+        {
+            context.Response.Redirect("/dashboard/" + context.Request.QueryString, permanent: false);
+            return;
+        }
+
+        await next();
+    });
+}
+
 app.MapControllers();
 
 app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
@@ -70,6 +102,35 @@ app.MapOpenApi();
 if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
 {
     app.MapScalarApiReference();
+}
+
+// Client-side routes resolve to the SPA shell; anything under /api or /scalar that no
+// controller matched stays a 404 instead of being answered with HTML.
+if (!app.Environment.IsDevelopment())
+{
+    app.MapFallback(async context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/scalar"))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        var webRoot = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+        var index = context.Request.Path.StartsWithSegments("/dashboard")
+            ? Path.Combine(webRoot, "dashboard", "index.html")
+            : Path.Combine(webRoot, "index.html");
+
+        if (!File.Exists(index))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        context.Response.ContentType = "text/html; charset=utf-8";
+        context.Response.Headers.CacheControl = "no-cache";
+        await context.Response.SendFileAsync(index);
+    });
 }
 
 if (app.Configuration.GetValue("Hangfire:Enabled", true) && !string.IsNullOrWhiteSpace(connectionString))
