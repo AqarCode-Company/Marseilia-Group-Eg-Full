@@ -195,7 +195,7 @@ INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPub
  ('identity.tradingNameEn',       'identity', N'Marseilia Real Estate', 'string', 1, 'Probable',  N'الاسم التجاري بالإنجليزي', SYSUTCDATETIME()),
  ('identity.groupNameAr',         'identity', N'مرسيليا جروب',       'string',  1, 'Confirmed',  N'اسم المجموعة الأم، من صفحة الفرع', SYSUTCDATETIME()),
  ('identity.groupWebsite',        'identity', N'https://marseilia.com/', 'url', 1, 'Confirmed', N'الموقع الرسمي الحالي للمجموعة (تذييل © ٢٠٢٦)', SYSUTCDATETIME()),
- ('identity.marseiliaRelation',   'identity', N'فرع المحلة الكبرى التابع لمرسيليا جروب', 'string', 1, 'Confirmed', N'أكده صاحب النشاط؛ نوع العلاقة (فرع أو وكيل) محتاج تأكيد نهائي', SYSUTCDATETIME()),
+ ('identity.marseiliaRelation',   'identity', N'فرع تابع لمرسيليا جروب', 'string', 1, 'Confirmed', N'أكده صاحب النشاط؛ نوع العلاقة (فرع أو وكيل) محتاج تأكيد نهائي', SYSUTCDATETIME()),
  ('identity.servicesAr',          'identity', N'استثمار عقاري، مقاولات عامة، استثمار سياحي، وإدارة فنادق ومطاعم', 'string', 1, 'Confirmed', N'مجالات عمل المجموعة كما هي منشورة على موقعها الرسمي', SYSUTCDATETIME()),
  ('identity.categoryAr',          'identity', N'مستشار عقارات',      'string',  1, 'Confirmed',  N'التصنيف المنشور على خرائط جوجل', SYSUTCDATETIME()),
  ('identity.linkedProjectAr',     'identity', N'كمباوند المحلة جراند فيو', 'string', 1, 'Probable', N'المشروع الوحيد المرتبط بالمكتب، من صفحة المشروع وإعلان ٢٠١٩؛ محتاج تأكيد المالك', SYSUTCDATETIME()),
@@ -223,8 +223,8 @@ INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPub
  ('media.heroImageAlt',           'media',    N'مرسيليا بيتش ٥، الساحل الشمالي', 'string', 1, 'Confirmed', N'نص بديل لصورة الهيرو', SYSUTCDATETIME()),
  ('media.aboutImageUrl',          'media',    N'/img/about-florence.webp', 'string', 1, 'Confirmed', N'صورة صفحة عن مرسيليا', SYSUTCDATETIME()),
  ('media.ogImageUrl',             'media',    N'/img/hero-beach5.webp', 'string', 1, 'Confirmed', N'صورة المشاركة على السوشيال (١٢٠٠×٦٣٠)', SYSUTCDATETIME()),
- ('seo.siteName',                 'seo',      N'مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'اسم الموقع مع المدينة لتفادي تشابه الأسماء', SYSUTCDATETIME()),
- ('seo.titleSuffix',              'seo',      N'| مرسيليا المحلة الكبرى', 'string', 1, 'Probable', N'لاحقة عنوان الصفحة', SYSUTCDATETIME());
+ ('seo.siteName',                 'seo',      N'مرسيليا', 'string', 1, 'Probable', N'اسم الموقع باسم التداول وحده. المدينة مكانها العنوان والسياق الجغرافي، مش العنوان ولا الميتا', SYSUTCDATETIME()),
+ ('seo.titleSuffix',              'seo',      N'| مرسيليا', 'string', 1, 'Probable', N'لاحقة عنوان الصفحة، من غير المدينة', SYSUTCDATETIME());
 
 IF NOT EXISTS (SELECT 1 FROM dbo.ContentBlocks)
 INSERT INTO dbo.ContentBlocks (BlockKey, Locale, Title, BodyHtml, IsPublished, VerificationStatus, UpdatedAtUtc) VALUES
@@ -354,9 +354,10 @@ GO
    and copy the owner has rewritten by hand is left alone. The row-by-row audit that decided these
    is docs/seed-audit-2026-12-09.md.
 
-   seo.siteName and seo.titleSuffix are deliberately not touched here: the site now builds its
-   name from identity.tradingNameAr and identity.branchNameAr, so those two rows no longer drive
-   anything a visitor sees. */
+   The last three carry the owner's decision of 2026-12-09 that the city appears only inside the
+   street address and in location prose, never in a title, a nav line, a slogan, a meta value or
+   the footer. The relation line renders in the footer, and the two seo rows are what the API
+   reports as the site's name, so all three lose the city. */
 
 /* The two blocks that dropped the branch framing: the earlier copy read "مرسيليا من مرسيليا جروب …
    داخل المدينة" and "… للبيع والإيجار من مرسيليا", which left the city out of both. */
@@ -388,5 +389,28 @@ UPDATE dbo.SiteSettings
        UpdatedAtUtc = SYSUTCDATETIME()
  WHERE SettingKey = N'identity.servicesAr'
    AND ISNULL(ValueText, N'') <> N'استثمار عقاري، مقاولات عامة، استثمار سياحي، وإدارة فنادق ومطاعم';
+
+GO
+
+/* The city comes out of the relation line and out of the two meta values, by the owner's decision
+   of 2026-12-09. Each statement matches the exact old text, so a second run changes nothing and a
+   row the owner has written differently is left alone. */
+UPDATE dbo.SiteSettings
+   SET ValueText    = N'فرع تابع لمرسيليا جروب',
+       UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE SettingKey = N'identity.marseiliaRelation'
+   AND ValueText = N'فرع المحلة الكبرى التابع لمرسيليا جروب';
+
+UPDATE dbo.SiteSettings
+   SET ValueText    = N'مرسيليا',
+       UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE SettingKey = N'seo.siteName'
+   AND ValueText = N'مرسيليا المحلة الكبرى';
+
+UPDATE dbo.SiteSettings
+   SET ValueText    = N'| مرسيليا',
+       UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE SettingKey = N'seo.titleSuffix'
+   AND ValueText = N'| مرسيليا المحلة الكبرى';
 
 GO

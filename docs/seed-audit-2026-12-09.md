@@ -34,11 +34,13 @@ environment has no SQL connection to the database. Those five were checked again
 | --- | --- |
 | Checked | **54** (47 settings + 7 blocks) |
 | Correct as seeded | **39** |
-| Outdated, corrected in this pass | **4** (`identity.groupWebsite`, `identity.servicesAr`, `about.intro`, `home.hero`) |
-| Flagged, not changed | **11** (9 that no official source can settle, 2 that the site no longer reads) |
+| Outdated, corrected in this pass | **7** (4 source-backed, 3 by the owner's decision) |
+| Flagged, not changed | **8** (no official source can settle them) |
 
-All four corrections are source-backed, and all four rewrite a row in a database seeded by an
-earlier pass. Each statement in the seed quotes the exact text it replaces, so running it twice
+Four of the corrections are source-backed and three carry the owner's decision of 2026-12-09 that
+the city appears only inside the street address and in location prose, never in a title, a nav
+line, a slogan, a meta value or the footer. All seven rewrite a row in a database seeded by an
+earlier pass, and each statement in the seed quotes the exact text it replaces, so running it twice
 changes nothing.
 
 ## Settings
@@ -50,7 +52,7 @@ changes nothing.
 | `identity.tradingNameEn` | Marseilia Real Estate | same | **flagged**: the group writes "Marseilia Group" and "Marseilia Real Estate Investment"; this short form is the office's own |
 | `identity.groupNameAr` | مرسيليا جروب | same | correct, the group's own Arabic name; the current site also writes مجموعة شركات مرسيليا |
 | `identity.groupWebsite` | https://marseiliagp.com/ | https://marseilia.com/ | **outdated, fixed** to https://marseilia.com/ in the seed and the migration |
-| `identity.marseiliaRelation` | فرع المحلة الكبرى التابع لمرسيليا جروب | فرع تابع لمرسيليا جروب | **flagged**: neither site mentions El Mahalla. The database's newer wording drops the city; the seed keeps it. Both are the owner's words and nothing published settles which is right |
+| `identity.marseiliaRelation` | فرع تابع لمرسيليا جروب | same | correct by the owner's decision: the relation line renders in the footer, so it carries no city. Neither site mentions El Mahalla, so the statement itself still rests on him |
 | `identity.servicesAr` | منتجعات سياحية، مراكز تجارية، ومشاريع سكنية | same | **outdated, fixed**: the group's about page states four fields of activity, not three project types |
 | `identity.categoryAr` | مستشار عقارات | same | **flagged**: comes from the map listing, not from either site |
 | `identity.linkedProjectAr` | كمباوند المحلة جراند فيو | same | **flagged**: no page on either site mentions this compound |
@@ -78,8 +80,8 @@ changes nothing.
 | `media.heroImageAlt` | مرسيليا بيتش ٥، الساحل الشمالي | same | correct, matches the project name on the group's site |
 | `media.aboutImageUrl` | `/img/about-florence.webp` | same | correct, same |
 | `media.ogImageUrl` | `/img/hero-beach5.webp` | same | correct, same |
-| `seo.siteName` | مرسيليا المحلة الكبرى | مرسيليا | **flagged, not changed**: the site no longer reads this row. The store builds the name from `identity.tradingNameAr` and `identity.branchNameAr`, so the mismatch shows up in the API payload and nowhere a visitor looks |
-| `seo.titleSuffix` | \| مرسيليا المحلة الكبرى | \| مرسيليا | **flagged, not changed**: same reason, the store derives the suffix from the site name |
+| `seo.siteName` | مرسيليا | same | **corrected by the owner's decision**: no city in a meta value. The site builds its name from `identity.tradingNameAr` and `identity.branchNameAr`, so this row only shows in the API payload |
+| `seo.titleSuffix` | \| مرسيليا | same | **corrected by the owner's decision**, same reasoning |
 | `identity.groupSloganAr` | نشيد لنبني حياة | same | correct, stated on the group's about page |
 | `identity.groupExperienceAr` | أكثر من ٢٠ عاماً في الاستثمار والتطوير العقاري | same | correct, same page |
 | `identity.groupProjectsCountAr` | أكثر من ٢٠ مشروعاً سياحياً وسكنياً ومدناً متكاملة | same | correct, same page |
@@ -109,12 +111,14 @@ changes nothing.
 1. **19071 is the group's line.** It is in the header of every page on the group's site and is also
    listed for the office on the directory. Seeding it is not wrong, but it does not ring only in
    the office.
-2. **The two `seo.*` rows are now dead weight.** They are still served, and the database and the
-   seed disagree, but nothing reads them: `site-bootstrap.store.ts` composes the site name and the
-   title suffix from `identity.tradingNameAr` and `identity.branchNameAr`. Either delete both rows
-   or leave them, but do not treat the mismatch as stale content.
-3. **`identity.marseiliaRelation` is the one row where the database is newer than the seed**, and
-   the newer wording drops the city. Nothing published settles it; it needs the owner's pick.
+2. **The two `seo.*` rows are still served but nothing reads them.** `site-bootstrap.store.ts`
+   composes the site name and the title suffix from `identity.tradingNameAr` and
+   `identity.branchNameAr`. They now agree with the brand either way, so either delete both rows or
+   leave them; the mismatch that used to be here is gone.
+3. **The city now appears only in the street address and in location prose**, by the owner's
+   decision of 2026-12-09. That is why `identity.marseiliaRelation` and the two `seo.*` rows lost
+   it while `contact.addressAr`, `contact.addressFull`, the about and services copy and the group's
+   own project locations keep it.
 4. **The project photographs in `public/img/` belong to the group.** The recorded position is no
    mark or image without written permission. If that permission is not written down, set the four
    `media.*` rows back to `NULL` and take the files out; the site falls back to its branded surface
