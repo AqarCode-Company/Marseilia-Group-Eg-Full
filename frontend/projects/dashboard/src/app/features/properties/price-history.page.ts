@@ -35,7 +35,9 @@ import { formatDateTime, formatPrice } from '@marseilia/util';
       </header>
 
       @if (error()) {
-        <div class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3">
+        <div
+          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
+        >
           <p class="text-sm text-danger-700">{{ error() }}</p>
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
         </div>
@@ -51,7 +53,8 @@ import { formatDateTime, formatPrice } from '@marseilia/util';
         <div class="card p-8 text-center">
           <p class="font-display text-lg font-bold text-ink-900">مفيش تغييرات مسجلة لسه</p>
           <p class="mt-1 text-sm text-ink-600">
-            أول تغيير في السعر أو الحالة هو اللي هيفتح السجل ده. السعر الابتدائي بيتسجل مع أول تعديل.
+            أول تغيير في السعر أو الحالة هو اللي هيفتح السجل ده. السعر الابتدائي بيتسجل مع أول
+            تعديل.
           </p>
         </div>
       } @else {
@@ -64,15 +67,22 @@ import { formatDateTime, formatPrice } from '@marseilia/util';
                 <th scope="col">السعر الجديد</th>
                 <th scope="col">الحالة</th>
                 <th scope="col">ملاحظة</th>
+                <th scope="col">مين عمله</th>
               </tr>
             </thead>
             <tbody>
               @for (row of rows(); track row.changedAt + '-' + $index) {
                 <tr>
                   <td class="whitespace-nowrap text-xs text-ink-600">{{ when(row.changedAt) }}</td>
-                  <td><bdi class="numeric">{{ price(row.oldPrice) }}</bdi></td>
                   <td>
-                    <bdi class="numeric font-semibold" [class.text-success-600]="increased(row)" [class.text-danger-700]="decreased(row)">
+                    <bdi class="numeric">{{ price(row.oldPrice) }}</bdi>
+                  </td>
+                  <td>
+                    <bdi
+                      class="numeric font-semibold"
+                      [class.text-success-600]="increased(row)"
+                      [class.text-danger-700]="decreased(row)"
+                    >
                       {{ price(row.newPrice) }}
                     </bdi>
                   </td>
@@ -84,6 +94,7 @@ import { formatDateTime, formatPrice } from '@marseilia/util';
                     }
                   </td>
                   <td class="text-xs text-ink-600">{{ row.note ?? '—' }}</td>
+                  <td class="text-xs text-ink-600">{{ row.changedByUserName ?? '—' }}</td>
                 </tr>
               }
             </tbody>
@@ -106,7 +117,8 @@ export class PriceHistoryPage implements OnInit {
 
   readonly when = (value: string) => formatDateTime(value);
   readonly price = (value: number | null) => formatPrice(value);
-  readonly statusLabel = (code: string | null) => (code ? (PROPERTY_STATUS_LABELS[code] ?? code) : '—');
+  readonly statusLabel = (code: string | null) =>
+    code ? (PROPERTY_STATUS_LABELS[code] ?? code) : '—';
   readonly increased = (row: PriceChangeItem) => (row.newPrice ?? 0) > (row.oldPrice ?? 0);
   readonly decreased = (row: PriceChangeItem) => (row.newPrice ?? 0) < (row.oldPrice ?? 0);
 

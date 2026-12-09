@@ -213,6 +213,22 @@ public sealed class AdminReadModel(MarseiliaDbContext db, IMediaStorage storage)
         };
     }
 
+    public async Task<IReadOnlyDictionary<int, string>> GetUserNamesAsync(
+        IReadOnlyCollection<int> userIds,
+        CancellationToken cancellationToken)
+    {
+        if (userIds.Count == 0)
+        {
+            return new Dictionary<int, string>();
+        }
+
+        return await db.Users
+            .AsNoTracking()
+            .Where(u => userIds.Contains(u.Id))
+            .Select(u => new { u.Id, u.FullName })
+            .ToDictionaryAsync(u => u.Id, u => u.FullName, cancellationToken);
+    }
+
     public async Task<PagedResult<LeadListItem>> ListLeadsAsync(LeadListQuery query, CancellationToken cancellationToken)
     {
         var source = db.Leads.AsNoTracking();
