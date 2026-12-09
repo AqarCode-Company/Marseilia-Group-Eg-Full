@@ -16,28 +16,15 @@ import { SeoService } from '../../shared/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, PropertyCardComponent, SkeletonComponent, WhatsAppButtonComponent, RevealDirective, CountUpDirective],
   template: `
-    <!-- Hero: the dark branded surface until a real photograph is supplied. -->
+    <!-- Hero: a still photograph from the group's own projects, drifting the way the film used to.
+         The film itself now sits in its own strip below, where nothing of ours sits on top of it. -->
     <section class="relative isolate overflow-hidden brand-pattern">
-      @if (heroVideo() && !reduceMotion()) {
-        <video
-          class="hero-film absolute inset-0 -z-10 h-full w-full object-cover"
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="metadata"
-          [poster]="heroPoster()"
-          aria-hidden="true"
-          tabindex="-1"
-        >
-          <source [src]="heroVideoMobile()!" media="(max-width: 640px)" type="video/mp4" />
-          <source [src]="heroVideo()!" type="video/mp4" />
-        </video>
-        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/85 via-brand-950/30 to-brand-950/20"></div>
-      } @else if (heroImage()) {
-        <img [src]="heroImage()!" [alt]="heroAlt()" class="absolute inset-0 -z-10 h-full w-full object-cover" />
-        <div class="absolute inset-0 -z-10 bg-brand-950/75"></div>
-      }
+      <img
+        [src]="heroStill()"
+        [alt]="heroAlt()"
+        class="hero-film absolute inset-0 -z-10 h-full w-full object-cover object-[50%_32%]"
+      />
+      <div class="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/85 via-brand-950/30 to-brand-950/20"></div>
       <div class="container-page flex min-h-[clamp(30rem,68svh,46rem)] flex-col justify-end pb-14 pt-24 sm:min-h-[clamp(34rem,74svh,50rem)] sm:pb-20 lg:pb-24">
         <form
           class="mx-auto w-full max-w-2xl rounded-lg bg-brand-950/45 p-2.5 shadow-lg ring-1 ring-white/15 backdrop-blur-sm sm:p-3"
@@ -57,6 +44,29 @@ import { SeoService } from '../../shared/seo.service';
           </div>
         </form>
       </div>
+    </section>
+
+    <!-- The group's own film, on its own: full width, no caption, no scrim, no search field.
+         Every frame already carries their burned-in counter and QR mark, so nothing of ours may sit on it. -->
+    <section class="bg-brand-950">
+      @if (!reduceMotion()) {
+        <video
+          class="block h-auto w-full"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          [poster]="filmPoster()"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          <source [src]="heroVideoMobile()!" media="(max-width: 640px)" type="video/mp4" />
+          <source [src]="heroVideo()!" type="video/mp4" />
+        </video>
+      } @else {
+        <img [src]="filmPoster()" alt="مرسيليا بيتش ٥" class="block h-auto w-full" />
+      }
     </section>
 
     <!-- The verified facts, straight from the research package. -->
@@ -351,9 +361,12 @@ export class HomePage {
      frame from the same clip so nothing jumps when playback starts. */
   readonly heroVideo = signal<string | null>('/video/hero-1600.mp4');
   readonly heroVideoMobile = signal<string | null>('/video/hero-720.mp4');
-  /* A still photograph, not a frame from the clip: their film carries a countdown number
-     burned into every frame, and it would sit right behind the headline. */
-  readonly heroPoster = signal('/img/hero-beach5.webp');
+  /* The hero is a still photograph now, drifting slowly the way the film used to. It is the same
+     Beach 5 shot the poster used, so the page keeps the frame visitors already saw. */
+  readonly heroStill = computed(() => this.store.heroImage() ?? '/img/hero-beach5.webp');
+  /* The film's poster is a photograph of the same project, never a frame of the clip: their film
+     burns a counter and a QR mark into every frame, and a poster would freeze them on screen. */
+  readonly filmPoster = signal('/img/projects/beach5-03-1402.webp');
   readonly contactVideo = signal<string | null>('/video/contact-us.mp4');
   readonly contactPoster = signal('/img/contact-poster.webp');
 

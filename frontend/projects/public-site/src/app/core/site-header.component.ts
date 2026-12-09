@@ -40,14 +40,21 @@ import { formatEgyptianPhone } from '@marseilia/util';
     </div>
 
     <header class="sticky top-0 z-40 border-b border-ink-200 site-header backdrop-blur">
-      <div class="container-page flex h-16 items-center gap-4">
+      <div class="container-page flex h-20 items-center gap-4">
         <a routerLink="/" class="flex items-center gap-2.5" [attr.aria-label]="siteName() + ' - الصفحة الرئيسية'">
-          <span
-            class="grid size-9 place-items-center rounded-sm border border-accent-500 bg-brand-900 font-display text-lg font-bold text-accent-400"
-            aria-hidden="true"
-            >م</span
-          >
-          <span class="font-display text-lg font-bold leading-none text-ink-900">مرسيليا</span>
+          <!-- The group's own logo, the exact file their site serves, drawn at 84x70 CSS pixels:
+               exactly 2x its 168x140 source, so it stays sharp and is never upscaled. -->
+          <img
+            src="/img/brand/marseilia-logo.png"
+            width="67"
+            height="56"
+            alt=""
+            loading="eager"
+            decoding="async"
+            class="h-[44px] w-[53px] shrink-0 object-contain sm:h-[56px] sm:w-[67px]"
+          />
+          <!-- On a phone the logo carries the brand on its own; the Arabic lockup returns at sm. -->
+          <span class="hidden font-display text-lg font-bold leading-none text-ink-900 sm:inline">مرسيليا</span>
           @if (branchName()) {
             <span class="hidden text-xs text-ink-500 sm:block">{{ branchName() }}</span>
           }
@@ -58,7 +65,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
             <a
               [routerLink]="item.path"
               routerLinkActive="text-ink-900 after:scale-x-100"
-              class="relative rounded-sm px-3 py-2 text-sm font-medium text-ink-700 transition-colors hover:text-ink-900 after:absolute after:inset-x-3 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-accent-500 after:transition-transform"
+              class="relative rounded-sm px-2 py-2 text-sm font-medium text-ink-700 transition-colors hover:text-ink-900 after:absolute after:inset-x-2 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-accent-500 after:transition-transform"
               >{{ item.label }}</a
             >
           }

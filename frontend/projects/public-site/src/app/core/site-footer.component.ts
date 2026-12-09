@@ -13,11 +13,16 @@ import { formatEgyptianPhone } from '@marseilia/util';
       <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div class="space-y-3">
           <div class="flex items-center gap-2.5">
-            <span
-              class="grid size-9 place-items-center rounded-sm border border-accent-500 font-display text-lg font-bold text-accent-400"
-              aria-hidden="true"
-              >م</span
-            >
+            <!-- The same official logo file as the header, at the same 84x70 CSS pixels. -->
+            <img
+              src="/img/brand/marseilia-logo.png"
+              width="67"
+              height="56"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="h-[56px] w-[67px] shrink-0 object-contain"
+            />
             <span class="font-display text-lg font-bold text-white">مرسيليا</span>
           </div>
           @if (relation()) {

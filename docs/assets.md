@@ -98,3 +98,18 @@ Used in `group.page.ts` (the six-figure project gallery, `srcset` at 800 and 140
 
 Source pages: https://marseilia.com/project/marseilia-beach-5-ras-el-hekma/ and
 https://marseilia.com/project/hayat-marseilia/.
+
+## Brand logo
+
+`frontend/projects/public-site/public/img/brand/marseilia-logo.png` is the group's own logo, the
+exact file their site serves in its header, downloaded unmodified:
+
+    https://marseilia.com/wp-content/uploads/2024/11/marseilia-real-estate-investment-logo.png
+
+168x140 PNG, 11 KB. Rendered at 67x56 CSS pixels on desktop and 53x44 on a phone, always with the
+file's own 168:140 ratio and never above 2x its source, with `width` and `height` attributes so
+nothing reflows while it loads. It sits inside an 80px header row, leaving 12px clear above and
+below on desktop and 18px on a phone. It is never upscaled, redrawn,
+recoloured or cropped: there is no SVG and no larger copy on marseilia.com, marseiliagp.com or
+madentee.com, and every other copy found is smaller. The Arabic name stays beside it in the
+header and the footer because the wordmark inside the logo is small Latin text.
