@@ -81,9 +81,21 @@ The prerequisites, in order, so the decision can be costed:
 5. A legal review of the wording around the documents, including any statement about their
    currency.
 
-## The decision to record
+## The decision
 
-The owner answers one question: does this site publish the group's governance and investor
-relations content, or link to it? Until that answer exists, the status in
-[`content-parity.md`](content-parity.md) stays **Out of scope, pending the owner's answer**, and
-nothing is built either way.
+**Out of scope, and linked outbound.** Recorded on 2026-12-09: the answer this site takes is the
+group's own, so the governance and investor-relations material stays where the issuer publishes it
+and this site points at it.
+
+What that means in the product:
+
+- `/group` carries one clearly labelled block naming both the governance section and investor
+  relations, in the visitor's language, each link opening the group's own page in a new tab with
+  `rel="noopener noreferrer"`.
+- No statement, board paper or investor document is stored here, linked by file URL, quoted or
+  re-served. The links point at the group's pages, not at their PDFs.
+- The four links were checked on 2026-12-09 and answer 200: `marseilia.com/marseilia-governance/`,
+  `marseilia.com/investor-relations/` and the `/ar/` pair of each.
+
+Nothing else is built. If the issuer later asks for the documents to live here, the prerequisites
+above still apply and this section is the brief.
