@@ -1,6 +1,36 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteBootstrapStore, I18nService } from '@marseilia/content';
+
+/**
+ * One content block per service card, so each card carries its own source and verification
+ * status in the dashboard instead of sharing one paragraph of hardcoded copy.
+ */
+const SERVICE_KEYS = ['services.sale', 'services.buy', 'services.rent', 'services.manage'] as const;
+
+/** Wording used until the four blocks are seeded; it is what the page shipped with. */
+const SERVICE_DEFAULTS: readonly { key: string; title: string; body: string }[] = [
+  {
+    key: 'services.sale',
+    title: 'بيع عقار',
+    body: 'تسعير مبني على صفقات فعلية في نفس الشارع، وصور ومعاينة منظمة، ومتابعة لحد العقد.',
+  },
+  {
+    key: 'services.buy',
+    title: 'شراء عقار',
+    body: 'قائمة قصيرة تناسب ميزانيتك فعلاً، وفحص ورقي للعقار قبل أي جدية.',
+  },
+  {
+    key: 'services.rent',
+    title: 'تأجير',
+    body: 'إيجار سكني وتجاري، بعقد موثق ومتابعة تحصيل لو العميل طلب.',
+  },
+  {
+    key: 'services.manage',
+    title: 'إدارة أملاك',
+    body: 'متابعة إيجارات وصيانة وتقارير شهرية للمالك، بمصاريف موافَق عليها مقدماً.',
+  },
+];
 
 @Component({
   selector: 'marseilia-services',
@@ -12,23 +42,10 @@ import { SiteBootstrapStore, I18nService } from '@marseilia/content';
       <div class="mt-2 max-w-prose text-ink-600 [&_p]:m-0" [innerHTML]="intro()"></div>
 
       <div class="mt-8 grid gap-5 sm:grid-cols-2">
-        @for (service of services; track service.title) {
-          <article class="card space-y-2 p-6">
-            <h2 class="text-lg font-semibold text-ink-900">{{ service.title }}</h2>
-            <p class="text-sm text-ink-600">{{ service.body }}</p>
-          </article>
+        @for (service of cards(); track service.key) {
+          <article class="card p-6 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-ink-900 [&_p]:mt-1 [&_p]:text-sm [&_p]:text-ink-600" [innerHTML]="service.html"></article>
         }
       </div>
-
-      @if (linkedProject()) {
-        <div class="card mt-6 flex flex-wrap items-center justify-between gap-3 p-6">
-          <div>
-            <p class="eyebrow">{{ i18n.t('المشروع المرتبط') }}</p>
-            <p class="mt-1 font-display text-lg font-bold text-ink-900">{{ linkedProject() }}</p>
-          </div>
-          <a routerLink="/contact" class="btn-secondary">{{ i18n.t('اسأل عن المشروع') }}</a>
-        </div>
-      }
 
       @if (linkedProject()) {
         <div class="card mt-6 flex flex-wrap items-center justify-between gap-3 p-6">
@@ -56,10 +73,17 @@ export class ServicesPage {
     this.store.block('services.intro') ??
     this.i18n.t('<p>بنشتغل على أربع حاجات، وكل واحدة ليها خطوات واضحة ومسؤول واحد.</p>');
 
-  readonly services = [
-    { title: this.i18n.t('بيع عقار'), body: this.i18n.t('تسعير مبني على صفقات فعلية في نفس الشارع، وصور ومعاينة منظمة، ومتابعة لحد العقد.') },
-    { title: this.i18n.t('شراء عقار'), body: this.i18n.t('قائمة قصيرة تناسب ميزانيتك فعلاً، وفحص ورقي للعقار قبل أي جدية.') },
-    { title: this.i18n.t('تأجير'), body: this.i18n.t('إيجار سكني وتجاري، بعقد موثق ومتابعة تحصيل لو العميل طلب.') },
-    { title: this.i18n.t('إدارة أملاك'), body: this.i18n.t('متابعة إيجارات وصيانة وتقارير شهرية للمالك، بمصاريف موافَق عليها مقدماً.') },
-  ];
+  /** The dashboard's blocks when they exist, the shipped wording otherwise. */
+  readonly cards = computed<{ key: string; html: string }[]>(() => {
+    const fromDashboard: { key: string; html: string }[] = [];
+    for (const key of SERVICE_KEYS) {
+      const html = this.store.block(key);
+      if (html) fromDashboard.push({ key, html });
+    }
+    if (fromDashboard.length) return fromDashboard;
+    return SERVICE_DEFAULTS.map((service) => ({
+      key: service.key,
+      html: `<h2>${this.i18n.t(service.title)}</h2><p>${this.i18n.t(service.body)}</p>`,
+    }));
+  });
 }
