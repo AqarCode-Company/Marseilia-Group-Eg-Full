@@ -335,6 +335,16 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
                   <span dir="ltr">{{ l.propertyReference ?? '-' }}</span>
                 }
               </p>
+              @if (l.email) {
+                <p class="text-ink-600">
+                  الإيميل: <bdi dir="ltr">{{ l.email }}</bdi>
+                </p>
+              }
+              <p class="text-ink-600">المسؤول: {{ l.assignedAgentName ?? 'مش متسند لحد' }}</p>
+              <p class="text-ink-600">
+                الإجراء التالي:
+                {{ l.nextActionAtUtc ? when(l.nextActionAtUtc) : 'مفيش إجراء محدد' }}
+              </p>
               <p class="text-ink-600">الميزانية: {{ budget(l) }}</p>
               <p class="text-ink-600">الغرف المطلوبة: {{ l.bedroomsWanted ?? '-' }}</p>
               <p class="text-ink-600">
