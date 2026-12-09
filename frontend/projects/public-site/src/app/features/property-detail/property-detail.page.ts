@@ -145,7 +145,7 @@ export class PropertyDetailPage {
     if (p) {
       this.seo.set({
         title: `${p.titleAr} - كود ${p.referenceCode}`,
-        description: p.descriptionAr?.slice(0, 155) ?? `${p.titleAr} في ${p.location?.nameAr ?? 'المحلة الكبرى'}.`,
+        description: p.descriptionAr?.slice(0, 155) ?? `${p.titleAr}${p.location?.nameAr ? ' في ' + p.location.nameAr : ''}.`,
         image: p.media[0]?.url,
         canonicalPath: `/property/${p.slug}`,
         noIndex: p.status === 'withdrawn',

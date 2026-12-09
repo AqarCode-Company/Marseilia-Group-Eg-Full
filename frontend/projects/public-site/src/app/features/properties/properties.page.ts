@@ -151,7 +151,7 @@ export class PropertiesPage {
   constructor() {
     inject(SeoService).set({
       title: 'العقارات المتاحة',
-      description: 'ابحث في عقارات المحلة الكبرى بالسعر والمساحة وعدد الغرف.',
+      description: 'ابحث في العقارات المتاحة بالسعر والمساحة وعدد الغرف.',
       canonicalPath: '/properties',
     });
 

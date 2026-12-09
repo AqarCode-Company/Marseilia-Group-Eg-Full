@@ -49,7 +49,7 @@ import { formatArea, formatBedrooms, formatPriceShort } from '@marseilia/util';
         </h3>
 
         <p class="text-sm text-ink-600">
-          {{ property().locationNameAr ?? 'المحلة الكبرى' }} · {{ typeLabel() }}
+          @if (property().locationNameAr) { {{ property().locationNameAr }} · } {{ typeLabel() }}
         </p>
 
         <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-700">

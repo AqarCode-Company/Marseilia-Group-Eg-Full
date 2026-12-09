@@ -38,14 +38,16 @@ import { formatEgyptianPhone } from '@marseilia/util';
 
     <header class="sticky top-0 z-40 border-b border-ink-200 site-header backdrop-blur">
       <div class="container-page flex h-16 items-center gap-4">
-        <a routerLink="/" class="flex items-center gap-2.5" aria-label="مرسيليا المحلة الكبرى - الصفحة الرئيسية">
+        <a routerLink="/" class="flex items-center gap-2.5" [attr.aria-label]="siteName() + ' - الصفحة الرئيسية'">
           <span
             class="grid size-9 place-items-center rounded-sm border border-accent-500 bg-brand-900 font-display text-lg font-bold text-accent-400"
             aria-hidden="true"
             >م</span
           >
           <span class="font-display text-lg font-bold leading-none text-ink-900">مرسيليا</span>
-          <span class="hidden text-xs text-ink-500 sm:block">المحلة الكبرى</span>
+          @if (branchName()) {
+            <span class="hidden text-xs text-ink-500 sm:block">{{ branchName() }}</span>
+          }
         </a>
 
         <nav class="hidden items-center gap-1 md:flex" aria-label="التنقل الرئيسي">
@@ -118,6 +120,8 @@ export class SiteHeaderComponent {
   readonly theme = inject(ThemeService);
   readonly isDark = this.theme.isDark;
   readonly menuOpen = signal(false);
+  readonly siteName = this.store.siteName;
+  readonly branchName = this.store.branchName;
   readonly phone = this.store.phone;
   readonly phoneLabel = () => formatEgyptianPhone(this.phone());
   readonly hotline = this.store.hotline;

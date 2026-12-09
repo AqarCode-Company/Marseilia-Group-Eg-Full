@@ -61,11 +61,13 @@ import { VerificationBadgeComponent } from '@marseilia/ui';
 
         <div class="space-y-4">
           @if (aboutImage()) {
-            <img [src]="aboutImage()!" alt="مرسيليا المحلة الكبرى" class="w-full rounded-lg object-cover" />
+            <img [src]="aboutImage()!" [alt]="siteName()" class="w-full rounded-lg object-cover" />
           } @else {
             <div class="brand-pattern frame-gold relative flex aspect-[4/3] flex-col justify-end p-6">
-              <p class="eyebrow text-accent-300">مرسيليا · المحلة الكبرى</p>
-              <p class="mt-2 font-display text-2xl font-bold text-white">فرع المحلة الكبرى</p>
+              <p class="eyebrow text-accent-300">{{ siteName() }}</p>
+              @if (branchName()) {
+                <p class="mt-2 font-display text-2xl font-bold text-white">فرع {{ branchName() }}</p>
+              }
               <p class="mt-1 text-sm text-white/75">شارع شكري القواتلي، فوق البنك العربي الأفريقي الدولي</p>
             </div>
           }
@@ -88,6 +90,8 @@ import { VerificationBadgeComponent } from '@marseilia/ui';
 export class AboutPage {
   private readonly store = inject(SiteBootstrapStore);
   readonly status = () => this.store.identity()?.verificationStatus ?? 'Probable';
+  readonly siteName = this.store.siteName;
+  readonly branchName = this.store.branchName;
   readonly relation = this.store.relation;
   readonly services = this.store.services;
   readonly category = () => this.store.identity()?.categoryAr ?? null;
@@ -97,5 +101,5 @@ export class AboutPage {
   readonly title = () => this.store.blockTitle('about.intro') ?? 'عن مرسيليا';
   readonly intro = () =>
     this.store.block('about.intro') ??
-    '<p>مرسيليا فرع المحلة الكبرى من مرسيليا جروب. بنشتغل في بيع وتأجير الشقق والفيلات والمحلات داخل المحلة الكبرى.</p>';
+    '<p>مرسيليا من مرسيليا جروب. بنشتغل في بيع وتأجير الشقق والفيلات والمحلات.</p>';
 }

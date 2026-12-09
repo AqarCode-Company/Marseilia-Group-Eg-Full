@@ -23,7 +23,7 @@ import { SeoService } from '../../shared/seo.service';
       }
       <div class="container-page py-12 lg:py-20">
         <div class="frame-gold px-6 py-10 sm:px-12 sm:py-14">
-          <p class="eyebrow text-accent-300">{{ relation() ?? 'المحلة الكبرى · الغربية' }}</p>
+          <p class="eyebrow text-accent-300">{{ category() ?? siteName() }}</p>
           <h1 class="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight text-white sm:text-5xl">
             {{ heroTitle() }}
           </h1>
@@ -110,9 +110,9 @@ import { SeoService } from '../../shared/seo.service';
         <p class="eyebrow">المشروع المرتبط</p>
         @if (linkedProject()) {
           <p class="font-display text-lg font-bold text-ink-900">{{ linkedProject() }}</p>
-          <p class="text-sm text-ink-600">{{ services() ?? 'بيع وتأجير ووساطة عقارية داخل المحلة الكبرى.' }}</p>
+          <p class="text-sm text-ink-600">{{ services() ?? 'بيع وتأجير ووساطة عقارية.' }}</p>
         } @else {
-          <p class="text-sm text-ink-600">{{ services() ?? 'بيع وتأجير ووساطة عقارية داخل المحلة الكبرى.' }}</p>
+          <p class="text-sm text-ink-600">{{ services() ?? 'بيع وتأجير ووساطة عقارية.' }}</p>
         }
         @if (groupWebsite()) {
           <a [href]="groupWebsite()" target="_blank" rel="noopener" class="inline-block pt-1 text-sm font-semibold text-accent-700 hover:underline"
@@ -173,6 +173,8 @@ export class HomePage {
   readonly query = () => this.currentQuery;
   private currentQuery = '';
 
+  readonly siteName = this.store.siteName;
+  readonly category = computed(() => this.store.identity()?.categoryAr ?? null);
   readonly phone = this.store.phone;
   readonly whatsapp = () => this.store.contact()?.whatsApp ?? null;
   readonly hotline = this.store.hotline;
@@ -185,14 +187,14 @@ export class HomePage {
   readonly linkedProject = this.store.linkedProject;
   readonly groupWebsite = this.store.groupWebsite;
   readonly heroImage = this.store.heroImage;
-  readonly heroAlt = () => this.store.media()?.heroImageAlt ?? 'مرسيليا المحلة الكبرى';
+  readonly heroAlt = () => this.store.media()?.heroImageAlt ?? this.store.siteName();
   readonly phoneLabel = () => formatEgyptianPhone(this.phone());
 
   readonly heroTitle = computed(() => this.store.blockTitle('home.hero') ?? 'عقار تعرفه، بسعر مكتوب، وكود تقدر ترجعله.');
   readonly heroBody = computed(
     () =>
       this.store.block('home.hero') ??
-      '<p>شقق وفيلات ومحلات للبيع والإيجار في المحلة الكبرى، من فرع مرسيليا. كل عقار بكود مرجعي، وكل سعر مكتوب أو مكتوب إنه عند الطلب.</p>',
+      '<p>شقق وفيلات ومحلات للبيع والإيجار من مرسيليا. كل عقار بكود مرجعي، وكل سعر مكتوب أو مكتوب إنه عند الطلب.</p>',
   );
 
   readonly listings = toSignal(
@@ -204,8 +206,8 @@ export class HomePage {
 
   constructor() {
     this.seo.set({
-      title: 'عقارات للبيع والإيجار في المحلة الكبرى',
-      description: 'شقق وفيلات ومحلات للبيع والإيجار في المحلة الكبرى مع كود مرجعي لكل عقار.',
+      title: 'عقارات للبيع والإيجار',
+      description: 'شقق وفيلات ومحلات للبيع والإيجار مع كود مرجعي لكل عقار.',
       canonicalPath: '/',
     });
   }

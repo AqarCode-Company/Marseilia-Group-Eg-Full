@@ -54,6 +54,9 @@ public sealed class SiteSetting
         public const string LinkedProjectAr = "identity.linkedProjectAr";
         public const string GroupSloganAltAr = "identity.groupSloganAltAr";
         public const string GroupTaglineAr = "identity.groupTaglineAr";
+        // The only place the branch qualifier lives. Empty means the brand renders as the
+        // trading name alone; the street address stays in contact.addressAr / addressFull.
+        public const string BranchNameAr = "identity.branchNameAr";
 
         public const string PhoneMobileAlt = "contact.phoneMobileAlt";
         public const string PhoneMobileAlt2 = "contact.phoneMobileAlt2";

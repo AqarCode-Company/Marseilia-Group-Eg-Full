@@ -37,7 +37,7 @@ import { SeoService } from '../../shared/seo.service';
 
     <section class="container-page py-12">
       <div class="border-s-2 border-accent-500 bg-ink-100 p-5 text-sm leading-relaxed text-ink-700">
-        المشاريع والفروع اللي تحت دي بتاعة مرسيليا جروب كما هي منشورة على موقعها الرسمي. مكتب المحلة الكبرى
+        المشاريع والفروع اللي تحت دي بتاعة مرسيليا جروب كما هي منشورة على موقعها الرسمي. فرعنا
         فرع تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.
       </div>
 
@@ -60,7 +60,7 @@ import { SeoService } from '../../shared/seo.service';
       }
 
       <div class="mt-12 flex flex-wrap gap-3">
-        <a routerLink="/contact" class="btn-primary">كلم فرع المحلة</a>
+        <a routerLink="/contact" class="btn-primary">كلم الفرع</a>
         <a routerLink="/about" class="btn-secondary">عن الفرع</a>
       </div>
     </section>
@@ -87,7 +87,7 @@ export class GroupPage {
   constructor() {
     this.seo.set({
       title: 'مرسيليا جروب',
-      description: 'مشاريع وشركات وفروع مرسيليا جروب كما هي منشورة على موقعها الرسمي، وموقع فرع المحلة الكبرى منها.',
+      description: 'مشاريع وشركات وفروع مرسيليا جروب كما هي منشورة على موقعها الرسمي.',
       canonicalPath: '/group',
     });
   }

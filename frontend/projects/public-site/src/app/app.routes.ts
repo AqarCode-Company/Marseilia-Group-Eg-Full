@@ -5,14 +5,14 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
-    title: 'مرسيليا المحلة الكبرى | عقارات للبيع والإيجار',
-    data: { description: 'شقق وفيلات ومحلات للبيع والإيجار في المحلة الكبرى، بمعاينة وكود مرجعي لكل عقار.' },
+    title: 'عقارات للبيع والإيجار',
+    data: { description: 'شقق وفيلات ومحلات للبيع والإيجار، بمعاينة وكود مرجعي لكل عقار.' },
   },
   {
     path: 'properties',
     loadComponent: () => import('./features/properties/properties.page').then((m) => m.PropertiesPage),
     title: 'العقارات المتاحة',
-    data: { description: 'ابحث في العقارات المتاحة بالمحلة الكبرى بالسعر والمساحة وعدد الغرف.' },
+    data: { description: 'ابحث في العقارات المتاحة بالسعر والمساحة وعدد الغرف.' },
   },
   {
     path: 'property/:slug',
@@ -28,13 +28,13 @@ export const routes: Routes = [
     path: 'group',
     loadComponent: () => import('./features/group/group.page').then((m) => m.GroupPage),
     title: 'مرسيليا جروب',
-    data: { description: 'مشاريع وشركات وفروع مرسيليا جروب، وموقع فرع المحلة الكبرى منها.' },
+    data: { description: 'مشاريع وشركات وفروع مرسيليا جروب كما هي منشورة.' },
   },
   {
     path: 'services',
     loadComponent: () => import('./features/services/services.page').then((m) => m.ServicesPage),
     title: 'خدماتنا',
-    data: { description: 'بيع، شراء، تأجير، وإدارة أملاك في المحلة الكبرى.' },
+    data: { description: 'بيع، شراء، تأجير، وإدارة أملاك.' },
   },
   {
     path: 'sell-or-rent',
@@ -53,7 +53,7 @@ export const routes: Routes = [
     path: 'about',
     loadComponent: () => import('./features/about/about.page').then((m) => m.AboutPage),
     title: 'عن مرسيليا',
-    data: { description: 'مكتب عقاري في المحلة الكبرى، شغل بالكود المرجعي والشفافية في السعر.' },
+    data: { description: 'مكتب عقاري، شغل بالكود المرجعي والشفافية في السعر.' },
   },
   {
     path: 'contact',

@@ -102,7 +102,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
           <p>المكتب في الدور الأول فوق البنك العربي الأفريقي الدولي، على شارع شكري القواتلي. لو جاي بالعربية، نزّل عند البنك واطلع الدور الأول.</p>
           @if (groupWebsite()) {
             <p class="text-xs text-ink-500">
-              مرسيليا فرع المحلة الكبرى ·
+              {{ siteName() }} ·
               <a [href]="groupWebsite()" target="_blank" rel="noopener" class="text-accent-700 hover:underline">موقع المجموعة</a>
             </p>
           }
@@ -113,6 +113,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
 })
 export class ContactPage {
   private readonly store = inject(SiteBootstrapStore);
+  readonly siteName = this.store.siteName;
   readonly hotline = this.store.hotline;
   readonly email = this.store.email;
   readonly landline = this.store.landline;

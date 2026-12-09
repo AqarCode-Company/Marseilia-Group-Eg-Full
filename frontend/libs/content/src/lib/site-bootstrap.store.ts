@@ -24,8 +24,15 @@ export class SiteBootstrapStore {
   readonly flags = computed(
     () => this._site()?.flags ?? { showPrices: false, showReviews: false, showProjects: false },
   );
-  readonly siteName = computed(() => this._site()?.seo.siteName ?? 'مرسيليا المحلة الكبرى');
-  readonly titleSuffix = computed(() => this._site()?.seo.defaultTitleSuffix ?? '| مرسيليا المحلة الكبرى');
+  /** The brand, and the branch qualifier that may or may not follow it. Everything that
+   *  renders a site name, a page title or a footer line reads these two, so switching the
+   *  branding is one SiteSetting (identity.branchNameAr), not a search through templates. */
+  readonly brandName = computed(() => this._site()?.identity.tradingNameAr ?? 'مرسيليا');
+  readonly branchName = computed(() => this._site()?.identity.branchNameAr ?? '');
+  readonly siteName = computed(() =>
+    [this.brandName(), this.branchName()].filter((part) => !!part).join(' '),
+  );
+  readonly titleSuffix = computed(() => `| ${this.siteName()}`);
   readonly phone = computed(() => this._site()?.contact.phoneMobile ?? null);
   readonly landline = computed(() => this._site()?.contact.phoneLandline ?? null);
   readonly hotline = computed(() => this._site()?.contact.hotline ?? null);

@@ -11,6 +11,7 @@ export interface SiteIdentity {
   linkedProjectAr: string | null;
   groupSloganAltAr: string | null;
   groupTaglineAr: string | null;
+  branchNameAr: string | null;
   cityAr: string;
   verificationStatus: VerificationStatus;
   identityConfirmed: boolean;

@@ -334,4 +334,14 @@ SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.Verifi
        ) AS v (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
  WHERE NOT EXISTS (SELECT 1 FROM dbo.SiteSettings s WHERE s.SettingKey = v.SettingKey);
 
+/* The branch qualifier, the one switch for the brand. Empty keeps the brand as the
+   trading name alone; the full address stays in contact.addressAr / addressFull. */
+INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr, UpdatedAtUtc)
+SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.VerificationStatus, v.DescriptionAr, SYSUTCDATETIME()
+  FROM (VALUES
+        (N'identity.branchNameAr', N'identity', N'', N'string', 1, N'Confirmed',
+         N'اللقب الجغرافي للفرع. فاضي يعني العلامة تظهر باسم مرسيليا فقط، والعنوان الكامل في contact.addressFull')
+       ) AS v (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
+ WHERE NOT EXISTS (SELECT 1 FROM dbo.SiteSettings s WHERE s.SettingKey = v.SettingKey);
+
 GO

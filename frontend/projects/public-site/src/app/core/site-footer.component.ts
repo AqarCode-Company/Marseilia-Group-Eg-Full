@@ -81,7 +81,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
 
       <div class="border-t border-white/10">
         <div class="container-page flex flex-wrap items-center justify-between gap-2 py-4 text-xs text-white/55">
-          <p>© {{ year }} مرسيليا جروب – فرع المحلة الكبرى</p>
+          <p>© {{ year }} {{ siteName() }}</p>
           @if (groupWebsite()) {
             <a [href]="groupWebsite()" target="_blank" rel="noopener" class="hover:text-accent-300">
               <bdi>marseiliagp.com</bdi>
@@ -95,6 +95,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
 export class SiteFooterComponent {
   private readonly store = inject(SiteBootstrapStore);
   readonly year = new Date().getFullYear();
+  readonly siteName = this.store.siteName;
   readonly hotline = this.store.hotline;
   readonly email = this.store.email;
   readonly landline = this.store.landline;
