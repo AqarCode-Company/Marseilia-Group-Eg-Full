@@ -1,64 +1,35 @@
-# Models
+# @marseilia/models
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+The contracts the frontend shares: what the API returns and what a screen renders.
 
-## Code scaffolding
+## What belongs here
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- **API DTOs**: the exact shape the API sends, named after the endpoint's response.
+- **View models**: the shape a template needs when it differs from the DTO.
+- **Enums and unions** that both a client and a component branch on, such as `ListingType`,
+  `PropertyStatus`, `VerificationStatus`.
 
-```bash
-ng generate component component-name
+## Rules
+
+- A DTO is not edited to suit a screen. If the screen needs a different shape, add a view model
+  and map it in the component or the data-access client.
+- A field the API may omit is optional and typed as such. A field that is always present is not
+  given a `?` "just in case".
+- No framework imports beyond Angular's own types. This library must stay usable from a plain
+  unit test.
+- Renaming or narrowing a field is a breaking change for both apps; change the API contract and
+  this library in the same pull request.
+
+## Public API
+
+`libs/models/src/public-api.ts` re-exports the modules: `property`, `crm`, `auth`, `admin`,
+`site` and `api-error`.
+
+```ts
+import { PagedResult, PropertyFilters, PropertySummary } from '@marseilia/models';
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Tests
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the library, run:
-
-```bash
-ng build models
-```
-
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
-
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-
-   ```bash
-   cd dist/models
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Types carry no runtime behaviour, so there are no specs here. The mapping functions that turn a
+DTO into a view model are tested where they live.
