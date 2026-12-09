@@ -140,6 +140,13 @@ public sealed class UpdatePropertyHandler(
             now,
             currentUser.UserId);
 
+        var codeRefusal = PropertyCodeChecks.Check(
+            request.ListingType, request.Finishing, request.DeliveryStatus, request.RentPeriod);
+        if (codeRefusal is not null)
+        {
+            return Result<AdminPropertyListItem>.Failure(codeRefusal);
+        }
+
         property.SetListingType(
             PropertyEnumCodes.ListingTypeFromCode(request.ListingType),
             PropertyEnumCodes.RentPeriodFromCode(request.RentPeriod));
