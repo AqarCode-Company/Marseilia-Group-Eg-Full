@@ -279,3 +279,43 @@ export interface AdminNewsListItem {
   updatedAtUtc: string;
   rowVersion: string;
 }
+
+/** The whole story as the editor loads it, body included. */
+export interface AdminNewsDetail {
+  id: number;
+  slug: string;
+  titleAr: string;
+  titleEn: string | null;
+  excerptAr: string | null;
+  bodyAr: string | null;
+  heroImageUrl: string | null;
+  sourceUrl: string | null;
+  publishedAtUtc: string | null;
+  isPublished: boolean;
+  sortOrder: number;
+  verificationStatus: string;
+  rowVersion: string;
+  /** Who wrote the story and who last touched it. The archive keeps the trail; the editor shows it. */
+  createdAtUtc: string;
+  createdByName: string | null;
+  updatedAtUtc: string;
+  updatedByName: string | null;
+}
+
+/**
+ * What the office types. The slug is the story's address and is never derived from the Arabic
+ * title; publishing is not part of this payload, because going live has its own rules.
+ */
+export interface SaveNewsPayload {
+  slug: string;
+  titleAr: string;
+  titleEn: string | null;
+  excerptAr: string | null;
+  bodyAr: string | null;
+  heroImageUrl: string | null;
+  sourceUrl: string;
+  publishedAtUtc: string | null;
+  sortOrder: number;
+  verificationStatus: string;
+  rowVersion: string | null;
+}

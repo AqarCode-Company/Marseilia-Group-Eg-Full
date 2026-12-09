@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { AdminNewsListItem } from '@marseilia/models';
 import { PageHeaderComponent, StatusBadgeComponent } from '@marseilia/ui';
@@ -14,7 +15,7 @@ type Filter = 'all' | 'published' | 'drafts';
 @Component({
   selector: 'marseilia-news-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeaderComponent, StatusBadgeComponent],
+  imports: [RouterLink, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header
@@ -35,6 +36,7 @@ type Filter = 'all' | 'published' | 'drafts';
       }
 
       <div class="flex flex-wrap items-center gap-2">
+        <a class="btn-primary" routerLink="/content/news/new">خبر جديد</a>
         @for (option of filters; track option.key) {
           <button
             type="button"
@@ -78,7 +80,11 @@ type Filter = 'all' | 'published' | 'drafts';
                     {{ date(item.publishedAtUtc) }}
                   </td>
                   <td class="max-w-80">
-                    <p class="truncate text-sm font-medium text-ink-900">{{ item.titleAr }}</p>
+                    <a
+                      class="block truncate text-sm font-medium text-ink-900 hover:underline"
+                      [routerLink]="['/content/news', item.id, 'edit']"
+                      >{{ item.titleAr }}</a
+                    >
                     @if (item.excerptAr) {
                       <p class="truncate text-xs text-ink-500">{{ item.excerptAr }}</p>
                     }

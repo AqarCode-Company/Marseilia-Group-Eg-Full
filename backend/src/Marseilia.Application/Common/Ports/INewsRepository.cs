@@ -54,4 +54,12 @@ public interface INewsRepository
 
     /// <summary>The tracked entity a write changes.</summary>
     Task<NewsArticle?> GetForUpdateAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>One story as it stands, for the editor to load. Read-only.</summary>
+    Task<NewsArticle?> GetDetailAsync(int id, CancellationToken cancellationToken);
+
+    /// <summary>Whether a story already holds this address. The archive's slugs are unique.</summary>
+    Task<bool> SlugExistsAsync(string slug, int? exceptId, CancellationToken cancellationToken);
+
+    void Add(NewsArticle article);
 }
