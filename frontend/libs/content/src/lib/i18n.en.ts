@@ -311,4 +311,31 @@ export const ENGLISH: Record<string, string> = {
   'بيانات المجموعة بتتحدث من لوحة التحكم.': 'Group details are updated from the dashboard.',
   'كلم الفرع': 'Call the branch',
   'عن الفرع': 'About the branch',
+  // ---- data-driven labels: property types, units, verification ----
+  'السعر عند الطلب':
+    'Price on request',
+  'ج.م':
+    'EGP',
+  'م²':
+    'm²',
+  'مليون ج.م':
+    'million EGP',
+  'ألف ج.م':
+    'k EGP',
+  'المساحة غير محددة':
+    'Area not specified',
+  'شهرياً':
+    'monthly',
+  'سنوياً':
+    'yearly',
+  'كل ٣ شهور':
+    'every 3 months',
+  'استوديو':
+    'Studio',
+  'غرفة واحدة':
+    '1 bedroom',
+  'غرف':
+    'bedrooms',
+  'حمام واحد':
+    '1 bathroom',
 };
