@@ -4,7 +4,9 @@ import { provideRouter } from '@angular/router';
 import { SiteBootstrapStore } from '@marseilia/content';
 import { ServicesPage } from './services.page';
 
-function stubStore(options: { linkedProject?: string | null; blocks?: Record<string, string> } = {}) {
+function stubStore(
+  options: { linkedProject?: string | null; blocks?: Record<string, string> } = {},
+) {
   const blocks = options.blocks ?? {};
   return {
     linkedProject: signal(options.linkedProject ?? null),
@@ -38,15 +40,17 @@ describe('ServicesPage', () => {
     expect(element.textContent).not.toContain('المشروع المرتبط');
   });
 
-  it('renders four service cards from the shipped wording when the dashboard has none', async () => {
+  it('renders the three service cards from the shipped wording when the dashboard has none', async () => {
     const fixture = await render();
     const element: HTMLElement = fixture.nativeElement;
     const headings = [...element.querySelectorAll('article h2')].map((h) => h.textContent?.trim());
-    expect(headings).toEqual(['بيع عقار', 'شراء عقار', 'تأجير', 'إدارة أملاك']);
+    expect(headings).toEqual(['بيع عقار', 'شراء عقار', 'تأجير']);
   });
 
   it('renders the dashboard block instead of the shipped wording for that service', async () => {
-    const fixture = await render({ blocks: { 'services.sale': '<h2>بيع بسرعة</h2><p>نص من الداشبورد</p>' } });
+    const fixture = await render({
+      blocks: { 'services.sale': '<h2>بيع بسرعة</h2><p>نص من الداشبورد</p>' },
+    });
     const element: HTMLElement = fixture.nativeElement;
     const headings = [...element.querySelectorAll('article h2')].map((h) => h.textContent?.trim());
     expect(headings).toEqual(['بيع بسرعة']);
