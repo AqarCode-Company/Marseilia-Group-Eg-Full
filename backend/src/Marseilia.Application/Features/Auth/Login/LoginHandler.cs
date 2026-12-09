@@ -5,7 +5,7 @@ using Marseilia.Domain.Identity;
 
 namespace Marseilia.Application.Features.Auth.Login;
 
-public sealed record LoginRequest(string Email, string Password);
+public sealed record LoginRequest(string? Email, string? Password);
 
 /// <summary>
 /// Email plus password, with a lockout after ten failures. A wrong password and an
@@ -26,7 +26,7 @@ public sealed class LoginHandler(
     public async Task<Result<LoginResponse>> HandleAsync(LoginRequest request, CancellationToken cancellationToken)
     {
         var now = clock.UtcNow;
-        var user = await identity.FindByNormalizedEmailAsync(User.Normalize(request.Email), cancellationToken);
+        var user = await identity.FindByNormalizedEmailAsync(User.Normalize(request.Email ?? string.Empty), cancellationToken);
 
         if (user is null || !user.IsActive || user.IsDeleted)
         {
@@ -38,7 +38,7 @@ public sealed class LoginHandler(
             return Result<LoginResponse>.Failure(new Error("locked", "الحساب مقفول مؤقتًا، جرّب بعد شوية"));
         }
 
-        if (!passwordHasher.Verify(user.PasswordHash, request.Password))
+        if (!passwordHasher.Verify(user.PasswordHash, request.Password ?? string.Empty))
         {
             user.RecordFailedLogin(now, LockoutAfter, LockoutFor);
             await unitOfWork.SaveChangesAsync(cancellationToken);

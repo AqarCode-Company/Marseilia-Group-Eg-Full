@@ -80,6 +80,74 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddMarseiliaApi(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddControllers();
+
+        // Model binding runs before any validator, and its own 400 carries the framework's English
+        // text ("The Phone field is required."). Nothing on this API answers an Arabic visitor in
+        // English, so that response is replaced with the shape the validators produce.
+        services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
+        {
+            options.InvalidModelStateResponseFactory = context =>
+            {
+                static string Camel(string key) =>
+                    string.IsNullOrEmpty(key) ? string.Empty : char.ToLowerInvariant(key[0]) + key[1..];
+
+                static string Label(string field) => field switch
+                {
+                    "fullName" => "الاسم بالكامل",
+                    "email" => "الإيميل",
+                    "phone" => "رقم الموبايل",
+                    "password" => "كلمة السر",
+                    "title" => "العنوان",
+                    "bodyHtml" => "النص",
+                    "rawToken" => "رمز الجلسة",
+                    _ => "الحقل",
+                };
+
+                var fields = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+                foreach (var entry in context.ModelState)
+                {
+                    var errors = entry.Value?.Errors;
+                    if (errors is null || errors.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    var field = Camel(entry.Key.Split('.').Last());
+                    // A body that failed to bind reports itself under the whole-request key; the
+                    // field errors that came with it are the ones worth showing.
+                    if (field is "" or "request" or "$")
+                    {
+                        continue;
+                    }
+
+                    var missing = errors.Any(e => e.ErrorMessage.Contains("required", StringComparison.OrdinalIgnoreCase))
+                                  || entry.Value?.RawValue is null;
+                    var message = missing
+                        ? $"«{Label(field)}» مطلوب"
+                        : $"«{Label(field)}» مش مكتوب صح";
+                    fields[field] = [message];
+                }
+
+                var detail = fields.Values.SelectMany(v => v).FirstOrDefault()
+                             ?? "البيانات المرسلة ناقصة أو مش مكتوبة صح.";
+                var payload = new
+                {
+                    type = "https://httpstatuses.io/422",
+                    title = "One or more validation errors occurred.",
+                    status = StatusCodes.Status422UnprocessableEntity,
+                    detail,
+                    instance = context.HttpContext.Request.Path.Value,
+                    code = "validation_failed",
+                    errors = fields,
+                };
+
+                return new Microsoft.AspNetCore.Mvc.ObjectResult(payload)
+                {
+                    StatusCode = StatusCodes.Status422UnprocessableEntity,
+                };
+            };
+        });
+
         services.AddProblemDetails();
         services.AddOpenApi();
 

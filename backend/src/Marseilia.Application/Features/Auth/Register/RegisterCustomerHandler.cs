@@ -7,7 +7,7 @@ using Marseilia.Domain.Identity;
 namespace Marseilia.Application.Features.Auth.Register;
 
 /// <summary>A visitor creating their own account. No role is accepted from the request.</summary>
-public sealed record RegisterCustomerRequest(string FullName, string Email, string Phone, string Password);
+public sealed record RegisterCustomerRequest(string? FullName, string? Email, string? Phone, string? Password);
 
 public sealed class RegisterCustomerValidator : AbstractValidator<RegisterCustomerRequest>
 {
@@ -49,7 +49,7 @@ public sealed class RegisterCustomerHandler(
     public async Task<Result<LoginResponse>> HandleAsync(RegisterCustomerRequest request, CancellationToken cancellationToken)
     {
         var now = clock.UtcNow;
-        var normalized = User.Normalize(request.Email);
+        var normalized = User.Normalize(request.Email!);
 
         if (await identity.FindByNormalizedEmailAsync(normalized, cancellationToken) is not null)
         {
@@ -57,7 +57,7 @@ public sealed class RegisterCustomerHandler(
                 new Error("email_taken", "الإيميل ده مسجل عندنا قبل كده، جرّب تسجيل الدخول"));
         }
 
-        var phone = ToE164(request.Phone);
+        var phone = ToE164(request.Phone ?? string.Empty);
         if (phone is not null && await identity.PhoneExistsAsync(phone, cancellationToken))
         {
             return Result<LoginResponse>.Failure(
@@ -65,10 +65,10 @@ public sealed class RegisterCustomerHandler(
         }
 
         var user = User.CreateCustomer(
-            request.Email,
-            request.FullName,
+            request.Email!,
+            request.FullName!,
             phone,
-            passwordHasher.Hash(request.Password),
+            passwordHasher.Hash(request.Password!),
             now);
 
         await identity.AddUserAsync(user, cancellationToken);
