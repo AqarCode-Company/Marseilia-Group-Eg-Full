@@ -21,6 +21,7 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException(
                 "ConnectionStrings:MarseiliaDb is required. Locally use dotnet user-secrets; in production an environment variable.");
 
+        services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<AuditSaveChangesInterceptor>();
 
         services.AddDbContext<MarseiliaDbContext>((provider, options) =>
