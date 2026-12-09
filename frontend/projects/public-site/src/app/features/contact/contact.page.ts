@@ -78,7 +78,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
 
       <div class="space-y-4">
         <div class="card overflow-hidden">
-          <div class="brand-pattern relative flex h-72 flex-col justify-end p-6">
+          <div class="brand-pattern relative flex h-56 flex-col justify-end p-6">
             <div class="relative space-y-1.5">
               <p class="eyebrow text-accent-300">الموقع</p>
               @if (addressFull()) {
@@ -86,9 +86,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
               }
               @if (plusCode()) {
                 <p class="text-xs text-ink-200">
-                  <span>بلك كود <bdi class="numeric">{{ plusCode() }}</bdi></span>
-                  <span class="mx-1 opacity-50">·</span>
-                  <bdi class="numeric">{{ lat() }}</bdi>, <bdi class="numeric">{{ lng() }}</bdi>
+                  بلك كود <bdi class="numeric">{{ plusCode() }}</bdi>
                 </p>
               }
             </div>
