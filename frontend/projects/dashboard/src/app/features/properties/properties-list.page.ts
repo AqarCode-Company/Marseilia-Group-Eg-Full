@@ -8,7 +8,7 @@ import {
   PROPERTY_STATUS_LABELS,
 } from '@marseilia/models';
 import { formatDate, formatNumber, formatPrice, formatPriceShort } from '@marseilia/util';
-import { PageHeaderComponent, PageHeaderNoteDirective } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, PageHeaderNoteDirective } from '@marseilia/ui';
 import { AuthStore } from '../../core/auth.store';
 
 /**
@@ -22,7 +22,7 @@ import { AuthStore } from '../../core/auth.store';
 @Component({
   selector: 'marseilia-properties-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PageHeaderComponent, PageHeaderNoteDirective],
+  imports: [RouterLink, PageHeaderComponent, PageHeaderNoteDirective, NoticeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header title="العقارات">
@@ -40,15 +40,12 @@ import { AuthStore } from '../../core/auth.store';
       </marseilia-page-header>
 
       @if (notice()) {
-        <p class="card border-s-4 border-s-success-600 p-3 text-sm text-ink-800">{{ notice() }}</p>
+        <marseilia-notice tone="success" [message]="notice() ?? ''" />
       }
       @if (error()) {
-        <div
-          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
-        >
-          <p class="text-sm text-danger-700">{{ error() }}</p>
+        <marseilia-notice tone="danger" [message]="error() ?? ''">
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
-        </div>
+        </marseilia-notice>
       }
 
       <div class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">

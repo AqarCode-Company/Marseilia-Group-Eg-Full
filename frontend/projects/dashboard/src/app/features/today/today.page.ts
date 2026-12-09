@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { FollowUpItem, STAGE_LABELS } from '@marseilia/models';
-import { PageHeaderComponent } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent } from '@marseilia/ui';
 import {
   formatDate,
   formatDateTime,
@@ -19,7 +19,7 @@ import {
 @Component({
   selector: 'marseilia-today',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PageHeaderComponent],
+  imports: [RouterLink, PageHeaderComponent, NoticeComponent],
   template: `
     <div class="space-y-5">
       <marseilia-page-header title="متابعة اليوم" [description]="today">
@@ -71,15 +71,12 @@ import {
       </div>
 
       @if (error()) {
-        <div
-          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
-        >
-          <p class="text-sm text-danger-700">{{ error() }}</p>
+        <marseilia-notice tone="danger" [message]="error() ?? ''">
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
-        </div>
+        </marseilia-notice>
       }
       @if (notice()) {
-        <p class="card border-s-4 border-s-success-600 p-3 text-sm text-ink-800">{{ notice() }}</p>
+        <marseilia-notice tone="success" [message]="notice() ?? ''" />
       }
 
       @if (loading()) {
@@ -260,8 +257,7 @@ export class TodayPage {
   readonly windows = [
     { days: 1, label: 'اليوم' },
     { days: 7, label: '٧ أيام' },
-    { days: 30, label: '٣٠ يوم' },
-  ];
+    { days: 30, label: '٣٠ يوم' }];
 
   readonly overdue = computed(() => this.items().filter((item) => item.isOverdue));
   readonly upcoming = computed(() => this.items().filter((item) => !item.isOverdue));

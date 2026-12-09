@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { ACHIEVEMENT_KIND_LABELS, AdminAchievement } from '@marseilia/models';
-import { PageHeaderComponent, StatusBadgeComponent } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent } from '@marseilia/ui';
 import { formatDateTime, formatNumber } from '@marseilia/util';
 
 /**
@@ -13,7 +13,7 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
 @Component({
   selector: 'marseilia-achievements',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PageHeaderComponent, StatusBadgeComponent],
+  imports: [RouterLink, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header
@@ -22,13 +22,12 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
       />
 
       @if (error()) {
-        <div class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3">
-          <p class="text-sm text-danger-700">{{ error() }}</p>
+        <marseilia-notice tone="danger" [message]="error() ?? ''">
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
-        </div>
+        </marseilia-notice>
       }
       @if (notice()) {
-        <p class="card border-s-4 border-s-success-600 p-3 text-sm text-ink-800">{{ notice() }}</p>
+        <marseilia-notice tone="success" [message]="notice() ?? ''" />
       }
 
       <div class="flex flex-wrap items-center gap-2">

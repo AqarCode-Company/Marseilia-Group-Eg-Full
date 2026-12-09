@@ -13,6 +13,7 @@ import { AdminApiService } from '@marseilia/data-access';
 import { DateTimeFieldComponent } from '../../shared/date-time-field.component';
 import { AdminPropertyListItem, AgentOption, LeadDetail, STAGE_LABELS } from '@marseilia/models';
 import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from '@marseilia/util';
+import { NoticeComponent } from '@marseilia/ui';
 
 /**
  * One lead, and every write the office does on it: log a call or a note, move the stage,
@@ -26,14 +27,14 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
 @Component({
   selector: 'marseilia-lead-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, DateTimeFieldComponent],
+  imports: [ReactiveFormsModule, RouterLink, DateTimeFieldComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       @if (error()) {
-        <p class="card border-s-4 border-s-danger-700 p-3 text-sm text-danger-700">{{ error() }}</p>
+        <marseilia-notice tone="danger" [message]="error() ?? ''" />
       }
       @if (notice()) {
-        <p class="card border-s-4 border-s-success-600 p-3 text-sm text-ink-800">{{ notice() }}</p>
+        <marseilia-notice tone="success" [message]="notice() ?? ''" />
       }
 
       @if (lead(); as l) {
@@ -391,8 +392,7 @@ export class LeadDetailPage implements OnInit {
     { code: 'financing_failed', label: 'التمويل ما تمّش' },
     { code: 'no_response', label: 'مفيش رد' },
     { code: 'not_ready', label: 'مش جاهز دلوقتي' },
-    { code: 'other', label: 'سبب تاني' },
-  ];
+    { code: 'other', label: 'سبب تاني' }];
 
   readonly filteredProperties = computed(() => {
     const term = this.propertySearch().trim().toLowerCase();

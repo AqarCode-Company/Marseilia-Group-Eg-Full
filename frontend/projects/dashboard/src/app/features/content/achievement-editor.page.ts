@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminApiService, AdminProjectsApiService } from '@marseilia/data-access';
 import { ACHIEVEMENT_KIND_LABELS, SaveAchievementPayload } from '@marseilia/models';
-import { PageHeaderComponent, verificationLabel } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, verificationLabel } from '@marseilia/ui';
 
 const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', 'Observed', 'NotPublished'];
 
@@ -15,7 +15,7 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
 @Component({
   selector: 'marseilia-achievement-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, PageHeaderComponent],
+  imports: [FormsModule, RouterLink, PageHeaderComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header
@@ -24,7 +24,7 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
       />
 
       @if (error()) {
-        <p class="card border-s-4 border-s-danger-700 p-3 text-sm text-danger-700">{{ error() }}</p>
+        <marseilia-notice tone="danger" [message]="error() ?? ''" />
       }
 
       @if (loading()) {

@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { AdminPropertyListItem, PropertyMediaItem } from '@marseilia/models';
 import { formatNumber } from '@marseilia/util';
+import { NoticeComponent } from '@marseilia/ui';
 
 interface UploadJob {
   name: string;
@@ -21,7 +22,7 @@ interface UploadJob {
 @Component({
   selector: 'marseilia-media-manager',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, NoticeComponent],
   template: `
     <section class="space-y-4">
       <header class="flex flex-wrap items-end justify-between gap-3">
@@ -46,10 +47,10 @@ interface UploadJob {
       </header>
 
       @if (error()) {
-        <p class="card border-s-4 border-s-danger-700 p-3 text-sm text-danger-700">{{ error() }}</p>
+        <marseilia-notice tone="danger" [message]="error() ?? ''" />
       }
       @if (notice()) {
-        <p class="card border-s-4 border-s-success-600 p-3 text-sm text-ink-800">{{ notice() }}</p>
+        <marseilia-notice tone="success" [message]="notice() ?? ''" />
       }
 
       <div class="card space-y-3 p-4 sm:p-5">
@@ -318,8 +319,7 @@ export class MediaManagerPage implements OnInit {
 
     const queue: UploadJob[] = [
       ...rejected,
-      ...accepted.map((file) => ({ name: file.name, sizeKb: Math.round(file.size / 1024), state: 'queued' as const, error: null })),
-    ];
+      ...accepted.map((file) => ({ name: file.name, sizeKb: Math.round(file.size / 1024), state: 'queued' as const, error: null }))];
     this.jobs.set(queue);
     this.error.set(rejected.length ? 'بعض الصور ما اترفعتش: شوف السبب تحت.' : null);
     this.notice.set(null);

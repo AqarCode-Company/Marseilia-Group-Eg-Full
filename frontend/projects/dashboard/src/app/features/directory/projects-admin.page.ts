@@ -1,13 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminProjectsApiService, NamedOption, ProjectAdminRow } from '@marseilia/data-access';
-import {
-  PageHeaderComponent,
-  StatusBadgeComponent,
-  projectStatusLabel as projectStatusText,
-  verificationLabel,
-  verificationTone,
-} from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent, projectStatusLabel as projectStatusText, verificationLabel, verificationTone } from '@marseilia/ui';
 import { dateFormatHint, formatDateForDisplay, parseDateInput } from '../../core/date-field';
 
 interface Draft {
@@ -31,7 +25,7 @@ interface Draft {
 @Component({
   selector: 'marseilia-projects-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PageHeaderComponent, StatusBadgeComponent],
+  imports: [FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header title="المشاريع" [description]="headerNote">
@@ -41,15 +35,12 @@ interface Draft {
       </marseilia-page-header>
 
       @if (error()) {
-        <div
-          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
-        >
-          <p class="text-sm text-danger-700">{{ error() }}</p>
+        <marseilia-notice tone="danger" [message]="error() ?? ''">
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
-        </div>
+        </marseilia-notice>
       }
       @if (notice()) {
-        <p class="card border-s-4 border-s-success-600 p-3 text-sm text-ink-800">{{ notice() }}</p>
+        <marseilia-notice tone="success" [message]="notice() ?? ''" />
       }
 
       @if (creating()) {
@@ -297,8 +288,7 @@ export class ProjectsAdminPage {
     'Possible',
     'Observed',
     'Unverified',
-    'NotPublished',
-  ];
+    'NotPublished'];
 
   readonly createHint = computed(() => {
     const slug = this.newSlug().trim();

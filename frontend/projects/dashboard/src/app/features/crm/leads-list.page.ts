@@ -10,6 +10,7 @@ import {
   STAGE_LABELS,
 } from '@marseilia/models';
 import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@marseilia/util';
+import { NoticeComponent } from '@marseilia/ui';
 
 /**
  * Every lead in one table, with the filters the office actually uses: stage, source,
@@ -19,7 +20,7 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
 @Component({
   selector: 'marseilia-leads-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, NoticeComponent],
   template: `
     <section class="space-y-4">
       <header class="flex flex-wrap items-end justify-between gap-3">
@@ -233,12 +234,9 @@ import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@
       </div>
 
       @if (error()) {
-        <div
-          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
-        >
-          <p class="text-sm text-danger-700">{{ error() }}</p>
+        <marseilia-notice tone="danger" [message]="error() ?? ''">
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
-        </div>
+        </marseilia-notice>
       }
 
       @if (loading() && !page()) {
@@ -400,8 +398,7 @@ export class LeadsListPage {
     { code: 'google_maps', label: 'جوجل مابس' },
     { code: 'classifieds', label: 'إعلانات مبوبة' },
     { code: 'referral', label: 'توصية من عميل' },
-    { code: 'other', label: 'أخرى' },
-  ];
+    { code: 'other', label: 'أخرى' }];
 
   readonly newLead = this.fb.group({
     fullName: ['', [Validators.required, Validators.minLength(3)]],

@@ -10,5 +10,4 @@ export const DIRECTORY_ROUTES: Routes = [
   {
     path: 'projects',
     loadComponent: () => import('./projects-admin.page').then((m) => m.ProjectsAdminPage),
-  },
-];
+  }];
