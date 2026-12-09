@@ -519,6 +519,12 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
 @media (prefers-reduced-motion: reduce) {
   .has-tip::after { transition: none; }
 }
+/* On a touch-width screen the tooltip is hover-only, so it never appears; but it still
+   counts towards the scroll width of the row it sits in and pushed the page into an 18px
+   horizontal scroll at 390 and 360 in Arabic. There is nothing to lose by not drawing it. */
+@media (max-width: 767px) {
+  .has-tip::after { display: none; }
+}
 
 /* ---------- dropdown items: the panel itself is utility classes in the component ---------- */
 .dropdown-item {
