@@ -29,7 +29,7 @@ import { formatNumber } from '@marseilia/util';
             </p>
           </div>
           <div class="card min-w-0 p-5">
-            <p class="text-sm text-ink-600">عملاء (Leads)</p>
+            <p class="text-sm text-ink-600">عملاء</p>
             <p class="font-display text-2xl font-bold">
               <bdi class="numeric">{{ n(r.funnel.leads) }}</bdi>
             </p>
