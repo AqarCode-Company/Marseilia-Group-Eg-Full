@@ -18,13 +18,55 @@ namespace Marseilia.Api.Controllers.Admin;
 [EnableRateLimiting("admin")]
 public sealed class AdminNewsController(
     IUseCaseHandler<ListAdminNewsQuery, IReadOnlyList<AdminNewsListItem>> list,
-    IUseCaseHandler<SetNewsPublishedRequest, AdminNewsListItem> setPublished) : ControllerBase
+    IUseCaseHandler<SetNewsPublishedRequest, AdminNewsListItem> setPublished,
+    IUseCaseHandler<SaveNewsRequest, AdminNewsListItem> create,
+    IUseCaseHandler<(int Id, SaveNewsRequest Request), AdminNewsListItem> update,
+    IUseCaseHandler<int, AdminNewsDetailResponse> detail) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<AdminNewsListItem>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<AdminNewsListItem>>> List(CancellationToken cancellationToken)
     {
         var result = await list.HandleAsync(new ListAdminNewsQuery(), cancellationToken);
+        return result.IsSuccess ? Ok(result.Value) : this.ToProblem(result.Error);
+    }
+
+    /// <summary>The whole story, body included, so the editor opens on what is stored.</summary>
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(typeof(AdminNewsDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<AdminNewsDetailResponse>> Get(int id, CancellationToken cancellationToken)
+    {
+        var result = await detail.HandleAsync(id, cancellationToken);
+        return result.IsSuccess ? Ok(result.Value) : this.ToProblem(result.Error);
+    }
+
+    /// <summary>Writes a new story as a draft. Going live is the published endpoint's decision.</summary>
+    [HttpPost]
+    [ProducesResponseType(typeof(AdminNewsListItem), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<AdminNewsListItem>> Create(
+        [FromBody] SaveNewsRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await create.HandleAsync(request, cancellationToken);
+        return result.IsSuccess
+            ? Created($"/api/v1/admin/news/{result.Value.Id}", result.Value)
+            : this.ToProblem(result.Error);
+    }
+
+    [HttpPut("{id:int}")]
+    [ProducesResponseType(typeof(AdminNewsListItem), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<AdminNewsListItem>> Update(
+        int id,
+        [FromBody] SaveNewsRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await update.HandleAsync((id, request), cancellationToken);
         return result.IsSuccess ? Ok(result.Value) : this.ToProblem(result.Error);
     }
 

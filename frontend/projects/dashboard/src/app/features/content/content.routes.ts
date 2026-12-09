@@ -7,4 +7,12 @@ export const CONTENT_ROUTES: Routes = [
     loadComponent: () => import('./content-blocks.page').then((m) => m.ContentBlocksPage),
   },
   { path: 'news', loadComponent: () => import('./news-admin.page').then((m) => m.NewsAdminPage) },
+  {
+    path: 'news/new',
+    loadComponent: () => import('./news-editor.page').then((m) => m.NewsEditorPage),
+  },
+  {
+    path: 'news/:id/edit',
+    loadComponent: () => import('./news-editor.page').then((m) => m.NewsEditorPage),
+  },
 ];

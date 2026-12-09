@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
@@ -43,7 +44,7 @@ function setup(options: { rejectWith?: { message: string } } = {}) {
 
   TestBed.configureTestingModule({
     imports: [NewsAdminPage],
-    providers: [{ provide: AdminApiService, useValue: api }],
+    providers: [{ provide: AdminApiService, useValue: api }, provideRouter([])],
   });
 
   const fixture = TestBed.createComponent(NewsAdminPage);

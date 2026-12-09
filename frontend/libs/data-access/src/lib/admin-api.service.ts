@@ -3,7 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
 import {
   AdminPropertyListItem,
+  AdminNewsDetail,
   AdminNewsListItem,
+  SaveNewsPayload,
   AgentOption,
   AmenityOption,
   ChangeStagePayload,
@@ -158,6 +160,21 @@ export class AdminApiService {
       isPublished,
       rowVersion,
     });
+  }
+
+  /** One story with its body, so the editor opens on what is stored rather than on a blank form. */
+  adminNewsItem(id: number): Observable<AdminNewsDetail> {
+    return this.http.get<AdminNewsDetail>(`${this.base}/admin/news/${id}`);
+  }
+
+  /** Writes a new story as a draft. Going live is a separate decision on the list screen. */
+  createNews(payload: SaveNewsPayload): Observable<AdminNewsListItem> {
+    return this.http.post<AdminNewsListItem>(`${this.base}/admin/news`, payload);
+  }
+
+  /** Saves an edited story. The row version is what the editor loaded. */
+  updateNews(id: number, payload: SaveNewsPayload): Observable<AdminNewsListItem> {
+    return this.http.put<AdminNewsListItem>(`${this.base}/admin/news/${id}`, payload);
   }
 
   agents(): Observable<AgentOption[]> {

@@ -47,6 +47,17 @@ public sealed class NewsRepository(MarseiliaDbContext db) : INewsRepository
                 Convert.ToBase64String(a.RowVersion)))
             .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<NewsArticle?> GetDetailAsync(int id, CancellationToken cancellationToken) =>
+        db.NewsArticles.AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == id && !a.IsDeleted, cancellationToken);
+
     public Task<NewsArticle?> GetForUpdateAsync(int id, CancellationToken cancellationToken) =>
         db.NewsArticles.FirstOrDefaultAsync(a => a.Id == id && !a.IsDeleted, cancellationToken);
+
+    public Task<bool> SlugExistsAsync(string slug, int? exceptId, CancellationToken cancellationToken) =>
+        db.NewsArticles.AnyAsync(
+            a => a.Slug == slug && (exceptId == null || a.Id != exceptId),
+            cancellationToken);
+
+    public void Add(NewsArticle article) => db.NewsArticles.Add(article);
 }
