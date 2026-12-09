@@ -123,12 +123,14 @@ public sealed class AdminReadModel(MarseiliaDbContext db, IMediaStorage storage)
         return new PagedResult<AdminPropertyListItem>(items, query.SafePage, query.SafePageSize, total);
     }
 
-    public async Task<AdminPropertyListItem?> GetPropertyListItemAsync(long id, CancellationToken cancellationToken)
-    {
-        var page = await ListPropertiesAsync(new AdminPropertyListQuery { PageSize = 60, Sort = "updated" }, cancellationToken);
-        return page.Items.FirstOrDefault(p => p.Id == id)
-            ?? await SingleAsync(id, cancellationToken);
-    }
+    /// <summary>
+    /// One listing as the editor reads it. This goes straight to the full projection: the table's
+    /// rows carry only what the table shows, so returning one of them gave the editor a listing with
+    /// no delivery status, no location id and no amenities, and a save then cleared what it could
+    /// not see.
+    /// </summary>
+    public Task<AdminPropertyListItem?> GetPropertyListItemAsync(long id, CancellationToken cancellationToken) =>
+        SingleAsync(id, cancellationToken);
 
     private async Task<AdminPropertyListItem?> SingleAsync(long id, CancellationToken cancellationToken)
     {
