@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
 import {
   AdminPropertyListItem,
+  AdminNewsListItem,
   AgentOption,
   AmenityOption,
   ChangeStagePayload,
@@ -140,6 +141,23 @@ export class AdminApiService {
     return this.http
       .get<LeadDetail>(`${this.base}/admin/leads/${id}`)
       .pipe(catchError((e) => throwError(() => mapHttpError(e))));
+  }
+
+  /** Every story, drafts included, newest original publication date first. */
+  adminNews(): Observable<AdminNewsListItem[]> {
+    return this.http.get<AdminNewsListItem[]>(`${this.base}/admin/news`);
+  }
+
+  /** Publishes or withdraws one story. The row version is what the reader last saw. */
+  setNewsPublished(
+    id: number,
+    isPublished: boolean,
+    rowVersion: string,
+  ): Observable<AdminNewsListItem> {
+    return this.http.post<AdminNewsListItem>(`${this.base}/admin/news/${id}/published`, {
+      isPublished,
+      rowVersion,
+    });
   }
 
   agents(): Observable<AgentOption[]> {

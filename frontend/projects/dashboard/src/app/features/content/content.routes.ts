@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 
-/** One screen, because there is one content-blocks API (#21). */
+/** Content blocks and the news archive: the two things the office edits without a deploy. */
 export const CONTENT_ROUTES: Routes = [
-  { path: '', loadComponent: () => import('./content-blocks.page').then((m) => m.ContentBlocksPage) },
+  {
+    path: '',
+    loadComponent: () => import('./content-blocks.page').then((m) => m.ContentBlocksPage),
+  },
+  { path: 'news', loadComponent: () => import('./news-admin.page').then((m) => m.NewsAdminPage) },
 ];

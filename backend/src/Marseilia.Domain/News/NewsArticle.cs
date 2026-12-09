@@ -1,4 +1,4 @@
-using Marseilia.Domain.Common;
+﻿using Marseilia.Domain.Common;
 
 namespace Marseilia.Domain.News;
 
@@ -54,6 +54,12 @@ public sealed class NewsArticle : Entity<int>, IAuditableEntity, ISoftDeletable,
     public DateTimeOffset? DeletedAtUtc { get; set; }
 
     public int? DeletedByUserId { get; set; }
+
+    /// <summary>
+    /// Takes a story off the public archive. Withdrawing is allowed without the checks publishing
+    /// needs: a story whose source has gone stale is exactly the one that has to come down.
+    /// </summary>
+    public void Unpublish() => IsPublished = false;
 
     public Result Publish()
     {
