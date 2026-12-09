@@ -1,4 +1,4 @@
-using Marseilia.Application.Common.Models;
+﻿using Marseilia.Application.Common.Models;
 using Marseilia.Application.Common.Ports;
 using Marseilia.Application.Features.Admin;
 using Marseilia.Application.Features.Crm;
@@ -156,6 +156,7 @@ public sealed class AdminReadModel(MarseiliaDbContext db, IMediaStorage storage)
                 p.Floor,
                 p.FloorsTotal,
                 p.Finishing,
+                p.DeliveryStatus,
                 p.RentPeriod,
                 p.Latitude,
                 p.Longitude,
@@ -202,10 +203,12 @@ public sealed class AdminReadModel(MarseiliaDbContext db, IMediaStorage storage)
             Floor = row.Floor,
             FloorsTotal = row.FloorsTotal,
             Finishing = row.Finishing.ToCode(),
+            DeliveryStatus = row.DeliveryStatus?.ToCode(),
             RentPeriod = row.RentPeriod?.ToCode(),
             Latitude = row.Latitude,
             Longitude = row.Longitude,
             ProjectId = row.ProjectId,
+            AssignedAgentId = row.AssignedAgentId,
             RowVersion = row.RowVersion.Length == 0 ? string.Empty : Convert.ToBase64String(row.RowVersion),
         };
     }

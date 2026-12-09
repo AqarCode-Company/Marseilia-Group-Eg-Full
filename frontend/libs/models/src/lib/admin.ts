@@ -26,10 +26,12 @@ export interface AdminPropertyListItem {
   floor: number | null;
   floorsTotal: number | null;
   finishing: string;
+  deliveryStatus: string | null;
   rentPeriod: string | null;
   latitude: number | null;
   longitude: number | null;
   projectId: number | null;
+  assignedAgentId: number | null;
   rowVersion: string;
 }
 

@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminApiService, SiteApiService } from '@marseilia/data-access';
-import { ReferenceData } from '@marseilia/models';
+import { AgentOption, ReferenceData } from '@marseilia/models';
 import { formatPrice } from '@marseilia/util';
 import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
 
@@ -22,7 +30,9 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
     <section class="space-y-5">
       <header class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 class="font-display text-2xl font-bold text-ink-900">{{ editing() ? 'تعديل عقار' : 'عقار جديد' }}</h1>
+          <h1 class="font-display text-2xl font-bold text-ink-900">
+            {{ editing() ? 'تعديل عقار' : 'عقار جديد' }}
+          </h1>
           <p class="text-sm text-ink-600">
             @if (editing()) {
               التعديل بيتسجل بتاريخه ومين عمله، وتغيير السعر بيدخل في تاريخ الأسعار.
@@ -66,7 +76,9 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
             @case (0) {
               <div class="grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
-                  <label class="label" for="titleAr">عنوان العقار <span class="text-danger-700">مطلوب</span></label>
+                  <label class="label" for="titleAr"
+                    >عنوان العقار <span class="text-danger-700">مطلوب</span></label
+                  >
                   <input id="titleAr" class="field" formControlName="titleAr" autocomplete="off" />
                   @if (invalid('titleAr')) {
                     <p class="mt-1 text-sm text-danger-700">العنوان مطلوب، ٨ حروف على الأقل.</p>
@@ -74,13 +86,20 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                 </div>
                 <div>
                   <label class="label" for="propertyType">النوع</label>
-                  <select id="propertyType" class="field" formControlName="propertyType" [attr.disabled]="editing() ? true : null">
+                  <select
+                    id="propertyType"
+                    class="field"
+                    formControlName="propertyType"
+                    [attr.disabled]="editing() ? true : null"
+                  >
                     @for (type of reference()?.propertyTypes ?? []; track type.code) {
                       <option [value]="type.code">{{ type.labelAr }}</option>
                     }
                   </select>
                   @if (editing()) {
-                    <p class="mt-1 text-xs text-ink-500">النوع مينفعش يتغير بعد الإنشاء: لو غلط، اعمل عقار جديد.</p>
+                    <p class="mt-1 text-xs text-ink-500">
+                      النوع مينفعش يتغير بعد الإنشاء: لو غلط، اعمل عقار جديد.
+                    </p>
                   }
                 </div>
                 <div>
@@ -101,7 +120,13 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                 }
                 <div class="sm:col-span-2">
                   <label class="label" for="titleEn">العنوان بالإنجليزي (اختياري)</label>
-                  <input id="titleEn" class="field" formControlName="titleEn" dir="ltr" autocomplete="off" />
+                  <input
+                    id="titleEn"
+                    class="field"
+                    formControlName="titleEn"
+                    dir="ltr"
+                    autocomplete="off"
+                  />
                 </div>
               </div>
             }
@@ -116,32 +141,76 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                     }
                   </select>
                   @if (invalid('locationId')) {
-                    <p class="mt-1 text-sm text-danger-700">اختار المنطقة، هي اللي بتظهر على الموقع.</p>
+                    <p class="mt-1 text-sm text-danger-700">
+                      اختار المنطقة، هي اللي بتظهر على الموقع.
+                    </p>
                   }
                 </div>
                 <div>
                   <label class="label" for="addressText">العنوان التفصيلي (داخلي فقط)</label>
-                  <input id="addressText" class="field" formControlName="addressText" autocomplete="off" />
+                  <input
+                    id="addressText"
+                    class="field"
+                    formControlName="addressText"
+                    autocomplete="off"
+                  />
                 </div>
                 <div>
                   <label class="label" for="areaSqm">المساحة (م²)</label>
-                  <input id="areaSqm" class="field" type="number" min="1" step="1" formControlName="areaSqm" inputmode="numeric" />
+                  <input
+                    id="areaSqm"
+                    class="field"
+                    type="number"
+                    min="1"
+                    step="1"
+                    formControlName="areaSqm"
+                    inputmode="numeric"
+                  />
                 </div>
                 <div>
                   <label class="label" for="bedrooms">عدد الغرف</label>
-                  <input id="bedrooms" class="field" type="number" min="0" max="20" formControlName="bedrooms" inputmode="numeric" />
+                  <input
+                    id="bedrooms"
+                    class="field"
+                    type="number"
+                    min="0"
+                    max="20"
+                    formControlName="bedrooms"
+                    inputmode="numeric"
+                  />
                 </div>
                 <div>
                   <label class="label" for="bathrooms">عدد الحمامات</label>
-                  <input id="bathrooms" class="field" type="number" min="0" max="20" formControlName="bathrooms" inputmode="numeric" />
+                  <input
+                    id="bathrooms"
+                    class="field"
+                    type="number"
+                    min="0"
+                    max="20"
+                    formControlName="bathrooms"
+                    inputmode="numeric"
+                  />
                 </div>
                 <div>
                   <label class="label" for="floor">الدور</label>
-                  <input id="floor" class="field" type="number" formControlName="floor" inputmode="numeric" />
+                  <input
+                    id="floor"
+                    class="field"
+                    type="number"
+                    formControlName="floor"
+                    inputmode="numeric"
+                  />
                 </div>
                 <div>
                   <label class="label" for="floorsTotal">عدد أدوار المبنى</label>
-                  <input id="floorsTotal" class="field" type="number" min="1" formControlName="floorsTotal" inputmode="numeric" />
+                  <input
+                    id="floorsTotal"
+                    class="field"
+                    type="number"
+                    min="1"
+                    formControlName="floorsTotal"
+                    inputmode="numeric"
+                  />
                 </div>
                 <div>
                   <label class="label" for="finishing">التشطيب</label>
@@ -160,24 +229,65 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                     <option value="off_plan">على الخريطة</option>
                   </select>
                 </div>
+                <div>
+                  <label class="label" for="assignedAgentId">المسؤول عن العقار</label>
+                  <select id="assignedAgentId" class="field" formControlName="assignedAgentId">
+                    <option [ngValue]="0">مش متسند لحد</option>
+                    @for (agent of agents(); track agent.id) {
+                      <option [ngValue]="agent.id">{{ agent.displayNameAr }}</option>
+                    }
+                  </select>
+                  <p class="mt-1 text-xs text-ink-500">اللي بيمسك المتابعة على العقار ده.</p>
+                </div>
+                @if (projectId()) {
+                  <div class="sm:col-span-2">
+                    <p class="text-xs text-ink-500">
+                      العقار مربوط بمشروع مسجل، والربط بيتحفظ زي ما هو مع كل حفظ.
+                    </p>
+                  </div>
+                }
                 <div class="sm:col-span-2 grid gap-4 sm:grid-cols-2">
                   <div>
                     <label class="label" for="latitude">خط العرض</label>
-                    <input id="latitude" class="field" type="number" step="0.000001" formControlName="latitude" dir="ltr" />
+                    <input
+                      id="latitude"
+                      class="field"
+                      type="number"
+                      step="0.000001"
+                      formControlName="latitude"
+                      dir="ltr"
+                    />
                   </div>
                   <div>
                     <label class="label" for="longitude">خط الطول</label>
-                    <input id="longitude" class="field" type="number" step="0.000001" formControlName="longitude" dir="ltr" />
+                    <input
+                      id="longitude"
+                      class="field"
+                      type="number"
+                      step="0.000001"
+                      formControlName="longitude"
+                      dir="ltr"
+                    />
                   </div>
                 </div>
               </div>
-              <p class="text-xs text-ink-500">العنوان التفصيلي مش بيظهر على الموقع أبداً، الموقع بيعرض الشارع فقط.</p>
+              <p class="text-xs text-ink-500">
+                العنوان التفصيلي مش بيظهر على الموقع أبداً، الموقع بيعرض الشارع فقط.
+              </p>
             }
             @case (2) {
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label class="label" for="price">السعر (ج.م)</label>
-                  <input id="price" class="field" type="number" min="0" step="1000" formControlName="price" inputmode="numeric" />
+                  <input
+                    id="price"
+                    class="field"
+                    type="number"
+                    min="0"
+                    step="1000"
+                    formControlName="price"
+                    inputmode="numeric"
+                  />
                   <p class="mt-1 text-xs text-ink-500">
                     لو السعر فاضي، الموقع بيعرض "السعر عند الطلب" بدل صفر. السعر الحالي:
                     <bdi class="numeric">{{ priceLabel() }}</bdi>
@@ -185,19 +295,28 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                 </div>
                 <div class="sm:col-span-2">
                   <label class="label" for="descriptionAr">الوصف</label>
-                  <textarea id="descriptionAr" class="field" rows="6" formControlName="descriptionAr"></textarea>
+                  <textarea
+                    id="descriptionAr"
+                    class="field"
+                    rows="6"
+                    formControlName="descriptionAr"
+                  ></textarea>
                 </div>
               </div>
             }
             @case (3) {
               <div class="space-y-3">
                 @if (editing()) {
-                  <p class="text-sm text-ink-700">الصور بتترفع من صفحة الصور: أول صورة هي اللي بتظهر في الكارت ومعاينة واتساب.</p>
-                  <a [routerLink]="['/properties', id(), 'media']" class="btn-primary">افتح صفحة الصور</a>
+                  <p class="text-sm text-ink-700">
+                    الصور بتترفع من صفحة الصور: أول صورة هي اللي بتظهر في الكارت ومعاينة واتساب.
+                  </p>
+                  <a [routerLink]="['/properties', id(), 'media']" class="btn-primary"
+                    >افتح صفحة الصور</a
+                  >
                 } @else {
                   <p class="text-sm text-ink-700">
-                    احفظ العقار الأول، وبعدها هتتحول لصفحة الصور على طول. التحويل لثلاث مقاسات WebP ومسح بيانات
-                    الموقع من الصورة بيحصل على السيرفر.
+                    احفظ العقار الأول، وبعدها هتتحول لصفحة الصور على طول. التحويل لثلاث مقاسات WebP
+                    ومسح بيانات الموقع من الصورة بيحصل على السيرفر.
                   </p>
                 }
               </div>
@@ -208,17 +327,23 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
             <div class="rounded-sm bg-danger-50 px-3 py-2">
               <p class="text-sm text-danger-700">{{ failure() }}</p>
               @if (conflict()) {
-                <button type="button" class="btn-secondary mt-2" (click)="reload()">حمّل آخر نسخة</button>
+                <button type="button" class="btn-secondary mt-2" (click)="reload()">
+                  حمّل آخر نسخة
+                </button>
               }
             </div>
           }
 
           <div class="flex flex-wrap items-center gap-2 border-t border-line pt-4">
             @if (currentStep() > 0) {
-              <button type="button" class="btn-secondary" (click)="goTo(currentStep() - 1)">السابق</button>
+              <button type="button" class="btn-secondary" (click)="goTo(currentStep() - 1)">
+                السابق
+              </button>
             }
             @if (currentStep() < steps.length - 1) {
-              <button type="button" class="btn-primary" (click)="goTo(currentStep() + 1)">التالي</button>
+              <button type="button" class="btn-primary" (click)="goTo(currentStep() + 1)">
+                التالي
+              </button>
             }
             <button type="submit" class="btn-primary" [disabled]="busy()">
               {{ busy() ? 'بنحفظ...' : editing() ? 'حفظ التعديل' : 'حفظ وإنشاء' }}
@@ -259,6 +384,13 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
   readonly notice = signal<string | null>(null);
   readonly conflict = signal(false);
   readonly reference = signal<ReferenceData | null>(null);
+  readonly agents = signal<AgentOption[]>([]);
+  /**
+   * The project the listing is attached to. There is no picker here yet, so the value is carried
+   * from the loaded listing back into every save: the update request writes the project on each
+   * save, and sending null would detach a listing the office attached earlier.
+   */
+  readonly projectId = signal<number | null>(null);
   readonly rowVersion = signal<string>('');
   /** Set from the route in ngOnInit: an input is undefined while the constructor runs. */
   private readonly routeId = signal(0);
@@ -279,6 +411,7 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
     floorsTotal: [null as number | null],
     finishing: ['unknown'],
     deliveryStatus: [''],
+    assignedAgentId: [0],
     latitude: [null as number | null],
     longitude: [null as number | null],
     price: [null as number | null],
@@ -307,7 +440,15 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
         }
       },
       error: () =>
-        this.failure.set('تعذر تحميل قوائم النوع والمناطق. الحفظ ممكن، لكن هتحتاج تختار النوع والمنطقة يدوياً.'),
+        this.failure.set(
+          'تعذر تحميل قوائم النوع والمناطق. الحفظ ممكن، لكن هتحتاج تختار النوع والمنطقة يدوياً.',
+        ),
+    });
+
+    this.admin.agents().subscribe({
+      next: (list) => this.agents.set(list),
+      // A failed agent list costs the picker, not the save: the listing keeps whoever it has.
+      error: () => this.agents.set([]),
     });
 
     if (this.editing()) this.reload();
@@ -342,6 +483,7 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
       next: (property) => {
         this.loading.set(false);
         this.rowVersion.set(property.rowVersion || '');
+        this.projectId.set(property.projectId ?? null);
         this.form.patchValue(
           {
             titleAr: property.titleAr,
@@ -357,7 +499,8 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
             floor: property.floor,
             floorsTotal: property.floorsTotal,
             finishing: property.finishing,
-            deliveryStatus: '',
+            deliveryStatus: property.deliveryStatus ?? '',
+            assignedAgentId: property.assignedAgentId ?? 0,
             latitude: property.latitude,
             longitude: property.longitude,
             price: property.price,
@@ -385,7 +528,8 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
     }
 
     const value = this.form.getRawValue();
-    const number = (input: number | null) => (input === null || Number.isNaN(Number(input)) ? null : Number(input));
+    const number = (input: number | null) =>
+      input === null || Number.isNaN(Number(input)) ? null : Number(input);
 
     const payload = {
       titleAr: value.titleAr ?? '',
@@ -405,6 +549,8 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
       floorsTotal: number(value.floorsTotal),
       finishing: value.finishing || 'unknown',
       deliveryStatus: value.deliveryStatus || null,
+      projectId: this.projectId(),
+      assignedAgentId: Number(value.assignedAgentId) || null,
       price: number(value.price),
     };
 
