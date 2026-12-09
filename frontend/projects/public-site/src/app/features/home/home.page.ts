@@ -305,7 +305,7 @@ export class HomePage {
     ];
     return rows
       .map((row) => {
-        const value = figureIn(row.phrase);
+        const value = figureInPhrase(row.phrase);
         if (!value) return null;
         const thousands = /آلاف|ألف/.test(row.phrase ?? '');
         return {
@@ -371,9 +371,18 @@ export class HomePage {
 /** Arabic-Indic digits as Latin ones, so a figure can be read out of an Arabic sentence. */
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
-function figureIn(phrase: string | null): number {
+/**
+ * The figure a sentence states, or 0 when it states none or more than one.
+ *
+ * The counter used to take the first number in the sentence, so an owner writing "since 2008, more
+ * than 20 years" would have put 2008 above a label about experience. Two numbers mean we cannot tell
+ * which one is the figure, and a counter that guesses is worse than no counter: the section hides a
+ * 0 rather than drawing it. Exported so the rule can be tested on its own.
+ */
+export function figureInPhrase(phrase: string | null): number {
   if (!phrase) return 0;
   const latin = phrase.replace(/[٠-٩]/g, (digit) => String(ARABIC_DIGITS.indexOf(digit)));
-  const match = latin.match(/[0-9]+/);
-  return match ? Number(match[0]) : 0;
+  const numbers = latin.match(/[0-9]+/g) ?? [];
+  if (numbers.length !== 1) return 0;
+  return Number(numbers[0]);
 }
