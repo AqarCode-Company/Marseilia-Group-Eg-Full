@@ -59,15 +59,31 @@ interface UploadJob {
             <bdi class="numeric">{{ n(items().length) }}</bdi> من <bdi class="numeric">20</bdi> صورة
           </span>
         </div>
+        <!-- The browser's own file control is English ("Choose Files" / "No file chosen"), so the
+             picker stays hidden and an Arabic button opens it; the chosen names are shown below. -->
         <input
+          #picker
           id="files"
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple
-          class="field file:me-3 file:rounded-sm file:border-0 file:bg-brand-900 file:px-3 file:py-1.5 file:text-sm file:text-white"
+          class="sr-only"
           [disabled]="uploading() || atLimit() || !!propertyError()"
           (change)="onFiles($event)"
         />
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            class="btn-secondary"
+            [disabled]="uploading() || atLimit() || !!propertyError()"
+            (click)="picker.click()"
+          >
+            {{ uploading() ? 'بيرفع...' : 'اختار صور' }}
+          </button>
+          <span class="min-w-0 truncate text-sm text-ink-600" aria-live="polite">
+            {{ picked() ?? 'لسه مفيش صور مختارة.' }}
+          </span>
+        </div>
         <p class="text-xs text-ink-500">
           JPG أو PNG أو WebP، أقصى ٨ ميجا للصورة و٢٠ صورة للعقار. السيرفر بيحوّل كل صورة لثلاث مقاسات WebP
           وبيشيل بيانات مكان التصوير من الصورة قبل التخزين.
@@ -205,6 +221,8 @@ export class MediaManagerPage implements OnInit {
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly atLimit = computed(() => this.items().length >= 20);
+  /** What the hidden picker received, said in Arabic instead of the browser's own English line. */
+  readonly picked = signal<string | null>(null);
 
   readonly n = (value: number) => formatNumber(value);
 
@@ -264,6 +282,13 @@ export class MediaManagerPage implements OnInit {
     const files = Array.from(input.files ?? []);
     input.value = '';
     if (files.length === 0) return;
+
+    const names = files.map((file) => file.name);
+    this.picked.set(
+      names.length <= 2
+        ? `المختار: ${names.join('، ')}`
+        : `المختار: ${names[0]}، ${names[1]} و${this.n(names.length - 2)} غيرهم`,
+    );
 
     const room = 20 - this.items().length;
     const accepted: File[] = [];
