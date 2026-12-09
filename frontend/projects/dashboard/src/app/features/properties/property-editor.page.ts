@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminApiService, SiteApiService } from '@marseilia/data-access';
 import { ReferenceData } from '@marseilia/models';
 import { formatPrice } from '@marseilia/util';
@@ -235,8 +235,9 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
     </section>
   `,
 })
-export class PropertyEditorPage implements HasUnsavedChanges {
+export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
   readonly id = input<string | null>(null);
+  private readonly route = inject(ActivatedRoute);
 
   private readonly fb = inject(FormBuilder);
   private readonly admin = inject(AdminApiService);
@@ -259,7 +260,9 @@ export class PropertyEditorPage implements HasUnsavedChanges {
   readonly conflict = signal(false);
   readonly reference = signal<ReferenceData | null>(null);
   readonly rowVersion = signal<string>('');
-  readonly editing = computed(() => Number(this.id()) > 0);
+  /** Set from the route in ngOnInit: an input is undefined while the constructor runs. */
+  private readonly routeId = signal(0);
+  readonly editing = computed(() => this.routeId() > 0);
 
   readonly form = this.fb.group({
     titleAr: ['', [Validators.required, Validators.minLength(8)]],
@@ -282,7 +285,11 @@ export class PropertyEditorPage implements HasUnsavedChanges {
     descriptionAr: [''],
   });
 
-  constructor() {
+  ngOnInit(): void {
+    const raw = this.id() ?? this.route.snapshot.paramMap.get('id');
+    const id = Number(raw);
+    this.routeId.set(Number.isFinite(id) && id > 0 ? id : 0);
+
     this.form.valueChanges.subscribe(() => {
       if (!this.loading()) this.dirty.set(true);
     });
@@ -326,8 +333,8 @@ export class PropertyEditorPage implements HasUnsavedChanges {
   }
 
   reload(): void {
-    const id = Number(this.id());
-    if (!Number.isFinite(id) || id <= 0) return;
+    const id = this.routeId();
+    if (id <= 0) return;
 
     this.loading.set(true);
     this.failure.set(null);
@@ -406,8 +413,8 @@ export class PropertyEditorPage implements HasUnsavedChanges {
     this.notice.set(null);
     this.conflict.set(false);
 
-    const id = Number(this.id());
-    const existing = Number.isFinite(id) && id > 0;
+    const id = this.routeId();
+    const existing = id > 0;
 
     const work = existing
       ? this.admin.updateProperty(id, { ...payload, rowVersion: this.rowVersion() })

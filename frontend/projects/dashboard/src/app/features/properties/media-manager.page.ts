@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { AdminPropertyListItem, PropertyMediaItem } from '@marseilia/models';
 import { formatNumber } from '@marseilia/util';
@@ -30,6 +30,8 @@ interface UploadJob {
           <p class="text-sm text-ink-600">
             @if (property(); as p) {
               <bdi class="numeric" dir="ltr">{{ p.referenceCode }}</bdi> · {{ p.titleAr }}
+            } @else if (propertyError()) {
+              <span class="text-danger-700">{{ propertyError() }}</span>
             } @else {
               الصورة الأولى هي اللي بتظهر في الكارت ومعاينة واتساب.
             }
@@ -63,13 +65,18 @@ interface UploadJob {
           accept="image/jpeg,image/png,image/webp"
           multiple
           class="field file:me-3 file:rounded-sm file:border-0 file:bg-brand-900 file:px-3 file:py-1.5 file:text-sm file:text-white"
-          [disabled]="uploading() || atLimit()"
+          [disabled]="uploading() || atLimit() || !!propertyError()"
           (change)="onFiles($event)"
         />
         <p class="text-xs text-ink-500">
           JPG أو PNG أو WebP، أقصى ٨ ميجا للصورة و٢٠ صورة للعقار. السيرفر بيحوّل كل صورة لثلاث مقاسات WebP
           وبيشيل بيانات مكان التصوير من الصورة قبل التخزين.
         </p>
+        @if (propertyError()) {
+          <p class="text-sm text-danger-700">
+            الرفع متوقف لحد ما بيانات العقار تتحمل، عشان الصور تتربط بعقار موجود فعلاً.
+          </p>
+        }
         @if (atLimit()) {
           <p class="text-sm text-warning-700">العقار وصل للحد الأقصى ٢٠ صورة. احذف صورة قبل ما ترفع غيرها.</p>
         }
@@ -107,7 +114,7 @@ interface UploadJob {
             <div class="card h-56 animate-pulse bg-ink-100"></div>
           }
         </div>
-      } @else if (items().length === 0) {
+      } @else if (items().length === 0 && !propertyError()) {
         <div class="card p-8 text-center">
           <p class="font-display text-lg font-bold text-ink-900">مفيش صور على العقار ده لسه</p>
           <p class="mt-1 text-sm text-ink-600">ارفع أول صورة وهي اللي هتظهر في الكارت ونتيجة البحث.</p>
@@ -183,12 +190,14 @@ interface UploadJob {
     </section>
   `,
 })
-export class MediaManagerPage {
+export class MediaManagerPage implements OnInit {
   private readonly api = inject(AdminApiService);
+  private readonly route = inject(ActivatedRoute);
   readonly id = input<string | null>(null);
 
   readonly items = signal<PropertyMediaItem[]>([]);
   readonly property = signal<AdminPropertyListItem | null>(null);
+  readonly propertyError = signal<string | null>(null);
   readonly jobs = signal<UploadJob[]>([]);
   readonly loading = signal(true);
   readonly busy = signal(false);
@@ -203,19 +212,35 @@ export class MediaManagerPage {
   private readonly maxBytes = 8 * 1024 * 1024;
   private propertyId = 0;
 
-  constructor() {
-    const propertyId = Number(this.id());
+  /**
+   * The route parameter arrives as a component input, and inputs are bound after the
+   * constructor runs and before ngOnInit. Reading it in the constructor is why this page
+   * used to open with "رقم العقار غير صحيح في اللينك" for a property that exists: the id
+   * was still undefined, Number(undefined) is NaN, and every request went to
+   * /admin/properties/NaN/media. The route snapshot is the fallback, not the source of truth.
+   */
+  ngOnInit(): void {
+    const raw = this.id() ?? this.route.snapshot.paramMap.get('id');
+    const propertyId = Number(raw);
+
     if (!Number.isFinite(propertyId) || propertyId <= 0) {
       this.loading.set(false);
-      this.error.set('رقم العقار غير صحيح في اللينك.');
+      this.error.set(`رقم العقار غير صحيح في اللينك (${raw ?? 'بدون رقم'}).`);
       return;
     }
 
     this.propertyId = propertyId;
     this.load();
     this.api.getProperty(propertyId).subscribe({
-      next: (property) => this.property.set(property),
-      error: () => this.property.set(null),
+      next: (property) => {
+        this.property.set(property);
+        this.propertyError.set(null);
+      },
+      error: (error: { message?: string }) => {
+        // Say what the API said. A silent null here is how a 404 became "the page is fine".
+        this.property.set(null);
+        this.propertyError.set(error.message ?? 'تعذر تحميل بيانات العقار.');
+      },
     });
   }
 
@@ -273,15 +298,25 @@ export class MediaManagerPage {
     this.jobs.set(queue);
     this.error.set(rejected.length ? 'بعض الصور ما اترفعتش: شوف السبب تحت.' : null);
     this.notice.set(null);
-    this.uploadNext(accepted, rejected.length);
+    // Rejected files count as failures in the summary, not just rows in the list.
+    this.uploadNext(accepted, rejected.length, rejected.length);
   }
 
   /** Sequential, so the order the photos land in is the order they were chosen. */
-  private uploadNext(files: File[], offset: number): void {
+  private uploadNext(files: File[], offset: number, failed = 0): void {
     if (files.length === 0) {
       this.uploading.set(false);
-      this.notice.set('الصور اترفعت.');
+      // load() starts by clearing the banner, so the summary goes on after it, never before.
       this.load();
+      if (failed === 0) {
+        this.notice.set('الصور اترفعت.');
+        this.error.set(null);
+      } else {
+        // Silence here was the second half of the bug: every upload 404'd and the page
+        // still said the photos were up, so nothing looked wrong until someone checked.
+        this.notice.set(null);
+        this.error.set(`فشل رفع ${failed} صورة. السبب مكتوب تحت اسم كل صورة في القائمة.`);
+      }
       return;
     }
 
@@ -293,11 +328,12 @@ export class MediaManagerPage {
       next: (media) => {
         this.items.update((items) => [...items, media]);
         this.patchJob(offset, { state: 'done' });
-        this.uploadNext(rest, offset + 1);
+        // Carry the failure count: a success after a failure must not reset it to zero.
+        this.uploadNext(rest, offset + 1, failed);
       },
       error: (error: { message?: string }) => {
         this.patchJob(offset, { state: 'failed', error: error.message ?? 'فشل الرفع' });
-        this.uploadNext(rest, offset + 1);
+        this.uploadNext(rest, offset + 1, failed + 1);
       },
     });
   }

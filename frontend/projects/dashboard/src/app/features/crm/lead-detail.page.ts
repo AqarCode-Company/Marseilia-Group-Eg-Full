@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { AdminPropertyListItem, AgentOption, LeadDetail, STAGE_LABELS } from '@marseilia/models';
 import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from '@marseilia/util';
@@ -261,9 +261,10 @@ import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from
     </section>
   `,
 })
-export class LeadDetailPage {
+export class LeadDetailPage implements OnInit {
   private readonly api = inject(AdminApiService);
   private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
 
   readonly id = input<string | null>(null);
   readonly lead = signal<LeadDetail | null>(null);
@@ -343,10 +344,12 @@ export class LeadDetailPage {
 
   private leadId = 0;
 
-  constructor() {
-    const id = Number(this.id());
+  /** Inputs arrive after construction and before ngOnInit, never before it. */
+  ngOnInit(): void {
+    const raw = this.id() ?? this.route.snapshot.paramMap.get('id');
+    const id = Number(raw);
     if (!Number.isFinite(id) || id <= 0) {
-      this.error.set('رقم الطلب غير صحيح في اللينك.');
+      this.error.set(`رقم الطلب غير صحيح في اللينك (${raw ?? 'بدون رقم'}).`);
       return;
     }
 

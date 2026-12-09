@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { AdminPropertyListItem, PROPERTY_STATUS_LABELS, PriceChangeItem } from '@marseilia/models';
 import { formatDateTime, formatPrice } from '@marseilia/util';
@@ -94,8 +94,9 @@ import { formatDateTime, formatPrice } from '@marseilia/util';
     </section>
   `,
 })
-export class PriceHistoryPage {
+export class PriceHistoryPage implements OnInit {
   private readonly api = inject(AdminApiService);
+  private readonly route = inject(ActivatedRoute);
   readonly id = input<string | null>(null);
 
   readonly rows = signal<PriceChangeItem[]>([]);
@@ -111,11 +112,13 @@ export class PriceHistoryPage {
 
   private propertyId = 0;
 
-  constructor() {
-    const id = Number(this.id());
+  /** Inputs are bound after construction and before ngOnInit; never read them earlier. */
+  ngOnInit(): void {
+    const raw = this.id() ?? this.route.snapshot.paramMap.get('id');
+    const id = Number(raw);
     if (!Number.isFinite(id) || id <= 0) {
       this.loading.set(false);
-      this.error.set('رقم العقار غير صحيح في اللينك.');
+      this.error.set(`رقم العقار غير صحيح في اللينك (${raw ?? 'بدون رقم'}).`);
       return;
     }
 
