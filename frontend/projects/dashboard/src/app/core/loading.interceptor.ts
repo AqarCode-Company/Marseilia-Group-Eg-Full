@@ -1,5 +1,5 @@
 import { HttpInterceptorFn } from '@angular/common/http';
-import { computed, inject, signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 
 /** One counter for the whole app, so the progress bar cannot flicker per request. */
