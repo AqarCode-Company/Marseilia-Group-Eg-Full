@@ -8,5 +8,4 @@ export const CONTENT_ROUTES: Routes = [
   { path: 'news/:id/edit', loadComponent: () => import('./news-editor.page').then((m) => m.NewsEditorPage) },
   { path: 'achievements', loadComponent: () => import('./achievements.page').then((m) => m.AchievementsPage) },
   { path: 'achievements/new', loadComponent: () => import('./achievement-editor.page').then((m) => m.AchievementEditorPage) },
-  { path: 'achievements/:id/edit', loadComponent: () => import('./achievement-editor.page').then((m) => m.AchievementEditorPage) },
-];
+  { path: 'achievements/:id/edit', loadComponent: () => import('./achievement-editor.page').then((m) => m.AchievementEditorPage) }];

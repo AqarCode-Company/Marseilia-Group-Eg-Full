@@ -14,5 +14,4 @@ export const PROPERTY_ROUTES: Routes = [
     canDeactivate: [unsavedChangesGuard],
   },
   { path: ':id/media', loadComponent: () => import('./media-manager.page').then((m) => m.MediaManagerPage) },
-  { path: ':id/price-history', loadComponent: () => import('./price-history.page').then((m) => m.PriceHistoryPage) },
-];
+  { path: ':id/price-history', loadComponent: () => import('./price-history.page').then((m) => m.PriceHistoryPage) }];

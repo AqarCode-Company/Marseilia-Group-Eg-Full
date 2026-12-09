@@ -429,8 +429,7 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
     { index: 0, label: 'الأساسيات' },
     { index: 1, label: 'الموقع والمواصفات' },
     { index: 2, label: 'السعر والوصف' },
-    { index: 3, label: 'الصور' },
-  ];
+    { index: 3, label: 'الصور' }];
 
   readonly currentStep = signal(0);
   readonly dirty = signal(false);

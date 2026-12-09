@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { LeadListItem, LeadStage, STAGE_LABELS } from '@marseilia/models';
 import { formatDate, formatNumber, relativeArabic } from '@marseilia/util';
+import { NoticeComponent } from '@marseilia/ui';
 
 interface Column {
   stage: LeadStage;
@@ -19,7 +20,7 @@ interface Column {
 @Component({
   selector: 'marseilia-pipeline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, NoticeComponent],
   template: `
     <section class="space-y-4">
       <header class="flex flex-wrap items-end justify-between gap-3">
@@ -36,12 +37,9 @@ interface Column {
       </header>
 
       @if (error()) {
-        <div
-          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
-        >
-          <p class="text-sm text-danger-700">{{ error() }}</p>
+        <marseilia-notice tone="danger" [message]="error() ?? ''">
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
-        </div>
+        </marseilia-notice>
       }
 
       @if (loading()) {

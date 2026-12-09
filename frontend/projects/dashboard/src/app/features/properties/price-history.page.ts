@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { AdminPropertyListItem, PROPERTY_STATUS_LABELS, PriceChangeItem } from '@marseilia/models';
 import { formatDateTime, formatPrice } from '@marseilia/util';
+import { NoticeComponent } from '@marseilia/ui';
 
 /**
  * Every price and status change on one listing, newest first. This is the answer to
@@ -12,7 +13,7 @@ import { formatDateTime, formatPrice } from '@marseilia/util';
 @Component({
   selector: 'marseilia-price-history',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, NoticeComponent],
   template: `
     <section class="space-y-4">
       <header class="flex flex-wrap items-end justify-between gap-3">
@@ -35,12 +36,9 @@ import { formatDateTime, formatPrice } from '@marseilia/util';
       </header>
 
       @if (error()) {
-        <div
-          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
-        >
-          <p class="text-sm text-danger-700">{{ error() }}</p>
+        <marseilia-notice tone="danger" [message]="error() ?? ''">
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
-        </div>
+        </marseilia-notice>
       }
 
       @if (loading()) {
