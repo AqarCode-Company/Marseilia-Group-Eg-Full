@@ -8,8 +8,9 @@ import { formatNumber } from '@marseilia/util';
  * its verification status are edited together: nobody can publish a fact without saying
  * how sure they are. Only the rows that changed are sent.
  *
- * Users, roles, content blocks, locations and the audit log have no admin endpoints yet;
- * this screen does not pretend otherwise.
+ * Users, roles, locations and the audit log have no admin endpoints yet; this screen does not
+ * pretend otherwise. Content blocks do have one (#21) and are edited on their own screen, since a
+ * paragraph needs a language row and a body, not a single value.
  */
 @Component({
   selector: 'marseilia-settings',
