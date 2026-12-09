@@ -1,5 +1,5 @@
 
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
@@ -17,7 +17,23 @@ import { SeoService } from '../../shared/seo.service';
   template: `
     <!-- Hero: the dark branded surface until a real photograph is supplied. -->
     <section class="relative isolate overflow-hidden brand-pattern">
-      @if (heroImage()) {
+      @if (heroVideo() && !reduceMotion()) {
+        <video
+          class="absolute inset-0 -z-10 h-full w-full object-cover"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          [poster]="heroPoster()"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          <source [src]="heroVideoMobile()!" media="(max-width: 640px)" type="video/mp4" />
+          <source [src]="heroVideo()!" type="video/mp4" />
+        </video>
+        <div class="absolute inset-0 -z-10 bg-brand-950/75"></div>
+      } @else if (heroImage()) {
         <img [src]="heroImage()!" [alt]="heroAlt()" class="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div class="absolute inset-0 -z-10 bg-brand-950/75"></div>
       }
@@ -122,6 +138,40 @@ import { SeoService } from '../../shared/seo.service';
       </article>
     </section>
 
+    <!-- The group's own contact film, the second background video their home page carries. -->
+    <section class="relative isolate overflow-hidden bg-brand-950">
+      @if (contactVideo() && !reduceMotion()) {
+        <video
+          class="absolute inset-0 -z-10 h-full w-full object-cover"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          [poster]="contactPoster()"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          <source [src]="contactVideo()!" type="video/mp4" />
+        </video>
+      } @else {
+        <img [src]="contactPoster()" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover" />
+      }
+      <div class="absolute inset-0 -z-10 bg-brand-950/70"></div>
+      <div class="container-page py-14 text-center">
+        <h2 class="font-display text-2xl font-bold text-white sm:text-3xl">كلمنا</h2>
+        <p class="mx-auto mt-2 max-w-xl text-white/75">فريق الفرع بيرد على أسئلتك عن أي عقار، من أول سؤال لحد المعاينة.</p>
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          @if (hotline()) {
+            <a [href]="'tel:' + hotline()" class="btn-primary">
+              الخط الساخن <bdi class="numeric">{{ hotline() }}</bdi>
+            </a>
+          }
+          <a routerLink="/contact" class="btn-secondary">صفحة التواصل</a>
+        </div>
+      </div>
+    </section>
+
     <section class="container-page py-12">
       <div class="mb-6 flex items-end justify-between gap-4">
         <div>
@@ -187,6 +237,20 @@ export class HomePage {
   readonly linkedProject = this.store.linkedProject;
   readonly groupWebsite = this.store.groupWebsite;
   readonly heroImage = this.store.heroImage;
+
+  /* The group's own films. Downloaded, re-encoded and served from /video; the poster is a
+     frame from the same clip so nothing jumps when playback starts. */
+  readonly heroVideo = signal<string | null>('/video/hero-1600.mp4');
+  readonly heroVideoMobile = signal<string | null>('/video/hero-720.mp4');
+  /* A still photograph, not a frame from the clip: their film carries a countdown number
+     burned into every frame, and it would sit right behind the headline. */
+  readonly heroPoster = signal('/img/hero-beach5.webp');
+  readonly contactVideo = signal<string | null>('/video/contact-us.mp4');
+  readonly contactPoster = signal('/img/contact-poster.webp');
+
+  /* Motion is a preference, not a default: with reduce-motion the hero falls back to the
+     poster still and nothing autoplays. */
+  readonly reduceMotion = signal(false);
   readonly heroAlt = () => this.store.media()?.heroImageAlt ?? this.store.siteName();
   readonly phoneLabel = () => formatEgyptianPhone(this.phone());
 
@@ -205,6 +269,11 @@ export class HomePage {
   );
 
   constructor() {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.reduceMotion.set(query.matches);
+      query.addEventListener?.('change', (event) => this.reduceMotion.set(event.matches));
+    }
     this.seo.set({
       title: 'عقارات للبيع والإيجار',
       description: 'شقق وفيلات ومحلات للبيع والإيجار مع كود مرجعي لكل عقار.',
