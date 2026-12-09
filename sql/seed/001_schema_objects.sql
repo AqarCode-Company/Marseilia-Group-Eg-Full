@@ -200,10 +200,10 @@ INSERT INTO dbo.Branches (Slug, Kind, NameAr, NameEn, AddressAr, AddressEn, Phon
 SELECT v.Slug, N'corporate', v.NameAr, v.NameEn, v.AddressAr, v.AddressEn, v.Phone, v.PhoneAlt, v.PhoneAlt2, v.Fax, v.Mobile, v.Latitude, v.Longitude,
        N'https://marseilia.com/ar/contact-us/', SYSUTCDATETIME(), N'Confirmed', v.SortOrder, 1, SYSUTCDATETIME(), SYSUTCDATETIME()
   FROM (VALUES
-        ('alexandria', N'الإسكندرية (الفرع الرئيسي)', N'Alexandria (head office)', N'17 شارع سوريا، فوق البنك التجاري الدولي (CIB)، رشدي، الإسكندرية', N'17 Syria St, above the Commercial International Bank (CIB), Rushdy, Alexandria', N'03 5414202', N'03 5414203', N'03 5414204', N'03 5414205', N'01001772467', NULL, NULL, 10),
-        ('nasr-city', N'مصر الجديدة', N'Heliopolis', N'154 شارع العروبة، مصر الجديدة', N'154 El Oroba St, Heliopolis', N'02 24199213', N'02 24199215', NULL, NULL, N'01000074712', NULL, NULL, 20),
-        ('sheikh-zayed', N'الشيخ زايد', N'Sheikh Zayed', N'طريق وصلة دهشور، بيفرلي هيلز، ذا ستريب مول، متجر رقم F11', N'Dahshour link road, Beverly Hills, The Strip mall, unit F11', N'02 38863820', N'02 38863821', NULL, NULL, N'01061111137', NULL, NULL, 30),
-        ('tagamoa', N'التجمع', N'Tagamoa', N'76 شارع جامع الدول العربية، فوق المصرف المتحد', N'76 Gamea El Dol El Arabeya St, above the United Bank', N'02 33365102', N'02 33352198', NULL, NULL, N'01002590278', NULL, NULL, 40),
+        ('alexandria', N'الإسكندرية (الفرع الرئيسي)', N'Alexandria (head office)', N'17 شارع سوريا، فوق البنك التجاري الدولي (CIB)، رشدي، الإسكندرية', N'17 Syria St. above commercial international bank (CIB) - Roushdy - Alexandria', N'03 5414202', N'03 5414203', N'03 5414204', N'03 5414205', N'01001772467', NULL, NULL, 10),
+        ('nasr-city', N'مصر الجديدة', N'Heliopolis', N'154 شارع العروبة، مصر الجديدة', N'154 El Orouba St. Misr El Gedida', N'02 24199213', N'02 24199215', NULL, NULL, N'01000074712', NULL, NULL, 20),
+        ('sheikh-zayed', N'الشيخ زايد', N'Sheikh Zayed', N'طريق وصلة دهشور، بيفرلي هيلز، ذا ستريب مول، متجر رقم F11', N'Waslet Dahshur Rd - Beverly Hills - The Strip Mall - Store no. F11', N'02 38863820', N'02 38863821', NULL, NULL, N'01061111137', NULL, NULL, 30),
+        ('tagamoa', N'التجمع', N'Tagamoa', N'76 شارع جامع الدول العربية، فوق المصرف المتحد', N'76 Gameet El Dowel El Arabia St. - above the united bank', N'02 33365102', N'02 33352198', NULL, NULL, N'01002590278', NULL, NULL, 40),
         ('jeddah', N'المملكة العربية السعودية - جدة', N'Saudi Arabia - Jeddah', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 21.521561, 39.156177, 50)
        ) AS v (Slug, NameAr, NameEn, AddressAr, AddressEn, Phone, PhoneAlt, PhoneAlt2, Fax, Mobile, Latitude, Longitude, SortOrder)
  WHERE NOT EXISTS (SELECT 1 FROM dbo.Branches b WHERE b.Slug = v.Slug);
@@ -530,3 +530,38 @@ SELECT v.BlockKey, N'ar', v.Title, v.BodyHtml, 1, N'Unverified', SYSUTCDATETIME(
          N'<h2>تأجير</h2><p>شقق ومحلات للإيجار في المحلة الكبرى، بنفس الكود المرجعي وسعر مكتوب أو «عند الطلب».</p>')
        ) AS v (BlockKey, Title, BodyHtml)
  WHERE NOT EXISTS (SELECT 1 FROM dbo.ContentBlocks c WHERE c.BlockKey = v.BlockKey AND c.Locale = N'ar');
+
+/* ---- English rows for the public settings ---- */
+/* The group's English contact page does not list this office, so the office's own address and hours
+   are our translation of the Arabic rows, not the group's words, and carry Probable for it. Inserts
+   only, guarded on the key and the language, so an English row the owner edits survives a re-run. */
+INSERT INTO dbo.SiteSettings (SettingKey, Locale, GroupName, ValueText, ValueType, DescriptionAr, IsPublic, VerificationStatus, UpdatedAtUtc)
+SELECT v.SettingKey, N'en', v.GroupName, v.ValueText, v.ValueType, v.Note, 1, v.Status, SYSUTCDATETIME()
+  FROM (VALUES
+        (N'identity.groupNameAr',      N'identity', N'Marseilia Group', N'string', N'English wording of the group name', N'Probable'),
+        (N'identity.marseiliaRelation', N'identity', N'A branch of Marseilia Group', N'string', N'English wording of the relation line', N'Probable'),
+        (N'identity.servicesAr',       N'identity', N'Real-estate investment, general contracting, tourism investment, and hotel and restaurant management', N'string', N'English wording of the service list the footer shows', N'Probable'),
+        (N'identity.categoryAr',       N'identity', N'Real estate consultant', N'string', N'English wording of the published category', N'Probable'),
+        (N'identity.linkedProjectAr',  N'identity', N'Al Mahalla Grand View Compound', N'string', N'Our translation of the linked project name', N'Probable'),
+        (N'contact.addressAr',         N'contact',  N'Shukry Al-Qawwatly Street, Al Mahalla Al Kubra, Gharbia', N'string', N'Our translation of the street and city line', N'Probable'),
+        (N'contact.addressFull',       N'contact',  N'10 Shukry Al-Qawwatly Street, first floor, above the Arab African International Bank, Al Mahalla Al Kubra, Gharbia', N'string', N'Our translation of the full address', N'Probable'),
+        (N'contact.hours',             N'contact',  N'Sunday to Thursday, 10:00 am to 7:00 pm', N'string', N'Our translation of the opening hours', N'Probable'),
+        (N'seo.siteName',              N'seo',      N'Marseilia', N'string', N'English site name', N'Probable'),
+        (N'seo.titleSuffix',           N'seo',      N'| Marseilia', N'string', N'English title suffix', N'Probable')
+       ) AS v (SettingKey, GroupName, ValueText, ValueType, Note, Status)
+ WHERE NOT EXISTS (
+        SELECT 1 FROM dbo.SiteSettings s
+         WHERE s.SettingKey = v.SettingKey AND s.Locale = N'en');
+
+/* The branch addresses in the group's own English wording from its English contact page. The insert
+   above already carries them, so on a fresh database these change nothing; they are here so a seed
+   run over a database built by an older script still ends up with the same rows, and so the seed and
+   the migration carry the same statements. */
+UPDATE dbo.Branches SET AddressEn = N'17 Syria St. above commercial international bank (CIB) - Roushdy - Alexandria', UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE Slug = 'alexandria' AND AddressEn = N'17 Syria St, above the Commercial International Bank (CIB), Rushdy, Alexandria';
+UPDATE dbo.Branches SET AddressEn = N'154 El Orouba St. Misr El Gedida', UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE Slug = 'nasr-city' AND AddressEn = N'154 El Oroba St, Heliopolis';
+UPDATE dbo.Branches SET AddressEn = N'Waslet Dahshur Rd - Beverly Hills - The Strip Mall - Store no. F11', UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE Slug = 'sheikh-zayed' AND AddressEn = N'Dahshour link road, Beverly Hills, The Strip mall, unit F11';
+UPDATE dbo.Branches SET AddressEn = N'76 Gameet El Dowel El Arabia St. - above the united bank', UpdatedAtUtc = SYSUTCDATETIME()
+ WHERE Slug = 'tagamoa' AND AddressEn = N'76 Gamea El Dol El Arabeya St, above the United Bank';
