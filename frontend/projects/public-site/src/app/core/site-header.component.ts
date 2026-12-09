@@ -6,11 +6,12 @@ import { TooltipDirective } from '@marseilia/ui';
 import { AuthModalComponent } from './auth-modal.component';
 import { AccountService } from './account.service';
 import { formatEgyptianPhone } from '@marseilia/util';
+import { BrandMarkComponent } from './brand-mark.component';
 
 @Component({
   selector: 'marseilia-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, TooltipDirective, AuthModalComponent],
+  imports: [RouterLink, RouterLinkActive, TooltipDirective, AuthModalComponent, BrandMarkComponent],
   template: `
     <div class="bg-brand-900 text-white/70">
       <div class="container-page flex h-9 items-center justify-between gap-4 text-xs">
@@ -42,21 +43,9 @@ import { formatEgyptianPhone } from '@marseilia/util';
     <header class="sticky top-0 z-40 border-b border-ink-200 site-header backdrop-blur">
       <div class="container-page flex h-20 items-center gap-4">
         <a routerLink="/" class="flex shrink-0 items-center gap-2.5" [attr.aria-label]="siteName() + ' - ' + i18n.t('الصفحة الرئيسية')">
-          <!-- The group's own logo, the exact file their site serves, at 67x56 CSS pixels (half of
-               its 168x140 source, so it is only ever scaled down and never redrawn). The file is a
-               light grey mark on transparency, so it sits on a dark plate: the plate is ours, the
-               mark is theirs, untouched. -->
-          <span class="grid shrink-0 place-items-center rounded-lg bg-ink-950 p-1.5">
-            <img
-              src="/img/brand/marseilia-logo.png"
-              width="67"
-              height="56"
-              alt=""
-              loading="eager"
-              decoding="async"
-              class="h-[44px] w-[53px] object-contain sm:h-[56px] sm:w-[67px]"
-            />
-          </span>
+          <!-- The group's own mark, through the one component that renders it, so the header and
+               the footer cannot drift apart. -->
+          <app-brand-mark size="header" [plate]="true" priority="eager" />
           <!-- On a phone the logo carries the brand on its own, and in English the logo's own wordmark
                does, which leaves the row room for the longer English navigation. -->
           @if (language.isArabic()) {

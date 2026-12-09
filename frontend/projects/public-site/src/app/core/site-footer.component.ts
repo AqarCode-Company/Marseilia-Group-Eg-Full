@@ -3,26 +3,19 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService, SiteBootstrapStore } from '@marseilia/content';
 import { formatEgyptianPhone } from '@marseilia/util';
+import { BrandMarkComponent } from './brand-mark.component';
 
 @Component({
   selector: 'marseilia-site-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, BrandMarkComponent],
   template: `
     <footer class="mt-16 border-t border-ink-200 bg-brand-900 text-white/85">
       <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div class="space-y-3">
           <div class="flex items-center gap-2.5">
-            <!-- The same official logo file as the header, at the same 84x70 CSS pixels. -->
-            <img
-              src="/img/brand/marseilia-logo.png"
-              width="67"
-              height="56"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              class="h-[56px] w-[67px] shrink-0 object-contain"
-            />
+            <!-- The same mark as the header, through the same component: one file, one size rule. -->
+            <app-brand-mark />
             <span class="font-display text-lg font-bold text-white">{{ i18n.t('مرسيليا') }}</span>
           </div>
           @if (relation()) {
