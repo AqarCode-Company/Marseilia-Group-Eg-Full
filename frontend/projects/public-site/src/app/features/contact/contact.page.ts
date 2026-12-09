@@ -10,7 +10,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, WhatsAppButtonComponent],
   template: `
-    <section class="container-page grid gap-10 py-12 lg:grid-cols-2">
+    <section class="container-page grid grid-gap section lg:grid-cols-2">
       <div class="space-y-5">
         <div>
           <h1 class="font-display text-3xl font-bold text-ink-900">تواصل معنا</h1>

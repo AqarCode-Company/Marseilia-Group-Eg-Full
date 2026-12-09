@@ -386,8 +386,11 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
 /* Numbers that count up must not jitter the line as they change. */
 .counter { font-variant-numeric: tabular-nums; }
 
-/* Carousels scroll on the same easing and stop on their own slides. */
-.carousel-track { scroll-behavior: smooth; scroll-snap-type: x mandatory; }
+/* Carousels scroll on the same easing and stop on their own slides. The track carries no
+   scrollbar of its own: one control drives it, drawn in the site's own palette, so there is
+   never a native stepper beside a designed arrow. */
+.carousel-track { scroll-behavior: smooth; scroll-snap-type: x mandatory; scrollbar-width: none; -ms-overflow-style: none; }
+.carousel-track::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .carousel-track > * { scroll-snap-align: start; }
 
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

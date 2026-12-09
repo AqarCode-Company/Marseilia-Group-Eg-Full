@@ -1,15 +1,15 @@
 
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteBootstrapStore } from '@marseilia/content';
-import { VerificationBadgeComponent } from '@marseilia/ui';
+import { RevealDirective, VerificationBadgeComponent } from '@marseilia/ui';
 
 @Component({
   selector: 'marseilia-about',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, VerificationBadgeComponent],
+  imports: [RouterLink, VerificationBadgeComponent, RevealDirective],
   template: `
-    <section class="container-page py-12">
+    <section class="container-page section">
       <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <h1 class="font-display text-3xl font-bold text-ink-900">{{ title() }}</h1>
@@ -85,6 +85,25 @@ import { VerificationBadgeComponent } from '@marseilia/ui';
         </div>
       </div>
     </section>
+
+    <!-- The group's own three claims, the same content block the home page uses, so the owner
+         edits them once. -->
+    @if (whyBody()) {
+      <section appReveal class="section border-t border-ink-200 bg-ink-0">
+        <div class="container-page">
+          <div class="section-head max-w-prose">
+            <p class="eyebrow">المجموعة</p>
+            <h2 class="mt-3 font-display text-2xl font-bold text-ink-900 sm:text-3xl">
+              {{ whyTitle() ?? 'لماذا مرسيليا' }}
+            </h2>
+          </div>
+          <div
+            class="text-sm leading-relaxed text-ink-700 [&_li]:rounded-lg [&_li]:bg-white [&_li]:p-6 [&_li]:shadow-sm [&_li]:ring-1 [&_li]:ring-line [&_strong]:mb-2 [&_strong]:block [&_strong]:font-display [&_strong]:text-base [&_strong]:text-ink-900 [&_ul]:grid [&_ul]:list-none [&_ul]:gap-5 sm:[&_ul]:grid-cols-3 sm:[&_ul]:gap-6 lg:[&_ul]:gap-8"
+            [innerHTML]="whyBody()"
+          ></div>
+        </div>
+      </section>
+    }
   `,
 })
 export class AboutPage {
@@ -98,6 +117,8 @@ export class AboutPage {
   readonly linkedProject = this.store.linkedProject;
   readonly groupWebsite = this.store.groupWebsite;
   readonly groupWebsiteLabel = this.store.groupWebsiteLabel;
+  readonly whyTitle = computed(() => this.store.blockTitle('home.why'));
+  readonly whyBody = computed(() => this.store.block('home.why'));
   readonly aboutImage = () => this.store.media()?.aboutImageUrl ?? null;
   readonly title = () => this.store.blockTitle('about.intro') ?? 'عن مرسيليا';
   readonly intro = () =>

@@ -1,32 +1,62 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteBootstrapStore } from '@marseilia/content';
-import { EmptyStateComponent } from '@marseilia/ui';
+import { GROUP_PROJECT_SHOTS } from '../../shared/group-projects';
+import { EmptyStateComponent, RevealDirective } from '@marseilia/ui';
 
 @Component({
   selector: 'marseilia-projects',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, EmptyStateComponent],
+  imports: [RouterLink, EmptyStateComponent, RevealDirective],
   template: `
-    <section class="container-page py-12">
-      <h1 class="font-display text-3xl font-bold text-ink-900">المشاريع</h1>
+    <section class="border-b border-ink-200 bg-ink-0">
+      <div class="container-page section-tight">
+        <p class="eyebrow">المشاريع</p>
+        <h1 class="mt-3 font-display text-3xl font-bold text-ink-900 sm:text-4xl">مشروعات المجموعة</h1>
+        <p class="mt-4 max-w-prose text-ink-600">
+          المشروعات اللي مجموعة مرسيليا منشوراها على موقعها الرسمي. دي مشروعات المجموعة، ومكتبنا فرع
+          تابع لها ومش واحد من الفروع المذكورة في القائمة.
+        </p>
+      </div>
+    </section>
 
-      @if (!showProjects()) {
-        <div class="mt-6">
-          <marseilia-empty-state
-            title="صفحة المشاريع تحت التأكيد"
-            message="علاقة المكتب بالمشاريع المطروحة لسه بتتأكد من المالك، ومش هننشر أسماء مشاريع أو أسعار مش مؤكدة."
-          >
-            <a routerLink="/properties" class="btn-primary">شوف العقارات المتاحة</a>
-          </marseilia-empty-state>
+    <section appReveal class="section">
+      <div class="container-page">
+        <div class="grid grid-gap sm:grid-cols-2 lg:grid-cols-3">
+          @for (shot of shots; track shot.src; let i = $index) {
+            <figure appReveal [appReveal]="i" class="card card-hover overflow-hidden">
+              <div class="card-media aspect-[3/2] overflow-hidden">
+                <img
+                  [src]="shot.src"
+                  [srcset]="shot.srcset"
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  [alt]="shot.alt"
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption class="px-4 py-3 text-sm font-semibold text-ink-900">{{ shot.caption }}</figcaption>
+            </figure>
+          }
         </div>
-      } @else {
-        <p class="mt-2 text-sm text-ink-600">المشاريع المؤكدة فقط تظهر هنا.</p>
-      }
+
+        @if (!showProjects()) {
+          <div class="mt-10">
+            <marseilia-empty-state
+              title="قائمة المشاريع الكاملة تحت التأكيد"
+              message="أسماء المشروعات وأسعارها على صفحات المجموعة بتتحدث من عندهم. اللي فوق صور منشورة على موقع المجموعة، والتفاصيل الرسمية بنرجعها لموقعهم."
+            >
+              <a routerLink="/group" class="btn-primary">صفحة المجموعة</a>
+            </marseilia-empty-state>
+          </div>
+        }
+      </div>
     </section>
   `,
 })
 export class ProjectsPage {
   private readonly store = inject(SiteBootstrapStore);
   readonly showProjects = this.store.showProjects;
+  readonly shots = GROUP_PROJECT_SHOTS;
 }
