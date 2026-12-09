@@ -62,18 +62,18 @@ import { SeoService } from '../../shared/seo.service';
             <a
               routerLink="/properties"
               [queryParams]="{ listingType: 'sale' }"
-              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
+              class="rounded-pill border border-white/40 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
               >عقارات للبيع</a
             >
             <a
               routerLink="/properties"
               [queryParams]="{ listingType: 'rent' }"
-              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
+              class="rounded-pill border border-white/40 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
               >عقارات للإيجار</a
             >
             <a
               routerLink="/sell-or-rent"
-              class="rounded-pill border border-white/25 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
+              class="rounded-pill border border-white/40 px-3.5 py-1.5 text-white/85 transition-colors hover:border-accent-400 hover:text-white"
               >اعرض عقارك</a
             >
           </div>

@@ -85,7 +85,7 @@ import { formatDate, formatPriceShort } from '@marseilia/util';
                     @if (item.primaryImageUrl) {
                       <img [src]="item.primaryImageUrl" [alt]="item.titleAr" class="size-10 rounded-sm object-cover" />
                     } @else {
-                      <span class="text-xs text-ink-400">بدون</span>
+                      <span class="text-xs text-ink-500">بدون</span>
                     }
                   </td>
                   <td class="font-mono text-xs" dir="ltr">{{ item.referenceCode }}</td>

@@ -122,12 +122,19 @@
   --color-ink-200: #DFE2DD;
   --color-ink-300: #C7CAC5;
   --color-ink-400: #9EA19C;
-  --color-ink-500: #74776F;
+  --color-ink-500: #6B6E67;
   --color-ink-600: #565954;
   --color-ink-700: #414440;
   --color-ink-800: #2E302D;
   --color-ink-900: #292828;
   --color-ink-950: #161615;
+
+  /* ---------- the one white; every text-white/bg-white utility resolves to this ---------- */
+  --color-white: #FFFFFF;
+
+  /* ---------- lines: decorative hairlines vs. control boundaries (3:1 against the surface) ---------- */
+  --color-line: #DFE2DD;
+  --color-line-strong: #8A8D88;
 
   /* ---------- functional colours (UI only, never brand) ---------- */
   --color-success-600: #1F7A4D;
@@ -202,6 +209,11 @@
   --color-ink-950: #FBFAF8;
   --color-brand-900: #101010;
   --color-brand-950: #0A0A0A;
+  --color-line: #3A3735;
+  --color-line-strong: #6E6A66;
+  /* gold text on a dark surface: the light-theme 700 shade only reaches 3.16:1 here */
+  --color-accent-700: #E3C17F;
+  --color-ink-400: #8A8680;
   --shadow-sm: 0 1px 3px rgba(0,0,0,.4);
   --shadow-md: 0 4px 12px -2px rgba(0,0,0,.5);
   --shadow-lg: 0 12px 32px -12px rgba(0,0,0,.6);
@@ -226,6 +238,8 @@
   .ltr-inline, bdi, .numeric { direction: ltr; unicode-bidi: isolate; }
   .numeric { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
   :focus-visible { outline: 2px solid var(--color-accent-600); outline-offset: 2px; }
+  /* placeholders are text: they clear 4.5:1 on both surfaces, in both themes */
+  ::placeholder { color: var(--color-ink-500); opacity: 1; }
   ::selection { background: var(--color-accent-200); color: var(--color-ink-900); }
 }
 
@@ -251,7 +265,7 @@
     content: "";
     position: absolute;
     inset: 0.875rem;
-    border: 1px solid rgba(207,156,84,.55);
+    border: 1px solid color-mix(in srgb, var(--color-accent-500) 55%, transparent);
     pointer-events: none;
     border-radius: var(--radius-xs);
   }
@@ -277,12 +291,12 @@
   .btn-primary { @apply btn bg-brand-900 text-white hover:bg-brand-800 active:bg-brand-950 disabled:opacity-50 disabled:pointer-events-none; }
   /* gold with near-black text: 5.98:1 */
   .btn-accent { @apply btn bg-accent-500 text-brand-900 hover:bg-accent-400 active:bg-accent-600 disabled:opacity-50 disabled:pointer-events-none; }
-  .btn-secondary { @apply btn bg-white text-ink-900 ring-1 ring-inset ring-ink-300 hover:bg-ink-100 disabled:opacity-50; }
+  .btn-secondary { @apply btn bg-white text-ink-900 ring-1 ring-inset ring-line-strong hover:bg-ink-100 disabled:opacity-50; }
   .btn-ghost { @apply btn text-ink-700 hover:bg-ink-100; }
   .btn-whatsapp { @apply btn bg-brand-900 text-white hover:bg-brand-800 active:bg-brand-950; }
-  .field { @apply w-full rounded-sm bg-white px-4 py-3 text-base text-ink-900 ring-1 ring-inset ring-ink-300 placeholder:text-ink-500 focus:ring-2 focus:ring-accent-600 focus:outline-none; }
+  .field { @apply w-full rounded-sm bg-white px-4 py-3 text-base text-ink-900 ring-1 ring-inset ring-line-strong placeholder:text-ink-500 focus:ring-2 focus:ring-accent-600 focus:outline-none; }
   .label { @apply mb-2 block text-sm font-medium text-ink-700; }
-  .card { @apply rounded-lg bg-white shadow-sm ring-1 ring-ink-200; }
+  .card { @apply rounded-lg bg-white shadow-sm ring-1 ring-line; }
   .card-hover { @apply transition-shadow duration-200 hover:shadow-lg; }
   .chip { @apply inline-flex items-center gap-1.5 rounded-pill bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700; }
   .chip-active { @apply bg-brand-900 text-white; }

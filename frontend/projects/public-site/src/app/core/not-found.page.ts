@@ -8,7 +8,7 @@ import { SeoService } from '../shared/seo.service';
   imports: [RouterLink],
   template: `
     <section class="container-page py-24 text-center">
-      <p class="font-display text-5xl font-bold text-brand-700">404</p>
+      <p class="font-display text-5xl font-bold text-ink-500">404</p>
       <h1 class="mt-4 text-2xl font-bold text-ink-900">الصفحة مش موجودة</h1>
       <p class="mt-2 text-ink-600">يمكن العقار اتشال أو اللينك قديم.</p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">

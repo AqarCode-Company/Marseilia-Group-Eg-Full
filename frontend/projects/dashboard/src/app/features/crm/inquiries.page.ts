@@ -55,7 +55,7 @@ import { formatDateTime, formatEgyptianPhone } from '@marseilia/util';
                     @if (item.leadId) {
                       <a [routerLink]="['/crm', item.leadId]" class="text-xs font-semibold text-brand-800 hover:underline">فتح</a>
                     } @else {
-                      <span class="text-xs text-ink-400">لم يتحول</span>
+                      <span class="text-xs text-ink-500">لم يتحول</span>
                     }
                   </td>
                 </tr>

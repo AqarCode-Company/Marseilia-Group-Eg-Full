@@ -17,11 +17,20 @@
               : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
           document.documentElement.setAttribute('data-theme', mode);
           document.documentElement.style.colorScheme = mode;
+          // The browser chrome colour comes from the token set, never a literal in the markup.
+          var paint = function () {
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (!meta) return;
+            var value = getComputedStyle(document.documentElement).getPropertyValue('--color-ink-900').trim();
+            if (value) meta.setAttribute('content', value);
+          };
+          paint();
+          document.addEventListener('DOMContentLoaded', paint);
         } catch (e) {}
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#3D3832" />
+    <meta name="theme-color" />
     <meta name="description" content="مرسيليا. عقارات للبيع والإيجار." />
     <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2" as="font" type="font/woff2" crossorigin />

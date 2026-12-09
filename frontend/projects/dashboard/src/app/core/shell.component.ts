@@ -32,7 +32,7 @@ import { LoadingState } from './loading.interceptor';
           <p class="text-sm text-ink-600">
             {{ user()?.fullName ?? '...' }}
             @if (user()?.roles?.length) {
-              <span class="text-ink-400">· {{ user()?.roles?.join(' / ') }}</span>
+              <span class="text-ink-500">· {{ user()?.roles?.join(' / ') }}</span>
             }
           </p>
           <button type="button" class="btn-ghost ms-auto" (click)="logout()">خروج</button>
