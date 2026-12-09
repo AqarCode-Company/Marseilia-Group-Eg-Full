@@ -6,6 +6,7 @@ import { CreateInquiryResponse } from '@marseilia/models';
 import { WhatsAppButtonComponent } from '@marseilia/ui';
 import { arabicError, egyptianMobileValidator, trueValidator } from '@marseilia/util';
 import { newRequestId } from '../../shared/request-id';
+import { CONSENT_VERSION, OWNER_REQUEST_KIND } from '../../shared/inquiry-payload';
 
 @Component({
   selector: 'marseilia-sell-or-rent',
@@ -139,12 +140,13 @@ export class SellOrRentPage {
     this.api
       .submit(
         {
-          kind: 'sell_request',
+          kind: OWNER_REQUEST_KIND,
           phone: value.phone,
           fullName: value.fullName || null,
           message: value.message || null,
           consent: value.consent,
           source: 'website_form',
+          consentVersion: CONSENT_VERSION,
         },
         newRequestId(),
       )
@@ -155,7 +157,7 @@ export class SellOrRentPage {
         },
         error: (error: { message?: string }) => {
           this.busy.set(false);
-          this.failure.set(error.message ?? this.i18n.t('تعذر إرسال الطلب. جرّب تاني.'));
+          this.failure.set(this.i18n.t(error.message ?? 'تعذر إرسال الطلب. جرّب تاني.'));
         },
       });
   }
