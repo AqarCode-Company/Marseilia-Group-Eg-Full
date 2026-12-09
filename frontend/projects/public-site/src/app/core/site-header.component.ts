@@ -41,7 +41,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
 
     <header class="sticky top-0 z-40 border-b border-ink-200 site-header backdrop-blur">
       <div class="container-page flex h-20 items-center gap-4">
-        <a routerLink="/" class="flex items-center gap-2.5" [attr.aria-label]="siteName() + ' - ' + i18n.t('الصفحة الرئيسية')">
+        <a routerLink="/" class="flex shrink-0 items-center gap-2.5" [attr.aria-label]="siteName() + ' - ' + i18n.t('الصفحة الرئيسية')">
           <!-- The group's own logo, the exact file their site serves, at 67x56 CSS pixels (half of
                its 168x140 source, so it is only ever scaled down and never redrawn). The file is a
                light grey mark on transparency, so it sits on a dark plate: the plate is ours, the
@@ -67,12 +67,12 @@ import { formatEgyptianPhone } from '@marseilia/util';
           }
         </a>
 
-        <nav class="hidden items-center gap-1 md:flex" [attr.aria-label]="i18n.t('التنقل الرئيسي')">
+        <nav class="hidden items-center gap-0.5 xl:flex" [attr.aria-label]="i18n.t('التنقل الرئيسي')">
           @for (item of nav; track item.path) {
             <a
               [routerLink]="item.path"
               routerLinkActive="text-ink-900 after:scale-x-100"
-              class="relative whitespace-nowrap rounded-sm px-2 py-2 text-sm font-medium text-ink-700 transition-colors hover:text-ink-900 after:absolute after:inset-x-2 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-accent-500 after:transition-transform"
+              class="relative whitespace-nowrap rounded-sm px-1.5 py-2 text-sm font-medium text-ink-700 transition-colors hover:text-ink-900 after:absolute after:inset-x-2 after:-bottom-0.5 after:h-px after:origin-right after:scale-x-0 after:bg-accent-500 after:transition-transform"
               >{{ i18n.t(item.label) }}</a
             >
           }
@@ -141,7 +141,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
           <a routerLink="/request-property" class="btn-primary hidden shrink-0 whitespace-nowrap px-3 text-sm sm:inline-flex sm:px-5 sm:text-base">{{ i18n.t('اطلب عقار') }}</a>
           <button
             type="button"
-            class="btn-ghost md:hidden"
+            class="btn-ghost xl:hidden"
             [attr.aria-expanded]="menuOpen()"
             aria-controls="mobile-nav"
             [attr.aria-label]="i18n.t('القائمة')"
@@ -155,7 +155,7 @@ import { formatEgyptianPhone } from '@marseilia/util';
       </div>
 
       @if (menuOpen()) {
-        <nav id="mobile-nav" class="border-t border-ink-200 bg-white md:hidden" [attr.aria-label]="i18n.t('التنقل على الموبايل')">
+        <nav id="mobile-nav" class="border-t border-ink-200 bg-white xl:hidden" [attr.aria-label]="i18n.t('التنقل على الموبايل')">
           <ul class="container-page flex flex-col py-2">
             @for (item of nav; track item.path) {
               <li>
@@ -238,6 +238,14 @@ import { formatEgyptianPhone } from '@marseilia/util';
 })
 export class SiteHeaderComponent {
   readonly store = inject(SiteBootstrapStore);
+
+  /**
+   * The inline navigation starts at xl, in both languages, and the drawer carries it below that.
+   * The English labels are much longer than the Arabic ones ("List your property", "About
+   * Marseilia"), and once the logo plate, the four header icons, the phone number and the CTA are
+   * in the row there is no width left for the navigation at md and lg: the row overflowed and the
+   * flexbox squeezed the logo anchor, which is what put the navigation under the plate.
+   */
   private readonly router = inject(Router);
   readonly theme = inject(ThemeService);
   readonly isDark = this.theme.isDark;
