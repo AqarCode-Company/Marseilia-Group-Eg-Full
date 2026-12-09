@@ -8,6 +8,7 @@ import {
   PROPERTY_STATUS_LABELS,
 } from '@marseilia/models';
 import { formatDate, formatNumber, formatPrice, formatPriceShort } from '@marseilia/util';
+import { PageHeaderComponent, PageHeaderNoteDirective } from '@marseilia/ui';
 import { AuthStore } from '../../core/auth.store';
 
 /**
@@ -21,30 +22,30 @@ import { AuthStore } from '../../core/auth.store';
 @Component({
   selector: 'marseilia-properties-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, PageHeaderComponent, PageHeaderNoteDirective],
   template: `
     <section class="space-y-4">
-      <header class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 class="font-display text-2xl font-bold text-ink-900">العقارات</h1>
-          <p class="text-sm text-ink-600">
-            @if (page(); as p) {
-              <bdi class="numeric">{{ n(p.totalCount) }}</bdi> عقار في القائمة، والصورة الأولى هي اللي بتظهر في الكارت.
-            } @else {
-              كل عقار بكود مرجعي وحالة وصور.
-            }
-          </p>
-        </div>
+      <marseilia-page-header title="العقارات">
+        <span pageHeaderNote>
+          @if (page(); as p) {
+            <bdi class="numeric">{{ n(p.totalCount) }}</bdi> عقار في القائمة، والصورة الأولى هي اللي
+            بتظهر في الكارت.
+          } @else {
+            كل عقار بكود مرجعي وحالة وصور.
+          }
+        </span>
         @if (canWrite()) {
           <a routerLink="/properties/new" class="btn-primary">أضف عقار</a>
         }
-      </header>
+      </marseilia-page-header>
 
       @if (notice()) {
         <p class="card border-s-4 border-s-success-600 p-3 text-sm text-ink-800">{{ notice() }}</p>
       }
       @if (error()) {
-        <div class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3">
+        <div
+          class="card flex flex-wrap items-center justify-between gap-3 border-s-4 border-s-danger-700 p-3"
+        >
           <p class="text-sm text-danger-700">{{ error() }}</p>
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
         </div>
@@ -73,7 +74,12 @@ import { AuthStore } from '../../core/auth.store';
         </div>
         <div>
           <label class="label" for="listingType">العرض</label>
-          <select id="listingType" class="field" [value]="listingType()" (change)="onListingType($event)">
+          <select
+            id="listingType"
+            class="field"
+            [value]="listingType()"
+            (change)="onListingType($event)"
+          >
             <option value="">بيع وإيجار</option>
             @for (entry of listingEntries; track entry[0]) {
               <option [value]="entry[0]">{{ entry[1] }}</option>
@@ -104,11 +110,17 @@ import { AuthStore } from '../../core/auth.store';
             {{ hasFilters() ? 'مفيش عقارات مطابقة للفلاتر دي' : 'مفيش عقارات في القائمة لسه' }}
           </p>
           <p class="mt-1 text-sm text-ink-600">
-            {{ hasFilters() ? 'جرّب تمسح الفلاتر أو تغيّر كلمة البحث.' : 'ابدأ بعقار واحد: الأساسيات، الموقع، السعر، وبعدها الصور.' }}
+            {{
+              hasFilters()
+                ? 'جرّب تمسح الفلاتر أو تغيّر كلمة البحث.'
+                : 'ابدأ بعقار واحد: الأساسيات، الموقع، السعر، وبعدها الصور.'
+            }}
           </p>
           <div class="mt-4 flex flex-wrap justify-center gap-2">
             @if (hasFilters()) {
-              <button type="button" class="btn-secondary" (click)="clearFilters()">امسح الفلاتر</button>
+              <button type="button" class="btn-secondary" (click)="clearFilters()">
+                امسح الفلاتر
+              </button>
             }
             @if (canWrite()) {
               <a routerLink="/properties/new" class="btn-primary">أضف عقار</a>
@@ -144,19 +156,26 @@ import { AuthStore } from '../../core/auth.store';
                         class="size-10 rounded-sm object-cover ring-1 ring-line"
                       />
                     } @else {
-                      <span class="inline-block size-10 rounded-sm bg-ink-100" aria-hidden="true"></span>
+                      <span
+                        class="inline-block size-10 rounded-sm bg-ink-100"
+                        aria-hidden="true"
+                      ></span>
                     }
                   </td>
                   <td class="font-mono text-xs" dir="ltr">{{ item.referenceCode }}</td>
                   <td class="max-w-64">
                     <span class="block truncate font-medium text-ink-900">{{ item.titleAr }}</span>
-                    <span class="block truncate text-xs text-ink-500">{{ item.locationNameAr ?? 'بدون منطقة' }}</span>
+                    <span class="block truncate text-xs text-ink-500">{{
+                      item.locationNameAr ?? 'بدون منطقة'
+                    }}</span>
                   </td>
                   <td class="text-xs">
                     {{ typeLabel(item.propertyTypeCode) }} · {{ listingLabel(item.listingType) }}
                   </td>
                   <td>
-                    <span class="badge" [class]="statusClass(item.status)">{{ statusLabel(item.status) }}</span>
+                    <span class="badge" [class]="statusClass(item.status)">{{
+                      statusLabel(item.status)
+                    }}</span>
                   </td>
                   <td class="whitespace-nowrap">
                     <bdi class="numeric">{{ price(item) }}</bdi>
@@ -165,26 +184,62 @@ import { AuthStore } from '../../core/auth.store';
                     <bdi class="numeric">{{ media(item.mediaCount) }}</bdi>
                   </td>
                   <td class="text-xs">{{ item.assignedAgentName ?? 'غير مسند' }}</td>
-                  <td class="whitespace-nowrap text-xs text-ink-500">{{ updated(item.updatedAtUtc) }}</td>
+                  <td class="whitespace-nowrap text-xs text-ink-500">
+                    {{ updated(item.updatedAtUtc) }}
+                  </td>
                   <td class="whitespace-nowrap">
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                       @if (canWrite()) {
-                        <a [routerLink]="['/properties', item.id, 'edit']" class="text-xs font-semibold text-brand-800 hover:underline">تعديل</a>
-                        <a [routerLink]="['/properties', item.id, 'media']" class="text-xs font-semibold text-brand-800 hover:underline">الصور</a>
+                        <a
+                          [routerLink]="['/properties', item.id, 'edit']"
+                          class="text-xs font-semibold text-brand-800 hover:underline"
+                          >تعديل</a
+                        >
+                        <a
+                          [routerLink]="['/properties', item.id, 'media']"
+                          class="text-xs font-semibold text-brand-800 hover:underline"
+                          >الصور</a
+                        >
                       }
-                      <a [routerLink]="['/properties', item.id, 'price-history']" class="text-xs font-semibold text-brand-800 hover:underline">الأسعار</a>
-                      @if (canPublish() && item.status !== 'available' && item.status !== 'sold' && item.status !== 'rented') {
-                        <button type="button" class="text-xs font-semibold text-success-600 hover:underline" [disabled]="busyId() === item.id" (click)="publish(item)">
+                      <a
+                        [routerLink]="['/properties', item.id, 'price-history']"
+                        class="text-xs font-semibold text-brand-800 hover:underline"
+                        >الأسعار</a
+                      >
+                      @if (
+                        canPublish() &&
+                        item.status !== 'available' &&
+                        item.status !== 'sold' &&
+                        item.status !== 'rented'
+                      ) {
+                        <button
+                          type="button"
+                          class="text-xs font-semibold text-success-600 hover:underline"
+                          [disabled]="busyId() === item.id"
+                          (click)="publish(item)"
+                        >
                           نشر
                         </button>
                       }
-                      @if (canPublish() && (item.status === 'available' || item.status === 'reserved')) {
-                        <button type="button" class="text-xs font-semibold text-warning-700 hover:underline" [disabled]="busyId() === item.id" (click)="withdraw(item)">
+                      @if (
+                        canPublish() && (item.status === 'available' || item.status === 'reserved')
+                      ) {
+                        <button
+                          type="button"
+                          class="text-xs font-semibold text-warning-700 hover:underline"
+                          [disabled]="busyId() === item.id"
+                          (click)="withdraw(item)"
+                        >
                           سحب
                         </button>
                       }
                       @if (canWrite()) {
-                        <button type="button" class="text-xs font-semibold text-danger-700 hover:underline" [disabled]="busyId() === item.id" (click)="archive(item)">
+                        <button
+                          type="button"
+                          class="text-xs font-semibold text-danger-700 hover:underline"
+                          [disabled]="busyId() === item.id"
+                          (click)="archive(item)"
+                        >
                           أرشفة
                         </button>
                       }
@@ -201,35 +256,83 @@ import { AuthStore } from '../../core/auth.store';
             <li class="card p-3" [class.opacity-60]="busyId() === item.id">
               <div class="flex gap-3">
                 @if (item.primaryImageUrl) {
-                  <img [src]="item.primaryImageUrl" [alt]="item.titleAr" loading="lazy" class="size-16 shrink-0 rounded-sm object-cover ring-1 ring-line" />
+                  <img
+                    [src]="item.primaryImageUrl"
+                    [alt]="item.titleAr"
+                    loading="lazy"
+                    class="size-16 shrink-0 rounded-sm object-cover ring-1 ring-line"
+                  />
                 } @else {
                   <span class="size-16 shrink-0 rounded-sm bg-ink-100" aria-hidden="true"></span>
                 }
                 <div class="min-w-0 flex-1">
                   <p class="truncate font-semibold text-ink-900">{{ item.titleAr }}</p>
                   <p class="text-xs text-ink-500">
-                    <bdi class="numeric" dir="ltr">{{ item.referenceCode }}</bdi> · {{ item.locationNameAr ?? 'بدون منطقة' }}
+                    <bdi class="numeric" dir="ltr">{{ item.referenceCode }}</bdi> ·
+                    {{ item.locationNameAr ?? 'بدون منطقة' }}
                   </p>
                   <div class="mt-1 flex flex-wrap items-center gap-2">
-                    <span class="badge" [class]="statusClass(item.status)">{{ statusLabel(item.status) }}</span>
-                    <bdi class="numeric whitespace-nowrap text-sm text-ink-800">{{ priceShort(item) }}</bdi>
+                    <span class="badge" [class]="statusClass(item.status)">{{
+                      statusLabel(item.status)
+                    }}</span>
+                    <bdi class="numeric whitespace-nowrap text-sm text-ink-800">{{
+                      priceShort(item)
+                    }}</bdi>
                   </div>
                 </div>
               </div>
               <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-2">
                 @if (canWrite()) {
-                  <a [routerLink]="['/properties', item.id, 'edit']" class="text-xs font-semibold text-brand-800">تعديل</a>
-                  <a [routerLink]="['/properties', item.id, 'media']" class="text-xs font-semibold text-brand-800">الصور ({{ n(item.mediaCount) }})</a>
+                  <a
+                    [routerLink]="['/properties', item.id, 'edit']"
+                    class="text-xs font-semibold text-brand-800"
+                    >تعديل</a
+                  >
+                  <a
+                    [routerLink]="['/properties', item.id, 'media']"
+                    class="text-xs font-semibold text-brand-800"
+                    >الصور ({{ n(item.mediaCount) }})</a
+                  >
                 }
-                <a [routerLink]="['/properties', item.id, 'price-history']" class="text-xs font-semibold text-brand-800">الأسعار</a>
-                @if (canPublish() && item.status !== 'available' && item.status !== 'sold' && item.status !== 'rented') {
-                  <button type="button" class="text-xs font-semibold text-success-600" [disabled]="busyId() === item.id" (click)="publish(item)">نشر</button>
+                <a
+                  [routerLink]="['/properties', item.id, 'price-history']"
+                  class="text-xs font-semibold text-brand-800"
+                  >الأسعار</a
+                >
+                @if (
+                  canPublish() &&
+                  item.status !== 'available' &&
+                  item.status !== 'sold' &&
+                  item.status !== 'rented'
+                ) {
+                  <button
+                    type="button"
+                    class="text-xs font-semibold text-success-600"
+                    [disabled]="busyId() === item.id"
+                    (click)="publish(item)"
+                  >
+                    نشر
+                  </button>
                 }
                 @if (canPublish() && (item.status === 'available' || item.status === 'reserved')) {
-                  <button type="button" class="text-xs font-semibold text-warning-700" [disabled]="busyId() === item.id" (click)="withdraw(item)">سحب</button>
+                  <button
+                    type="button"
+                    class="text-xs font-semibold text-warning-700"
+                    [disabled]="busyId() === item.id"
+                    (click)="withdraw(item)"
+                  >
+                    سحب
+                  </button>
                 }
                 @if (canWrite()) {
-                  <button type="button" class="text-xs font-semibold text-danger-700" [disabled]="busyId() === item.id" (click)="archive(item)">أرشفة</button>
+                  <button
+                    type="button"
+                    class="text-xs font-semibold text-danger-700"
+                    [disabled]="busyId() === item.id"
+                    (click)="archive(item)"
+                  >
+                    أرشفة
+                  </button>
                 }
               </div>
             </li>
@@ -238,11 +341,26 @@ import { AuthStore } from '../../core/auth.store';
 
         @if ((page()?.totalPages ?? 0) > 1) {
           <nav class="flex flex-wrap items-center justify-center gap-2" aria-label="ترقيم الصفحات">
-            <button type="button" class="btn-secondary" [disabled]="page()!.page <= 1 || loading()" (click)="goTo(page()!.page - 1)">السابق</button>
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="page()!.page <= 1 || loading()"
+              (click)="goTo(page()!.page - 1)"
+            >
+              السابق
+            </button>
             <span class="text-sm text-ink-700">
-              صفحة <bdi class="numeric">{{ n(page()!.page) }}</bdi> من <bdi class="numeric">{{ n(page()!.totalPages) }}</bdi>
+              صفحة <bdi class="numeric">{{ n(page()!.page) }}</bdi> من
+              <bdi class="numeric">{{ n(page()!.totalPages) }}</bdi>
             </span>
-            <button type="button" class="btn-secondary" [disabled]="page()!.page >= page()!.totalPages || loading()" (click)="goTo(page()!.page + 1)">التالي</button>
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="page()!.page >= page()!.totalPages || loading()"
+              (click)="goTo(page()!.page + 1)"
+            >
+              التالي
+            </button>
           </nav>
         }
       }
@@ -279,12 +397,14 @@ export class PropertiesListPage {
 
   readonly n = (value: number) => formatNumber(value);
   readonly updated = (value: string) => formatDate(value);
-  readonly price = (item: AdminPropertyListItem) => formatPrice(item.price, 'EGP', item.priceOnRequest);
+  readonly price = (item: AdminPropertyListItem) =>
+    formatPrice(item.price, 'EGP', item.priceOnRequest);
   readonly statusLabel = (code: string) => PROPERTY_STATUS_LABELS[code] ?? code;
   readonly listingLabel = (code: string) => LISTING_TYPE_LABELS[code] ?? code;
   readonly typeLabel = (code: string) => this.typeNames()[code] ?? code.replace(/_/g, ' ');
   readonly media = (count: number) => (count === 0 ? '—' : formatNumber(count));
-  readonly priceShort = (item: AdminPropertyListItem) => formatPriceShort(item.priceOnRequest ? null : item.price);
+  readonly priceShort = (item: AdminPropertyListItem) =>
+    formatPriceShort(item.priceOnRequest ? null : item.price);
 
   readonly statusClass = (code: string) => {
     switch (code) {
@@ -311,7 +431,9 @@ export class PropertiesListPage {
     // instead of hard-coding a list that drifts the first time the office adds a type.
     this.site.referenceData().subscribe({
       next: (data) =>
-        this.typeNames.set(Object.fromEntries(data.propertyTypes.map((type) => [type.code, type.labelAr]))),
+        this.typeNames.set(
+          Object.fromEntries(data.propertyTypes.map((type) => [type.code, type.labelAr])),
+        ),
       error: () => this.typeNames.set({}),
     });
   }
@@ -359,12 +481,20 @@ export class PropertiesListPage {
 
   publish(item: AdminPropertyListItem): void {
     if (!confirm(`ننشر "${item.titleAr}" على الموقع؟`)) return;
-    this.run(item.id, () => this.api.changePropertyStatus(item.id, { status: 'available', note: 'نشر من اللوحة' }), 'العقار اتنشر على الموقع.');
+    this.run(
+      item.id,
+      () => this.api.changePropertyStatus(item.id, { status: 'available', note: 'نشر من اللوحة' }),
+      'العقار اتنشر على الموقع.',
+    );
   }
 
   withdraw(item: AdminPropertyListItem): void {
     if (!confirm(`نسحب "${item.titleAr}" من الموقع؟ هيفضل في اللوحة بكل بياناته.`)) return;
-    this.run(item.id, () => this.api.changePropertyStatus(item.id, { status: 'withdrawn', note: 'سحب من اللوحة' }), 'العقار اتسحب من الموقع.');
+    this.run(
+      item.id,
+      () => this.api.changePropertyStatus(item.id, { status: 'withdrawn', note: 'سحب من اللوحة' }),
+      'العقار اتسحب من الموقع.',
+    );
   }
 
   archive(item: AdminPropertyListItem): void {
@@ -403,7 +533,13 @@ export class PropertiesListPage {
       });
   }
 
-  private run(id: number, work: () => { subscribe: (handlers: { next: () => void; error: (e: { message?: string }) => void }) => void }, success: string): void {
+  private run(
+    id: number,
+    work: () => {
+      subscribe: (handlers: { next: () => void; error: (e: { message?: string }) => void }) => void;
+    },
+    success: string,
+  ): void {
     this.busyId.set(id);
     this.error.set(null);
     this.notice.set(null);
