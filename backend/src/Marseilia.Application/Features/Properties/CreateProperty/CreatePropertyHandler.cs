@@ -1,4 +1,4 @@
-using Marseilia.Application.Common;
+﻿using Marseilia.Application.Common;
 using Marseilia.Application.Common.Ports;
 using Marseilia.Domain.Common;
 using Marseilia.Domain.Common.ValueObjects;
@@ -102,6 +102,10 @@ public sealed class CreatePropertyHandler(
                     now,
                     currentUser.UserId);
                 await contacts.AddAsync(existing, cancellationToken);
+
+                // The contact has to exist before the listing points at it: an unsaved contact has
+                // no id yet, and the listing's foreign key rejects the zero EF would write.
+                await unitOfWork.SaveChangesAsync(cancellationToken);
             }
 
             property.SetOwnerContact(existing.Id);

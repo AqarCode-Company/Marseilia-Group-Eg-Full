@@ -165,6 +165,10 @@ public sealed class UpdatePropertyHandler(
                     now,
                     currentUser.UserId);
                 await contacts.AddAsync(owner, cancellationToken);
+
+                // Same reason as the create path: the row must exist before the listing's foreign
+                // key can point at it. The listing's own changes save on the final SaveChanges.
+                await unitOfWork.SaveChangesAsync(cancellationToken);
             }
 
             property.SetOwnerContact(owner.Id);
