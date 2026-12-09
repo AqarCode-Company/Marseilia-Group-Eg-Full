@@ -136,6 +136,7 @@ public sealed class CreateInquiryHandler(
             now,
             byUserId: null,
             propertyId);
+        lead.AttachContact(contact);
 
         lead.SetRequirements(
             request.BudgetMin,

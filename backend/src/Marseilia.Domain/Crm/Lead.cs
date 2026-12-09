@@ -76,6 +76,20 @@ public sealed class Lead : Entity<long>, IAuditableEntity, ISoftDeletable, IHasR
 
     public bool IsClosed => ClosedAtUtc is not null;
 
+    /// <summary>
+    /// The contact this lead belongs to, for a contact the database has not issued an id for yet.
+    ///
+    /// <see cref="Create"/> takes the contact's id, which is 0 until the contact is saved. Handing
+    /// over the object instead puts the relationship in front of the persistence layer, so it writes
+    /// the contact first and fills the foreign key from the row it just created, rather than sending
+    /// a lead that points at nothing.
+    /// </summary>
+    public void AttachContact(Contact contact)
+    {
+        Contact = contact;
+        ContactId = contact.Id;
+    }
+
     public static Lead Create(
         long contactId,
         LeadIntent intent,

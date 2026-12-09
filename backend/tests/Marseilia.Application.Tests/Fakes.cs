@@ -41,10 +41,13 @@ public sealed class FakeUnitOfWork : IUnitOfWork
 {
     public int SaveCount { get; private set; }
 
+    /// <summary>Set to make the next save fail, the way a database constraint does in production.</summary>
+    public Exception? FailWith { get; set; }
+
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         SaveCount++;
-        return Task.FromResult(0);
+        return FailWith is null ? Task.FromResult(0) : Task.FromException<int>(FailWith);
     }
 
     public Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
