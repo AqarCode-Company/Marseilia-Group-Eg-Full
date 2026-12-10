@@ -46,6 +46,13 @@ interface Draft {
         </button>
       </marseilia-page-header>
 
+      @if (missingEnglishNames().length) {
+        <p class="text-xs text-ink-500">
+          بتظهر بالعربي في النسخة الإنجليزية لأن مفيش صف إنجليزي:
+          {{ missingEnglishNames().join('، ') }}
+        </p>
+      }
+
       @if (error()) {
         <marseilia-notice tone="danger" [message]="error() ?? ''">
           <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
@@ -138,13 +145,6 @@ interface Draft {
           مفيش بلوكات في الصفحة دي. ابدأ ببلوك جديد أو اختار صفحة تانية.
         </div>
       } @else {
-        @if (missingEnglish().length) {
-          <p class="card border-s-4 border-s-warning-700 p-3 text-sm text-ink-800">
-            مفاتيح من غير صف إنجليزي، فالموقع بيعرض العربي في النسخة الإنجليزية:
-            <span class="font-mono text-xs" dir="ltr">{{ missingEnglish().join(', ') }}</span>
-          </p>
-        }
-
         <div class="space-y-2">
           @for (row of visibleRows(); track row.id) {
             <div class="card p-3">
@@ -305,10 +305,20 @@ export class ContentBlocksPage {
 
   readonly keys = computed(() => [...new Set(this.rows().map((row) => row.key))].sort());
 
-  /** Keys that exist in Arabic only: the site shows Arabic text in the English version for these. */
-  readonly missingEnglish = computed(() =>
-    this.keys().filter((key) => !this.rows().some((row) => row.key === key && row.locale === 'en')),
-  );
+  /**
+   * The blocks that exist in Arabic only, named the way the office reads them: the Arabic title,
+   * or the page's name when the block has no title. The key is our internal name for the row and
+   * never reaches the screen.
+   */
+  readonly missingEnglishNames = computed(() => {
+    const names = this.keys()
+      .filter((key) => !this.rows().some((row) => row.key === key && row.locale === 'en'))
+      .map((key) => {
+        const arabic = this.rows().find((row) => row.key === key && row.locale === 'ar');
+        return arabic?.title?.trim() || this.pageLabel(key);
+      });
+    return [...new Set(names)];
+  });
 
   readonly visibleRows = computed(() =>
     this.rows().filter((row) => this.pageOf(row.key) === this.activePage()),
@@ -320,6 +330,11 @@ export class ContentBlocksPage {
   pageOf(key: string): string {
     const prefix = key.split('.')[0];
     return this.pages.some((page) => page.value === prefix) ? prefix : 'other';
+  }
+
+  /** The page's Arabic name, for naming a block that has no title of its own. */
+  pageLabel(key: string): string {
+    return this.pages.find((page) => page.value === this.pageOf(key))?.label ?? 'أخرى';
   }
 
   setNewPage(page: string): void {

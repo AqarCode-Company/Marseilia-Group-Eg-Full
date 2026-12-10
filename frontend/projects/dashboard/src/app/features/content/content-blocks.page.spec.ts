@@ -83,9 +83,15 @@ describe('ContentBlocksPage', () => {
     expect(page.pageOf('legacy.footer')).toBe('other');
   });
 
-  it('names the keys that have no English row', () => {
+  it('names the blocks with no English row by their title or page, never by key', () => {
     const { page } = setup();
-    expect(page.missingEnglish()).toEqual(['services.sale']);
+    expect(page.missingEnglishNames()).toEqual(['الخدمات']);
+    expect(page.missingEnglishNames().join(' ')).not.toContain('services.sale');
+  });
+
+  it('names a block without a title by the page it sits on', () => {
+    const { page } = setup([{ ...ROWS[0], id: 9, key: 'group.story', title: 'قصة المجموعة' }]);
+    expect(page.missingEnglishNames()).toEqual(['قصة المجموعة']);
   });
 
   it('sends only the row that was edited', () => {
