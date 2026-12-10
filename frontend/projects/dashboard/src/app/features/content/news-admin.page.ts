@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { AdminNewsListItem } from '@marseilia/models';
-import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent, verificationLabel } from '@marseilia/ui';
 import { formatDate, formatDateTime, formatNumber } from '@marseilia/util';
 
 type Filter = 'all' | 'published' | 'drafts';
@@ -46,7 +46,7 @@ type Filter = 'all' | 'published' | 'drafts';
         }
       </div>
 
-      <div class="card overflow-x-auto">
+      <div class="card hidden overflow-x-auto lg:block">
         <table class="table-dense w-full">
           <thead class="bg-ink-50 text-ink-600">
             <tr>
@@ -76,7 +76,7 @@ type Filter = 'all' | 'published' | 'drafts';
                   <td class="whitespace-nowrap text-xs text-ink-600">
                     {{ date(item.publishedAtUtc) }}
                   </td>
-                  <td class="max-w-80">
+                  <td class="max-w-64">
                     <a
                       class="block truncate text-sm font-medium text-ink-900 hover:underline"
                       [routerLink]="['/content/news', item.id, 'edit']"
@@ -92,8 +92,8 @@ type Filter = 'all' | 'published' | 'drafts';
                       [tone]="item.isPublished ? 'success' : 'neutral'"
                     />
                   </td>
-                  <td class="text-xs text-ink-600">{{ item.verificationStatus }}</td>
-                  <td class="max-w-56">
+                  <td class="text-xs text-ink-600">{{ statusLabel(item.verificationStatus) }}</td>
+                  <td class="max-w-40">
                     @if (item.sourceUrl) {
                       <a
                         class="block truncate text-xs text-brand-800 hover:underline"
@@ -107,7 +107,7 @@ type Filter = 'all' | 'published' | 'drafts';
                       <span class="text-xs text-danger-700">مفيش مصدر</span>
                     }
                   </td>
-                  <td class="whitespace-nowrap text-xs text-ink-500">
+                  <td class="text-xs text-ink-500">
                     {{ when(item.updatedAtUtc) }}
                   </td>
                   <td>
@@ -126,6 +126,51 @@ type Filter = 'all' | 'published' | 'drafts';
           </tbody>
         </table>
       </div>
+
+      <!-- Below a laptop the table loses its action column off the edge, so the same rows are cards
+           that keep the way into the editor and the publish button on screen. -->
+      <ul class="space-y-2 lg:hidden">
+        @if (loading()) {
+          <li class="card p-4 text-center text-sm text-ink-500">بنجيب الأخبار...</li>
+        } @else if (visible().length === 0) {
+          <li class="card p-4 text-center text-sm text-ink-500">مفيش أخبار في الجزء ده.</li>
+        } @else {
+          @for (item of visible(); track item.id) {
+            <li class="card space-y-2 p-3">
+              <div class="flex items-start justify-between gap-2">
+                <a
+                  class="text-sm font-medium text-ink-900 hover:underline"
+                  [routerLink]="['/content/news', item.id, 'edit']"
+                  >{{ item.titleAr }}</a
+                >
+                <marseilia-status-badge
+                  [label]="item.isPublished ? 'منشور' : 'مسودة'"
+                  [tone]="item.isPublished ? 'success' : 'neutral'"
+                />
+              </div>
+              @if (item.excerptAr) {
+                <p class="text-xs text-ink-500">{{ item.excerptAr }}</p>
+              }
+              <p class="text-xs text-ink-600">
+                {{ date(item.publishedAtUtc) }} · {{ statusLabel(item.verificationStatus) }}
+              </p>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  class="btn-secondary min-h-8 px-2 text-xs"
+                  [disabled]="busy() === item.id"
+                  (click)="toggle(item)"
+                >
+                  {{ item.isPublished ? 'اسحب من الموقع' : 'انشر' }}
+                </button>
+                <a class="btn-secondary min-h-8 px-2 text-xs" [routerLink]="['/content/news', item.id, 'edit']"
+                  >تعديل</a
+                >
+              </div>
+            </li>
+          }
+        }
+      </ul>
     </section>
   `,
 })
@@ -147,6 +192,7 @@ export class NewsAdminPage {
   readonly n = (value: number) => formatNumber(value);
   readonly date = (value: string) => formatDate(value);
   readonly when = (value: string) => formatDateTime(value);
+  readonly statusLabel = verificationLabel;
 
   readonly visible = computed(() => {
     const all = this.items();
