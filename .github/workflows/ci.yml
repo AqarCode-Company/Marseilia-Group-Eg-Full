@@ -38,6 +38,13 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Docs check
+        working-directory: .
+        run: node scripts/check-docs.mjs
+      - name: Lint and import boundaries
+        run: npm run lint
+      - name: Frontend unit tests
+        run: npx ng test public-site --watch=false
       - name: Build public site (SSR + prerender)
         run: npm run build:public
       - name: Build dashboard
