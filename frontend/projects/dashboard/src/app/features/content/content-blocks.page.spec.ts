@@ -83,6 +83,18 @@ describe('ContentBlocksPage', () => {
     expect(page.pageOf('legacy.footer')).toBe('other');
   });
 
+  it('keeps the key behind a closed «المفتاح» toggle, not under the title', () => {
+    const { fixture, page } = setup();
+    page.activePage.set('services');
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    const toggles = element.querySelectorAll('details');
+    expect(toggles).toHaveLength(1);
+    expect(toggles[0].open).toBe(false);
+    expect(toggles[0].querySelector('summary')?.textContent?.trim()).toBe('المفتاح');
+    expect(toggles[0].textContent).toContain('services.sale');
+  });
+
   it('names the blocks with no English row by their title or page, never by key', () => {
     const { page } = setup();
     expect(page.missingEnglishNames()).toEqual(['الخدمات']);
