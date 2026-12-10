@@ -151,7 +151,10 @@ interface Draft {
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-sm font-medium text-ink-900">{{ rowHeading(row) }}</p>
-                  <p class="mt-0.5 font-mono text-xs text-ink-500" dir="ltr">{{ row.key }}</p>
+                  <details class="mt-0.5">
+                    <summary class="w-fit cursor-pointer text-xs text-ink-500">المفتاح</summary>
+                    <p class="mt-1 font-mono text-xs text-ink-500" dir="ltr">{{ row.key }}</p>
+                  </details>
                   <p class="text-xs text-ink-600">{{ row.locale === 'en' ? 'إنجليزي' : 'عربي' }}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -398,8 +401,9 @@ export class ContentBlocksPage {
     );
   }
 
-  /** The block's own title is what a person reads; a block with no title says so, and the key
-   * sits under it as the caption that identifies the row. */
+  /** The block's own title is what a person reads; a block with no title says so. The key is how
+   * the office finds the row, so it stays reachable behind a closed «المفتاح» toggle rather than
+   * printed under every block. */
   rowHeading(row: ContentBlockRow): string {
     const title = row.title?.trim();
     if (title) return title;
