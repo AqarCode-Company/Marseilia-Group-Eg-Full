@@ -116,19 +116,28 @@ import { LoadingState } from './loading.interceptor';
             </div>
           </div>
 
-          <nav
-            class="flex gap-1 overflow-x-auto border-t border-line px-2 py-1 lg:hidden"
-            aria-label="التنقل الرئيسي"
-          >
-            @for (item of visibleNav(); track item.path) {
-              <a
-                [routerLink]="item.path"
-                routerLinkActive="bg-brand-900 text-white"
-                class="whitespace-nowrap rounded-pill px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-100"
-                >{{ item.label }}</a
-              >
-            }
-          </nav>
+          <!-- On a phone the navigation scrolls sideways. The word at its edge is the sign of that:
+               a pill row that clips with nothing beside it reads as a short menu, not a scrollable one. -->
+          <div class="flex items-stretch border-t border-line lg:hidden">
+            <nav
+              class="flex flex-1 gap-1 overflow-x-auto px-2 py-1"
+              aria-label="التنقل الرئيسي"
+            >
+              @for (item of visibleNav(); track item.path) {
+                <a
+                  [routerLink]="item.path"
+                  routerLinkActive="bg-brand-900 text-white"
+                  class="whitespace-nowrap rounded-pill px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-100"
+                  >{{ item.label }}</a
+                >
+              }
+            </nav>
+            <span
+              class="shrink-0 self-center border-s border-line px-2 text-xs text-ink-500"
+              aria-hidden="true"
+              >اسحب ‹</span
+            >
+          </div>
         </header>
 
         <main id="main" class="min-w-0 flex-1 bg-ink-50 p-4 sm:p-6">

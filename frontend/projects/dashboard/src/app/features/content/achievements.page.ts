@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { ACHIEVEMENT_KIND_LABELS, AdminAchievement } from '@marseilia/models';
-import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent, verificationLabel } from '@marseilia/ui';
 import { formatDateTime, formatNumber } from '@marseilia/util';
 
 /**
@@ -37,7 +37,7 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
         </span>
       </div>
 
-      <div class="card overflow-x-auto">
+      <div class="card hidden overflow-x-auto lg:block">
         <table class="table-dense w-full">
           <thead class="bg-ink-50 text-ink-600">
             <tr>
@@ -87,7 +87,7 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
                       <span class="text-xs text-ink-500">{{ n(item.sortOrder) }}</span>
                     </div>
                   </td>
-                  <td class="max-w-72">
+                  <td class="max-w-64">
                     <a
                       class="block truncate text-sm font-medium text-ink-900 hover:underline"
                       [routerLink]="['/content/achievements', item.id, 'edit']"
@@ -108,7 +108,7 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
                     />
                   </td>
                   <td class="text-xs text-ink-600">{{ item.verificationStatus }}</td>
-                  <td class="max-w-56">
+                  <td class="max-w-40">
                     @if (item.sourceUrl) {
                       <a
                         class="block truncate text-xs text-brand-800 hover:underline"
@@ -131,7 +131,7 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
                       <span class="text-ink-500">بدون صورة</span>
                     }
                   </td>
-                  <td class="whitespace-nowrap text-xs text-ink-500">{{ when(item.updatedAtUtc) }}</td>
+                  <td class="text-xs text-ink-500">{{ when(item.updatedAtUtc) }}</td>
                   <td>
                     <button
                       type="button"
@@ -148,6 +148,73 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
           </tbody>
         </table>
       </div>
+
+      <!-- Below a laptop the table has nowhere to go: the columns that carry the action fall off the
+           edge, so the same rows are drawn as cards that keep every action on screen. -->
+      <ul class="space-y-2 lg:hidden">
+        @if (loading()) {
+          <li class="card p-4 text-center text-sm text-ink-500">بنجيب الإنجازات...</li>
+        } @else if (items().length === 0) {
+          <li class="card p-4 text-center text-sm text-ink-500">مفيش إنجازات لسه.</li>
+        } @else {
+          @for (item of items(); track item.id; let first = $first; let last = $last) {
+            <li class="card space-y-2 p-3">
+              <div class="flex items-start justify-between gap-2">
+                <a
+                  class="text-sm font-medium text-ink-900 hover:underline"
+                  [routerLink]="['/content/achievements', item.id, 'edit']"
+                  >{{ item.nameAr }}</a
+                >
+                <marseilia-status-badge
+                  [label]="item.isPublished ? 'منشور' : 'مسودة'"
+                  [tone]="item.isPublished ? 'success' : 'neutral'"
+                />
+              </div>
+              @if (item.locationLineAr) {
+                <p class="text-xs text-ink-500">{{ item.locationLineAr }}</p>
+              }
+              @if (item.projectNameAr) {
+                <p class="text-xs text-brand-800">مشروع: {{ item.projectNameAr }}</p>
+              }
+              <p class="text-xs text-ink-600">
+                {{ kindLabel(item.kind) }} · {{ statusLabel(item.verificationStatus) }} · الترتيب
+                {{ n(item.sortOrder) }}
+              </p>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  class="btn-secondary min-h-8 px-2 text-xs"
+                  [disabled]="first || busy() === item.id"
+                  (click)="move(item, true)"
+                  aria-label="لأعلى"
+                >
+                  ▲
+                </button>
+                <button
+                  type="button"
+                  class="btn-secondary min-h-8 px-2 text-xs"
+                  [disabled]="last || busy() === item.id"
+                  (click)="move(item, false)"
+                  aria-label="لأسفل"
+                >
+                  ▼
+                </button>
+                <button
+                  type="button"
+                  class="btn-secondary min-h-8 px-2 text-xs"
+                  [disabled]="busy() === item.id"
+                  (click)="toggle(item)"
+                >
+                  {{ item.isPublished ? 'اسحب من الموقع' : 'انشر' }}
+                </button>
+                <a class="btn-secondary min-h-8 px-2 text-xs" [routerLink]="['/content/achievements', item.id, 'edit']"
+                  >تعديل</a
+                >
+              </div>
+            </li>
+          }
+        }
+      </ul>
     </section>
   `,
 })
@@ -164,6 +231,7 @@ export class AchievementsPage {
   readonly n = (value: number) => formatNumber(value);
   readonly when = (value: string) => formatDateTime(value);
   readonly kindLabel = (kind: string) => ACHIEVEMENT_KIND_LABELS[kind] ?? kind;
+  readonly statusLabel = verificationLabel;
 
   constructor() {
     this.load();
