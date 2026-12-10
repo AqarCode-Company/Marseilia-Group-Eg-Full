@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { LanguageService } from './language.service';
-import { ENGLISH } from './i18n.en';
+import { ARABIC } from './i18n/ar';
+import { ENGLISH } from './i18n/en';
 
 /**
  * The site's UI wording. Every literal the templates carry in Arabic goes through `t()`, which
@@ -16,7 +17,7 @@ export class I18nService {
 
   /** The English wording of an Arabic literal, or the literal itself in Arabic. */
   t(source: string): string {
-    if (this.language.isArabic()) return source;
+    if (this.language.isArabic()) return ARABIC[source] ?? source;
     return ENGLISH[source] ?? source;
   }
 
