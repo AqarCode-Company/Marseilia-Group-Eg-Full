@@ -298,9 +298,9 @@ SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.Verifi
         (N'identity.groupLegalForm', N'identity', N'شركة مساهمة مصرية', N'string', 1, N'Confirmed',
          N'من تذييل الموقع الرسمي: مرسيليا للاستثمار العقاري تأسست كشركة مساهمة مصرية'),
         (N'identity.groupProjectsAr', N'identity', N'مرسيليا بيتش 5 (رأس الحكمة)، حياة مرسيليا (الإسكندرية)، جولدن يارد (العاصمة الإدارية)، كاسكاديا (١٢٤.٥ كم غرب الإسكندرية)', N'string', 0, N'Confirmed',
-         N'المشروعات الحالية المنشورة على صفحة المشروعات في الموقع الرسمي. داخلية مش منشورة، لأن flags.showProjects = false وعلاقة الفرع بالمشروعات لسه محتاجة تأكيد'),
+         N'المشروعات الحالية المنشورة على صفحة المشروعات في الموقع الرسمي. داخلية مش منشورة، لأن عرض المشروعات على الموقع مقفول، وعلاقة الفرع بالمشروعات لسه محتاجة تأكيد'),
         (N'identity.groupWebsiteLive', N'identity', N'https://marseilia.com/', N'url', 0, N'Confirmed',
-         N'الموقع الرسمي الحالي للمجموعة: تذييل © ٢٠٢٦، نفس الخط الساخن 19071 ونفس مقر رشدي. ده الموقع اللي identity.groupWebsite بيشاور عليه من ٢٠٢٦-١٢-٠٩ بعد قرار المالك إن الموقع القديم يتشال'),
+         N'الموقع الرسمي الحالي للمجموعة: تذييل © ٢٠٢٦، نفس الخط الساخن 19071 ونفس مقر رشدي. ده الموقع اللي خانة «الموقع الرسمي» بتشاور عليه من ٢٠٢٦-١٢-٠٩ بعد قرار المالك إن الموقع القديم يتشال'),
         (N'flags.branchListedOnGroupSite', N'flags', N'false', N'boolean', 0, N'Confirmed',
          N'صفحة «اتصل بنا» في الموقع الرسمي بترشح الإسكندرية ومصر الجديدة والشيخ زايد والتجمع وجدة بس، ومفيش فيها فرع المحلة الكبرى (مقروءة ٢٠٢٦-١٢-٠٩)')
        ) AS v (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
@@ -360,7 +360,7 @@ INSERT INTO dbo.SiteSettings (SettingKey, GroupName, ValueText, ValueType, IsPub
 SELECT v.SettingKey, v.GroupName, v.ValueText, v.ValueType, v.IsPublic, v.VerificationStatus, v.DescriptionAr, SYSUTCDATETIME()
   FROM (VALUES
         (N'identity.branchNameAr', N'identity', N'', N'string', 1, N'Confirmed',
-         N'اللقب الجغرافي للفرع. فاضي يعني العلامة تظهر باسم مرسيليا فقط، والعنوان الكامل في contact.addressFull')
+         N'اللقب الجغرافي للفرع. فاضي يعني العلامة تظهر باسم مرسيليا فقط، والعنوان الكامل في خانة «العنوان الكامل»')
        ) AS v (SettingKey, GroupName, ValueText, ValueType, IsPublic, VerificationStatus, DescriptionAr)
  WHERE NOT EXISTS (SELECT 1 FROM dbo.SiteSettings s WHERE s.SettingKey = v.SettingKey);
 
