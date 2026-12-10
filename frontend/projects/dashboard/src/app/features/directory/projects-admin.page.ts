@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminProjectsApiService, NamedOption, ProjectAdminRow } from '@marseilia/data-access';
-import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent, projectStatusLabel as projectStatusText, verificationLabel, verificationTone } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, SelectFieldComponent, StatusBadgeComponent, projectStatusLabel as projectStatusText, verificationLabel, verificationTone } from '@marseilia/ui';
 import { dateFormatHint, formatDateForDisplay, parseDateInput } from '../../core/date-field';
 
 interface Draft {
@@ -25,7 +25,7 @@ interface Draft {
 @Component({
   selector: 'marseilia-projects-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
+  imports: [SelectFieldComponent, FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header title="المشاريع" [description]="headerNote">
@@ -62,26 +62,20 @@ interface Draft {
               (ngModelChange)="newNameAr.set($event)"
               aria-label="اسم المشروع بالعربي"
             />
-            <select
-              class="field text-sm"
+            <marseilia-select
+              size="sm"
+              ariaLabel="حالة المشروع"
+              [options]="projectStatusOptions()"
               [ngModel]="newStatus()"
               (ngModelChange)="newStatus.set($event)"
-              aria-label="حالة المشروع"
-            >
-              @for (option of projectStatuses; track option) {
-                <option [value]="option">{{ projectStatusLabel(option) }}</option>
-              }
-            </select>
-            <select
-              class="field text-sm"
+            />
+            <marseilia-select
+              size="sm"
+              ariaLabel="حالة التحقق"
+              [options]="verificationOptions()"
               [ngModel]="newVerification()"
               (ngModelChange)="newVerification.set($event)"
-              aria-label="حالة التحقق"
-            >
-              @for (option of verificationStatuses; track option) {
-                <option [value]="option">{{ statusLabel(option) }}</option>
-              }
-            </select>
+            />
           </div>
           @if (createHint()) {
             <p class="text-xs text-warning-700">{{ createHint() }}</p>
@@ -215,26 +209,20 @@ interface Draft {
                     (ngModelChange)="setDraft(row, { deliveryDate: $event })"
                     [attr.aria-label]="'تاريخ التسليم لـ ' + row.nameAr"
                   />
-                  <select
-                    class="field text-sm"
+                  <marseilia-select
+                    size="sm"
+                    [ariaLabel]="'حالة ' + row.nameAr"
+                    [options]="projectStatusOptions()"
                     [ngModel]="draftOf(row).status"
                     (ngModelChange)="setDraft(row, { status: $event })"
-                    [attr.aria-label]="'حالة ' + row.nameAr"
-                  >
-                    @for (option of projectStatuses; track option) {
-                      <option [value]="option">{{ projectStatusLabel(option) }}</option>
-                    }
-                  </select>
-                  <select
-                    class="field text-sm sm:col-span-2"
+                  />
+                  <marseilia-select
+                    size="sm"
+                    [ariaLabel]="'حالة التحقق لـ ' + row.nameAr"
+                    [options]="verificationOptions()"
                     [ngModel]="draftOf(row).verificationStatus"
                     (ngModelChange)="setDraft(row, { verificationStatus: $event })"
-                    [attr.aria-label]="'حالة التحقق لـ ' + row.nameAr"
-                  >
-                    @for (option of verificationStatuses; track option) {
-                      <option [value]="option">{{ statusLabel(option) }}</option>
-                    }
-                  </select>
+                  />
                   <div class="flex flex-wrap items-center gap-2 sm:col-span-2">
                     @if (dateError(row)) {
                       <p class="text-xs text-warning-700">{{ dateError(row) }}</p>
@@ -280,6 +268,12 @@ export class ProjectsAdminPage {
   readonly newNameAr = signal('');
   readonly newStatus = signal('unverified');
   readonly newVerification = signal('Unverified');
+  readonly projectStatusOptions = computed(() =>
+    this.projectStatuses.map((code) => ({ value: code, label: projectStatusText(code) })),
+  );
+  readonly verificationOptions = computed(() =>
+    this.verificationStatuses.map((code) => ({ value: code, label: verificationLabel(code) })),
+  );
 
   readonly projectStatuses = ['planned', 'under_construction', 'ready', 'unverified'];
   readonly verificationStatuses = [

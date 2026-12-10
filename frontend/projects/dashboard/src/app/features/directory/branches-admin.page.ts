@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminBranchesApiService, BranchAdminRow } from '@marseilia/data-access';
-import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent, verificationLabel, verificationTone } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, SelectFieldComponent, StatusBadgeComponent, verificationLabel, verificationTone } from '@marseilia/ui';
 
 interface Draft {
   kind: string;
@@ -32,7 +32,7 @@ interface Draft {
 @Component({
   selector: 'marseilia-branches-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
+  imports: [SelectFieldComponent, FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header title="فروع المجموعة" [description]="headerNote">
@@ -69,25 +69,20 @@ interface Draft {
               (ngModelChange)="newNameAr.set($event)"
               aria-label="اسم الفرع بالعربي"
             />
-            <select
-              class="field text-sm"
+            <marseilia-select
+              size="sm"
+              ariaLabel="نوع الفرع"
+              [options]="kindOptions"
               [ngModel]="newKind()"
               (ngModelChange)="newKind.set($event)"
-              aria-label="نوع الفرع"
-            >
-              <option value="corporate">فرع تابع للمجموعة</option>
-              <option value="own_office">مكتب تابع</option>
-            </select>
-            <select
-              class="field text-sm"
+            />
+            <marseilia-select
+              size="sm"
+              ariaLabel="حالة التحقق"
+              [options]="statusOptions()"
               [ngModel]="newStatus()"
               (ngModelChange)="newStatus.set($event)"
-              aria-label="حالة التحقق"
-            >
-              @for (option of statuses; track option) {
-                <option [value]="option">{{ statusLabel(option) }}</option>
-              }
-            </select>
+            />
           </div>
           @if (createHint()) {
             <p class="text-xs text-warning-700">{{ createHint() }}</p>
@@ -246,16 +241,13 @@ interface Draft {
                     />
                   </div>
                   <div class="grid grid-cols-2 gap-2">
-                    <select
-                      class="field text-sm"
+                    <marseilia-select
+                      size="sm"
+                      [ariaLabel]="'حالة التحقق لـ ' + row.nameAr"
+                      [options]="statusOptions()"
                       [ngModel]="draftOf(row).verificationStatus"
                       (ngModelChange)="setDraft(row, { verificationStatus: $event })"
-                      [attr.aria-label]="'حالة التحقق لـ ' + row.nameAr"
-                    >
-                      @for (option of statuses; track option) {
-                        <option [value]="option">{{ statusLabel(option) }}</option>
-                      }
-                    </select>
+                    />
                     <input
                       class="field text-sm"
                       type="number"
@@ -306,6 +298,13 @@ export class BranchesAdminPage {
   readonly newNameAr = signal('');
   readonly newKind = signal('corporate');
   readonly newStatus = signal('Unverified');
+  readonly kindOptions = [
+    { value: 'corporate', label: 'فرع تابع للمجموعة' },
+    { value: 'own_office', label: 'مكتب تابع' },
+  ];
+  readonly statusOptions = computed(() =>
+    this.statuses.map((code) => ({ value: code, label: verificationLabel(code) })),
+  );
 
   readonly statuses = [
     'Confirmed',

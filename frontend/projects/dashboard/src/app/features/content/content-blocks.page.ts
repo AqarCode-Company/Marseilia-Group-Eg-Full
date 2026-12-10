@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ContentApiService, ContentBlockRow } from '@marseilia/data-access';
-import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent, verificationLabel, verificationTone } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, SelectFieldComponent, StatusBadgeComponent, verificationLabel, verificationTone } from '@marseilia/ui';
 
 interface Draft {
   title: string | null;
@@ -19,7 +19,7 @@ interface Draft {
 @Component({
   selector: 'marseilia-content-blocks',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
+  imports: [SelectFieldComponent, FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header title="محتوى الموقع" [description]="headerNote">
@@ -49,15 +49,13 @@ interface Draft {
               (ngModelChange)="setNew('key', $event)"
               aria-label="مفتاح البلوك"
             />
-            <select
-              class="field text-sm"
+            <marseilia-select
+              size="sm"
+              ariaLabel="اللغة"
+              [options]="localeOptions"
               [ngModel]="draftNew().locale"
               (ngModelChange)="setNew('locale', $event)"
-              aria-label="اللغة"
-            >
-              <option value="ar">عربي</option>
-              <option value="en">إنجليزي</option>
-            </select>
+            />
           </div>
           <input
             class="field text-sm"
@@ -75,16 +73,14 @@ interface Draft {
             aria-label="النص"
           ></textarea>
           <div class="flex flex-wrap items-center gap-2">
-            <select
-              class="field text-sm sm:w-40"
+            <marseilia-select
+              size="sm"
+              class="sm:w-40"
+              ariaLabel="حالة التحقق"
+              [options]="statusOptions()"
               [ngModel]="draftNew().verificationStatus"
               (ngModelChange)="setNew('verificationStatus', $event)"
-              aria-label="حالة التحقق"
-            >
-              @for (option of statuses; track option) {
-                <option [value]="option">{{ statusLabel(option) }}</option>
-              }
-            </select>
+            />
             <label class="flex items-center gap-2 text-sm text-ink-700">
               <input
                 type="checkbox"
@@ -161,16 +157,14 @@ interface Draft {
               </div>
 
               <div class="mt-2 flex flex-wrap items-center gap-2">
-                <select
-                  class="field text-sm sm:w-40"
+                <marseilia-select
+                  size="sm"
+                  class="sm:w-40"
+                  [ariaLabel]="'حالة التحقق لـ ' + row.key"
+                  [options]="statusOptions()"
                   [ngModel]="draftOf(row).verificationStatus"
                   (ngModelChange)="setDraft(row, { verificationStatus: $event })"
-                  [attr.aria-label]="'حالة التحقق لـ ' + row.key"
-                >
-                  @for (option of statuses; track option) {
-                    <option [value]="option">{{ statusLabel(option) }}</option>
-                  }
-                </select>
+                />
                 <label class="flex items-center gap-2 text-sm text-ink-700">
                   <input
                     type="checkbox"
@@ -225,6 +219,13 @@ export class ContentBlocksPage {
 
   /** The wording and the tone both come from the shared status vocabulary, not from this page. */
   readonly statusLabel = verificationLabel;
+  readonly localeOptions = [
+    { value: 'ar', label: 'عربي' },
+    { value: 'en', label: 'إنجليزي' },
+  ];
+  readonly statusOptions = computed(() =>
+    this.statuses.map((code) => ({ value: code, label: verificationLabel(code) })),
+  );
   readonly tone = verificationTone;
 
   readonly headerNote =

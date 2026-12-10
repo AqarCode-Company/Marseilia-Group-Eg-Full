@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent, verificationLabel, verificationTone } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, SelectFieldComponent, StatusBadgeComponent, verificationLabel, verificationTone } from '@marseilia/ui';
 import { SettingsApiService, SettingRow, SettingUpdate } from '@marseilia/data-access';
 import { formatNumber } from '@marseilia/util';
 
@@ -16,7 +16,7 @@ import { formatNumber } from '@marseilia/util';
 @Component({
   selector: 'marseilia-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
+  imports: [SelectFieldComponent, FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header title="الإعدادات" [description]="headerNote">
@@ -102,16 +102,13 @@ import { formatNumber } from '@marseilia/util';
                     [attr.aria-label]="row.key"
                   />
                 }
-                <select
-                  class="field text-sm"
+                <marseilia-select
+                  size="sm"
+                  [ariaLabel]="'حالة التحقق لـ ' + row.key"
+                  [options]="statusOptions()"
                   [ngModel]="statusOf(row)"
                   (ngModelChange)="setStatus(row.key, $event)"
-                  [attr.aria-label]="'حالة التحقق لـ ' + row.key"
-                >
-                  @for (option of statuses; track option) {
-                    <option [value]="option">{{ statusLabel(option) }}</option>
-                  }
-                </select>
+                />
               </div>
               @if (isDirty(row)) {
                 <p class="mt-1 text-xs text-warning-700">فيه تعديل مش محفوظ على السطر ده.</p>
@@ -126,6 +123,9 @@ import { formatNumber } from '@marseilia/util';
 export class SettingsPage {
   /** The screen's one line of explanation. Long Arabic copy reads better as a field than an attribute. */
   readonly statusLabel = verificationLabel;
+  readonly statusOptions = computed(() =>
+    this.statuses.map((code) => ({ value: code, label: verificationLabel(code) })),
+  );
   readonly tone = verificationTone;
 
   readonly headerNote =

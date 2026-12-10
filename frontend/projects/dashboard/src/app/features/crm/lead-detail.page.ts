@@ -13,7 +13,7 @@ import { AdminApiService } from '@marseilia/data-access';
 import { DateTimeFieldComponent } from '../../shared/date-time-field.component';
 import { AdminPropertyListItem, AgentOption, LeadDetail, STAGE_LABELS } from '@marseilia/models';
 import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from '@marseilia/util';
-import { NoticeComponent } from '@marseilia/ui';
+import { NoticeComponent, SelectFieldComponent } from '@marseilia/ui';
 
 /**
  * One lead, and every write the office does on it: log a call or a note, move the stage,
@@ -27,7 +27,7 @@ import { NoticeComponent } from '@marseilia/ui';
 @Component({
   selector: 'marseilia-lead-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, DateTimeFieldComponent, NoticeComponent],
+  imports: [SelectFieldComponent, ReactiveFormsModule, RouterLink, DateTimeFieldComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       @if (error()) {
@@ -130,15 +130,12 @@ import { NoticeComponent } from '@marseilia/ui';
                 (ngSubmit)="logActivity()"
                 novalidate
               >
-                <div>
-                  <label class="label" for="activityKind">النوع</label>
-                  <select id="activityKind" class="field" formControlName="kind">
-                    <option value="call">مكالمة</option>
-                    <option value="whatsapp">واتساب</option>
-                    <option value="meeting">مقابلة</option>
-                    <option value="note">ملاحظة</option>
-                  </select>
-                </div>
+                <marseilia-select
+                  id="activityKind"
+                  label="النوع"
+                  formControlName="kind"
+                  [options]="activityKindOptions"
+                />
                 <div>
                   <label class="label" for="activityBody">التفاصيل</label>
                   <input
@@ -168,26 +165,20 @@ import { NoticeComponent } from '@marseilia/ui';
                 (ngSubmit)="changeStage()"
                 novalidate
               >
-                <div>
-                  <label class="label" for="stageSelect">المرحلة الجديدة</label>
-                  <select id="stageSelect" class="field" formControlName="stage">
-                    @for (option of stageOptions; track option) {
-                      <option [value]="option">{{ stageLabel(option) }}</option>
-                    }
-                  </select>
-                </div>
+                <marseilia-select
+                  id="stageSelect"
+                  label="المرحلة الجديدة"
+                  formControlName="stage"
+                  [options]="stageSelectOptions()"
+                />
                 @if (stageForm.controls.stage.value === 'lost') {
-                  <div>
-                    <label class="label" for="lostReason"
-                      >سبب الإغلاق <span class="text-danger-700">مطلوب</span></label
-                    >
-                    <select id="lostReason" class="field" formControlName="lostReason">
-                      <option value="">اختر السبب</option>
-                      @for (reason of lostReasons; track reason.code) {
-                        <option [value]="reason.code">{{ reason.label }}</option>
-                      }
-                    </select>
-                  </div>
+                  <marseilia-select
+                    id="lostReason"
+                    label="سبب الإغلاق"
+                    formControlName="lostReason"
+                    emptyLabel="اختر السبب"
+                    [options]="lostReasonOptions()"
+                  />
                 }
                 <div class="sm:col-span-2">
                   <label class="label" for="stageNote">ملاحظة</label>
@@ -384,6 +375,18 @@ export class LeadDetailPage implements OnInit {
   readonly busy = signal(false);
 
   readonly stageOptions = Object.keys(STAGE_LABELS) as (keyof typeof STAGE_LABELS)[];
+  readonly stageSelectOptions = computed(() =>
+    this.stageOptions.map((code) => ({ value: code, label: this.stageLabel(code) })),
+  );
+  readonly activityKindOptions = [
+    { value: 'call', label: 'مكالمة' },
+    { value: 'whatsapp', label: 'واتساب' },
+    { value: 'meeting', label: 'مقابلة' },
+    { value: 'note', label: 'ملاحظة' },
+  ];
+  readonly lostReasonOptions = computed(() =>
+    this.lostReasons.map((reason) => ({ value: reason.code, label: reason.label })),
+  );
 
   readonly lostReasons = [
     { code: 'price_too_high', label: 'السعر عالي' },
