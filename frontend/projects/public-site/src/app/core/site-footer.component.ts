@@ -1,94 +1,15 @@
-
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService, SiteBootstrapStore } from '@marseilia/content';
 import { formatEgyptianPhone } from '@marseilia/util';
 import { BrandMarkComponent } from './brand-mark.component';
+import { NewsletterBannerComponent } from './newsletter-banner.component';
 
 @Component({
   selector: 'marseilia-site-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, BrandMarkComponent],
-  template: `
-    <footer class="mt-16 border-t border-ink-200 bg-brand-solid text-white/85">
-      <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="space-y-3">
-          <div class="flex items-center gap-2.5">
-            <!-- The same mark as the header, through the same component: one file, one size rule. -->
-            <app-brand-mark />
-            <span class="font-display text-lg font-bold text-white">{{ i18n.t('مرسيليا') }}</span>
-          </div>
-          @if (relation()) {
-            <p class="text-sm text-white/75">{{ relation() }}</p>
-          }
-          @if (services()) {
-            <p class="text-xs leading-relaxed text-white/65">{{ services() }}</p>
-          }
-        </div>
-
-        <nav [attr.aria-label]="i18n.t('روابط الموقع')" class="space-y-2 text-sm">
-          <p class="font-semibold text-white">{{ i18n.t('صفحات الموقع') }}</p>
-          <a routerLink="/properties" class="block text-white/75 hover:text-accent-300">{{ i18n.t('العقارات') }}</a>
-          <a routerLink="/projects" class="block text-white/75 hover:text-accent-300">{{ i18n.t('المشروعات') }}</a>
-          <a routerLink="/services" class="block text-white/75 hover:text-accent-300">{{ i18n.t('خدماتنا') }}</a>
-          <a routerLink="/sell-or-rent" class="block text-white/75 hover:text-accent-300">{{ i18n.t('اعرض عقارك') }}</a>
-          <a routerLink="/about" class="block text-white/75 hover:text-accent-300">{{ i18n.t('عن مرسيليا') }}</a>
-        </nav>
-
-        <div class="space-y-2 text-sm">
-          <p class="font-semibold text-white">{{ i18n.t('تواصل') }}</p>
-          @if (hotline()) {
-            <a [href]="'tel:' + hotline()" class="block text-white/75 hover:text-accent-300">
-              {{ i18n.t('الخط الساخن') }} <bdi class="numeric">{{ hotline() }}</bdi>
-            </a>
-          }
-          @for (number of mobiles(); track number) {
-            <a [href]="'tel:' + number" class="block text-white/75 hover:text-accent-300">
-              <bdi class="numeric">{{ format(number) }}</bdi>
-            </a>
-          }
-          @if (landline()) {
-            <a [href]="'tel:' + landline()" class="block text-white/75 hover:text-accent-300">
-              <bdi class="numeric">{{ landline() }}</bdi>
-            </a>
-          }
-          @if (email()) {
-            <a [href]="'mailto:' + email()" class="block text-white/75 hover:text-accent-300">
-              <bdi>{{ email() }}</bdi>
-            </a>
-          }
-          @if (addressFull()) {
-            <p class="text-white/65">{{ addressFull() }}</p>
-          }
-          @if (hours()) {
-            <p class="text-white/65">{{ hours() }}</p>
-          }
-        </div>
-
-        <div class="space-y-2 text-sm">
-          <p class="font-semibold text-white">{{ i18n.t('قانوني') }}</p>
-          <a routerLink="/privacy" class="block text-white/75 hover:text-accent-300">{{ i18n.t('سياسة الخصوصية') }}</a>
-          <a routerLink="/terms" class="block text-white/75 hover:text-accent-300">{{ i18n.t('الشروط والأحكام') }}</a>
-          @if (groupWebsite()) {
-            <a [href]="groupWebsite()" target="_blank" rel="noopener" class="block text-accent-300 hover:text-accent-200">
-              <bdi>{{ groupWebsiteLabel() }}</bdi>
-            </a>
-          }
-        </div>
-      </div>
-
-      <div class="border-t border-white/10">
-        <div class="container-page flex flex-wrap items-center justify-between gap-2 py-4 text-xs text-white/55">
-          <p>© {{ year }} {{ siteName() }}</p>
-          @if (groupWebsite()) {
-            <a [href]="groupWebsite()" target="_blank" rel="noopener" class="hover:text-accent-300">
-              <bdi>{{ groupWebsiteLabel() }}</bdi>
-            </a>
-          }
-        </div>
-      </div>
-    </footer>
-  `,
+  imports: [RouterLink, BrandMarkComponent, NewsletterBannerComponent],
+  templateUrl: './site-footer.component.html',
 })
 export class SiteFooterComponent {
   private readonly store = inject(SiteBootstrapStore);

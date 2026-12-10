@@ -1,0 +1,58 @@
+<section class="container-page section-tight">
+  <div class="grid grid-gap sm:grid-cols-2 lg:grid-cols-3">
+    <article class="card card-hover space-y-2 p-6">
+      <p class="eyebrow">{{ i18n.t('المكتب') }}</p>
+      @if (addressFull()) {
+        <p class="text-sm font-semibold leading-relaxed text-ink-900">{{ addressFull() }}</p>
+      }
+      @if (hours()) {
+        <p class="text-sm text-ink-600">{{ hours() }}</p>
+      }
+      @if (plusCode()) {
+        <p class="text-xs text-ink-500">{{ i18n.t('بلس كود') }} <bdi class="numeric">{{ plusCode() }}</bdi></p>
+      }
+      <a routerLink="/contact" class="inline-block pt-1 text-sm font-semibold text-accent-700 hover:underline"
+        >{{ i18n.t('العنوان وإزاي توصل') }}</a
+      >
+    </article>
+
+    <article class="card card-hover space-y-2 p-6">
+      <p class="eyebrow">{{ i18n.t('تواصل مباشر') }}</p>
+      @if (hotline()) {
+        <a [href]="'tel:' + hotline()" class="block font-display text-2xl font-bold text-ink-900">
+          <bdi class="numeric">{{ hotline() }}</bdi>
+          <span class="text-sm font-medium text-ink-500">{{ i18n.t('الخط الساخن') }}</span>
+        </a>
+      }
+      @if (phone()) {
+        <a [href]="'tel:' + phone()" class="block text-sm text-ink-700 hover:text-accent-700">
+          {{ i18n.t('موبايل') }} <bdi class="numeric">{{ phoneLabel() }}</bdi>
+        </a>
+      }
+      @if (landline()) {
+        <a [href]="'tel:' + landline()" class="block text-sm text-ink-700 hover:text-accent-700">
+          {{ i18n.t('أرضي') }} <bdi class="numeric">{{ landline() }}</bdi>
+        </a>
+      }
+      <div class="pt-2">
+        <marseilia-whatsapp-button [phone]="whatsapp()" message="السلام عليكم، مهتم بعقار من الموقع." [label]="i18n.t('واتساب')" />
+      </div>
+    </article>
+
+    <article class="card card-hover space-y-2 p-6 sm:col-span-2 lg:col-span-1">
+      <p class="eyebrow">{{ i18n.t('نشاط المكتب') }}</p>
+      <p class="text-sm text-ink-600">{{ i18n.t('بيع وتأجير ووساطة عقارية.') }}</p>
+      @if (linkedProject()) {
+        <div class="space-y-1 border-t border-ink-200 pt-2">
+          <p class="text-xs text-ink-500">{{ i18n.t('المشروع المرتبط') }}</p>
+          <p class="font-display text-lg font-bold text-ink-900">{{ linkedProject() }}</p>
+        </div>
+      }
+      @if (groupWebsite()) {
+        <a [href]="groupWebsite()" target="_blank" rel="noopener" class="inline-block pt-1 text-sm font-semibold text-accent-700 hover:underline"
+          >{{ i18n.t('موقع مرسيليا جروب') }}</a
+        >
+      }
+    </article>
+  </div>
+</section>

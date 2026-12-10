@@ -1,0 +1,98 @@
+<section class="relative isolate overflow-hidden bg-brand-950 py-16 text-white sm:py-24">
+  <img
+    src="/img/projects/beach5-03-1402.webp"
+    alt=""
+    loading="lazy"
+    decoding="async"
+    class="absolute inset-0 -z-10 h-full w-full object-cover opacity-20"
+  />
+  <div class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-900/90 via-brand-950/80 to-brand-900/95"></div>
+
+  <div class="container-page grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+    <div class="space-y-6 lg:col-span-6">
+      <h2 class="font-display text-3xl font-bold text-white sm:text-5xl">
+        {{ i18n.t('تواصل') }}
+        <span class="text-gold-outline">{{ i18n.t('معنا') }}</span>
+      </h2>
+      <p class="text-sm text-white/75">{{ i18n.t('فريق الفرع بيرد على أسئلتك عن أي عقار، من أول سؤال لحد المعاينة.') }}</p>
+
+      @if (contactSent()) {
+        <div class="rounded-2xl border border-accent-500/40 bg-accent-500/10 p-6 text-sm text-accent-200">
+          {{ i18n.t('تم استلام رسالتك بنجاح، سيتواصل معك فريق مرسيليا قريباً.') }}
+        </div>
+      } @else {
+        <form class="space-y-4" (submit)="submitQuickContact($event)">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <input
+              type="text"
+              class="field-dark"
+              [placeholder]="i18n.t('الاسم الأول')"
+              [value]="firstName()"
+              (input)="firstName.set($any($event.target).value)"
+              required
+            />
+            <input
+              type="text"
+              class="field-dark"
+              [placeholder]="i18n.t('الاسم الأخير')"
+              [value]="lastName()"
+              (input)="lastName.set($any($event.target).value)"
+            />
+          </div>
+          <input
+            type="tel"
+            class="field-dark"
+            [placeholder]="i18n.t('رقم الموبايل')"
+            [value]="contactPhone()"
+            (input)="contactPhone.set($any($event.target).value)"
+            required
+          />
+          <input
+            type="email"
+            class="field-dark"
+            [placeholder]="i18n.t('البريد الإلكتروني')"
+            [value]="contactEmail()"
+            (input)="contactEmail.set($any($event.target).value)"
+          />
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+            <div class="flex flex-wrap gap-2">
+              @if (hotline()) {
+                <a [href]="'tel:' + hotline()" class="btn rounded-full border border-white/20 bg-white/5 px-5 text-white hover:bg-white/10">
+                  {{ i18n.t('الخط الساخن') }} <bdi class="numeric">{{ hotline() }}</bdi>
+                </a>
+              }
+              <a routerLink="/contact" class="btn rounded-full border border-white/20 bg-white/5 px-5 text-white hover:bg-white/10">
+                {{ i18n.t('صفحة التواصل') }}
+              </a>
+            </div>
+            <button type="submit" class="btn-accent rounded-full px-8" [disabled]="contactSubmitting()">
+              {{ contactSubmitting() ? i18n.t('جاري الإرسال...') : i18n.t('إرسال') }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+
+    <div class="lg:col-span-6">
+      <div class="relative overflow-hidden rounded-3xl border border-white/15 bg-brand-950 shadow-2xl">
+        @if (contactVideo() && !reduceMotion()) {
+          <video
+            class="aspect-[4/3] w-full object-cover"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            [poster]="contactPoster()"
+            aria-hidden="true"
+            tabindex="-1"
+          >
+            <source [src]="contactVideo()!" type="video/mp4" />
+          </video>
+        } @else {
+          <img [src]="contactPoster()" alt="" class="aspect-[4/3] w-full object-cover" />
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,81 @@
+<section class="bg-brand-900 py-16 text-white sm:py-24">
+  <div class="container-page">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <h2 class="font-display text-3xl font-bold text-white sm:text-4xl">
+        {{ i18n.t('نعبّر عن') }}
+        <span class="text-gold-outline">{{ i18n.t('نجاح') }}</span>
+        {{ i18n.t('مشروعاتنا') }}
+      </h2>
+      <a routerLink="/projects" class="text-sm font-semibold text-accent-400 transition hover:text-accent-300 hover:underline">
+        {{ i18n.t('عرض المشروعات الحالية') }}
+      </a>
+    </div>
+
+    <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-brand-950 shadow-2xl">
+      <img
+        [src]="activeProject().image"
+        [attr.alt]="i18n.t(activeProject().name)"
+        class="h-[460px] w-full object-cover sm:h-[540px]"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/45 to-brand-950/30"></div>
+
+      <div class="absolute inset-0 flex items-center justify-center p-6 sm:p-10">
+        <div class="w-full max-w-md rounded-3xl border border-white/15 bg-brand-950/75 p-7 text-center shadow-2xl backdrop-blur-md sm:p-9">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">{{ i18n.t(activeProject().region) }}</p>
+          <div class="mx-auto my-3 h-px w-10 bg-accent-500/60"></div>
+          <h3 class="font-display text-2xl font-bold text-white sm:text-3xl">{{ i18n.t(activeProject().name) }}</h3>
+
+          <div class="mt-5 flex flex-wrap justify-center gap-2">
+            @for (amenity of activeProject().amenities; track amenity) {
+              <span class="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-xs text-white/85">
+                {{ i18n.t(amenity) }}
+              </span>
+            }
+          </div>
+
+          <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <a [routerLink]="activeProject().route" class="btn-accent rounded-full px-6">
+              {{ i18n.t('عرض المشروع') }}
+            </a>
+            <a routerLink="/contact" class="btn rounded-full border border-white/25 bg-white/5 px-6 text-white hover:bg-white/15">
+              {{ i18n.t('اطلب اتصال') }}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="absolute start-4 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-brand-950/70 text-white backdrop-blur-md transition hover:border-accent-500 hover:text-accent-400"
+        [attr.aria-label]="i18n.t('السابق')"
+        (click)="prevProject()"
+      >
+        <svg viewBox="0 0 24 24" class="size-5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="absolute end-4 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-brand-950/70 text-white backdrop-blur-md transition hover:border-accent-500 hover:text-accent-400"
+        [attr.aria-label]="i18n.t('التالي')"
+        (click)="nextProject()"
+      >
+        <svg viewBox="0 0 24 24" class="size-5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <div class="absolute inset-x-0 bottom-4 flex justify-center gap-2">
+        @for (slide of featuredProjects; track slide.name; let idx = $index) {
+          <button
+            type="button"
+            class="h-2 rounded-full transition-all"
+            [class]="projectIndex() === idx ? 'w-7 bg-accent-500' : 'w-2 bg-white/40 hover:bg-white/70'"
+            [attr.aria-label]="i18n.t(slide.name)"
+            (click)="projectIndex.set(idx)"
+          ></button>
+        }
+      </div>
+    </div>
+  </div>
+</section>

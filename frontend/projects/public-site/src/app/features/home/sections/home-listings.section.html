@@ -1,0 +1,40 @@
+<section class="container-page pb-16 sm:pb-24">
+  <div class="mb-6 flex items-end justify-between gap-4">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink-900">{{ i18n.t('أحدث العقارات') }}</h2>
+      <p class="text-sm text-ink-600">{{ i18n.t('آخر ما نزل على الموقع.') }}</p>
+    </div>
+    <a routerLink="/properties" class="text-sm font-semibold text-accent-700 hover:underline">{{ i18n.t('كل العقارات') }}</a>
+  </div>
+
+  @if (listings() === undefined) {
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      @for (i of [1, 2, 3]; track i) {
+        <marseilia-skeleton height="18rem" />
+      }
+    </div>
+  } @else if (listings()?.items?.length) {
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      @for (item of listings()!.items; track item.id) {
+        <marseilia-property-card [property]="item" />
+      }
+    </div>
+  } @else {
+    <div class="card overflow-hidden">
+      <div class="brand-pattern-light flex flex-col items-center gap-3 px-6 py-14 text-center">
+        <p class="font-display text-xl font-bold text-brand-800">{{ i18n.t('القائمة بتتحدث كل أسبوع') }}</p>
+        <p class="max-w-prose text-sm text-ink-700">
+          {{ i18n.t('مفيش عقارات منشورة على الموقع في اللحظة دي. سيب طلبك بالتفاصيل اللي بتدور عليها، وهنكلمك أول ما ينزل المناسب بدل ما تلف على إعلانات قديمة.') }}
+        </p>
+        <div class="mt-2 flex flex-wrap justify-center gap-3">
+          <a routerLink="/request-property" class="btn-primary rounded-full px-6">{{ i18n.t('اطلب عقار') }}</a>
+          @if (phone()) {
+            <a [href]="'tel:' + phone()" class="btn-secondary rounded-full px-6">
+              <bdi class="numeric">{{ phoneLabel() }}</bdi>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</section>
