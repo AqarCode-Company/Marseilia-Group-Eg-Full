@@ -1,32 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
+import { SettingRow, SettingUpdate } from '@marseilia/models';
 import { API_BASE_URL } from './api-base-url.token';
 import { mapHttpError } from './api-error.mapper';
-
-/**
- * The shape the API actually returns: GET/PUT /admin/settings answer with
- * `SettingResponse(Key, GroupName, Value, ValueType, IsPublic, VerificationStatus, DescriptionAr)`.
- * The field names here used to be `settingKey`/`valueText`, which never matched, so the
- * settings screen rendered empty rows and saved nothing.
- */
-export interface SettingRow {
-  key: string;
-  groupName: string;
-  value: string | null;
-  valueType: string;
-  isPublic: boolean;
-  verificationStatus: string;
-  descriptionAr: string | null;
-  locale: string;
-}
-
-export interface SettingUpdate {
-  key: string;
-  locale?: string;
-  value: string | null;
-  verificationStatus: string;
-}
 
 @Injectable({ providedIn: 'root' })
 export class SettingsApiService {

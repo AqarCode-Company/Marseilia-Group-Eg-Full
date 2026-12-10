@@ -1,58 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
+import { BranchAdminCreate, BranchAdminRow, BranchAdminUpdate } from '@marseilia/models';
 import { API_BASE_URL } from './api-base-url.token';
 import { mapHttpError } from './api-error.mapper';
-
-/**
- * One office as /api/v1/admin/branches answers it: the public fields plus the two things only the
- * dashboard shows, where the row came from and when it was last checked. The slug is the public
- * address and is chosen once, so it never appears in the update payload.
- */
-export interface BranchAdminRow {
-  id: number;
-  slug: string;
-  kind: string;
-  nameAr: string;
-  nameEn: string | null;
-  addressAr: string | null;
-  addressEn: string | null;
-  phone: string | null;
-  phoneAlt: string | null;
-  phoneAlt2: string | null;
-  fax: string | null;
-  mobile: string | null;
-  latitude: number | null;
-  longitude: number | null;
-  sourceUrl: string | null;
-  lastVerifiedAtUtc: string | null;
-  verificationStatus: string;
-  isPublished: boolean;
-  sortOrder: number;
-}
-
-export interface BranchAdminCreate {
-  slug: string;
-  kind: string;
-  nameAr: string;
-  nameEn: string | null;
-  addressAr: string | null;
-  addressEn: string | null;
-  phone: string | null;
-  phoneAlt: string | null;
-  phoneAlt2: string | null;
-  fax: string | null;
-  mobile: string | null;
-  latitude: number | null;
-  longitude: number | null;
-  sourceUrl: string | null;
-  verificationStatus: string;
-  sortOrder: number;
-}
-
-export interface BranchAdminUpdate extends Omit<BranchAdminCreate, 'slug'> {
-  id: number;
-}
 
 @Injectable({ providedIn: 'root' })
 export class AdminBranchesApiService {

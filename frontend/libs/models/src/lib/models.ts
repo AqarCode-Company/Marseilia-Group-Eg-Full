@@ -7,3 +7,7 @@ export * from './api-error';
 export * from './admin';
 export * from './news';
 export * from './achievement';
+export * from './branch';
+export * from './admin-project';
+export * from './content-block';
+export * from './setting';

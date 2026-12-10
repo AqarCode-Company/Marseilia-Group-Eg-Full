@@ -14,3 +14,20 @@ export * from './content-api.service';
 export * from './branches-api.service';
 export * from './admin-branches-api.service';
 export * from './admin-projects-api.service';
+
+export type {
+  BranchAdminCreate,
+  BranchAdminRow,
+  BranchAdminUpdate,
+  BranchRow,
+  ContentBlockCreate,
+  ContentBlockRow,
+  ContentBlockUpdate,
+  NamedOption,
+  ProjectAdminCreate,
+  ProjectAdminRow,
+  ProjectAdminUpdate,
+  ProjectOptions,
+  SettingRow,
+  SettingUpdate,
+} from '@marseilia/models';
