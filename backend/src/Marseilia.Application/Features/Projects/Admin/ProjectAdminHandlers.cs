@@ -111,6 +111,7 @@ public sealed class CreateProjectHandler(
             NameAr = request.NameAr.Trim(),
             NameEn = Blank(request.NameEn),
             DescriptionAr = Blank(request.DescriptionAr),
+            DescriptionEn = Blank(request.DescriptionEn),
             LocationId = request.LocationId,
             DeveloperId = request.DeveloperId,
             DeliveryDate = request.DeliveryDate,
@@ -180,6 +181,7 @@ public sealed class UpdateProjectHandler(
         row.NameAr = request.NameAr.Trim();
         row.NameEn = CreateProjectHandler.Blank(request.NameEn);
         row.DescriptionAr = CreateProjectHandler.Blank(request.DescriptionAr);
+        row.DescriptionEn = CreateProjectHandler.Blank(request.DescriptionEn);
         row.LocationId = request.LocationId;
         row.DeveloperId = request.DeveloperId;
         row.DeliveryDate = request.DeliveryDate;

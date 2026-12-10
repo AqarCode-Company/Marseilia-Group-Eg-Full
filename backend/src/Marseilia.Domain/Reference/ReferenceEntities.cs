@@ -113,6 +113,9 @@ public sealed class Project : Entity<int>, IAuditableEntity, ISoftDeletable, IHa
 
     public string? DescriptionAr { get; set; }
 
+    /// <summary>The English description, written from the project's own English page.</summary>
+    public string? DescriptionEn { get; set; }
+
     public DateOnly? DeliveryDate { get; set; }
 
     public ProjectStatus Status { get; set; } = ProjectStatus.Unverified;

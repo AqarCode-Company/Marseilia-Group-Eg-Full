@@ -31,6 +31,7 @@ public sealed class GetProjectBySlugHandler(IProjectRepository projects)
             row.NameAr,
             row.NameEn,
             row.DescriptionAr,
+            row.DescriptionEn,
             row.LocationNameAr,
             row.LocationNameEn,
             row.DeveloperNameAr,

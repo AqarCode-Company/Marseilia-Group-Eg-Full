@@ -8,6 +8,7 @@ interface Draft {
   nameAr: string;
   nameEn: string;
   descriptionAr: string;
+  descriptionEn: string;
   locationId: string;
   developerId: string;
   deliveryDate: string;
@@ -176,6 +177,14 @@ interface Draft {
                     (ngModelChange)="setDraft(row, { descriptionAr: $event })"
                     [attr.aria-label]="'وصف ' + row.nameAr"
                   ></textarea>
+                  <textarea
+                    class="field text-sm sm:col-span-2"
+                    rows="2"
+                    placeholder="وصف المشروع بالإنجليزي"
+                    [ngModel]="draftOf(row).descriptionEn"
+                    (ngModelChange)="setDraft(row, { descriptionEn: $event })"
+                    [attr.aria-label]="'الوصف الإنجليزي لـ ' + row.nameAr"
+                  ></textarea>
                   <select
                     class="field text-sm"
                     [ngModel]="draftOf(row).locationId"
@@ -336,6 +345,7 @@ export class ProjectsAdminPage {
       nameAr: row.nameAr,
       nameEn: row.nameEn ?? '',
       descriptionAr: row.descriptionAr ?? '',
+      descriptionEn: row.descriptionEn ?? '',
       locationId: row.locationId === null ? '' : String(row.locationId),
       developerId: row.developerId === null ? '' : String(row.developerId),
       deliveryDate: formatDateForDisplay(row.deliveryDate),
@@ -364,6 +374,7 @@ export class ProjectsAdminPage {
         nameAr: this.newNameAr().trim(),
         nameEn: null,
         descriptionAr: null,
+        descriptionEn: null,
         locationId: null,
         developerId: null,
         deliveryDate: null,
@@ -398,6 +409,7 @@ export class ProjectsAdminPage {
         nameAr: draft.nameAr,
         nameEn: this.blank(draft.nameEn),
         descriptionAr: this.blank(draft.descriptionAr),
+        descriptionEn: this.blank(draft.descriptionEn),
         locationId: draft.locationId ? Number(draft.locationId) : null,
         developerId: draft.developerId ? Number(draft.developerId) : null,
         deliveryDate: draft.deliveryDate.trim() ? parseDateInput(draft.deliveryDate) : null,

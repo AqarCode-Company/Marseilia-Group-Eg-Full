@@ -22,6 +22,7 @@ export interface ProjectAdminRow {
   nameAr: string;
   nameEn: string | null;
   descriptionAr: string | null;
+  descriptionEn: string | null;
   locationId: number | null;
   locationNameAr: string | null;
   locationNameEn: string | null;
@@ -39,6 +40,7 @@ export interface ProjectAdminCreate {
   nameAr: string;
   nameEn: string | null;
   descriptionAr: string | null;
+  descriptionEn: string | null;
   locationId: number | null;
   developerId: number | null;
   deliveryDate: string | null;

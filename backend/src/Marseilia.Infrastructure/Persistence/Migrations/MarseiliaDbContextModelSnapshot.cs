@@ -2065,6 +2065,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                     b.Property<string>("DescriptionAr")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DescriptionEn")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("DeveloperId")
                         .HasColumnType("int");
 

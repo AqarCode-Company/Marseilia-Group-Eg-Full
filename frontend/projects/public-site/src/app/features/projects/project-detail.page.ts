@@ -40,10 +40,10 @@ import { SeoService } from '../../shared/seo.service';
               </div>
             </header>
 
-            @if (p.descriptionAr) {
+            @if (description()) {
               <section class="card space-y-3 p-6">
                 <h2 class="font-display text-lg font-bold text-ink-900">{{ i18n.t('عن المشروع') }}</h2>
-                <p class="whitespace-pre-line text-ink-700">{{ p.descriptionAr }}</p>
+                <p class="whitespace-pre-line text-ink-700">{{ description() }}</p>
               </section>
             } @else {
               <section class="card space-y-3 p-6">
@@ -133,6 +133,13 @@ export class ProjectDetailPage {
     return (this.language.isArabic() ? p.developerNameAr : (p.developerNameEn ?? p.developerNameAr)) ?? '';
   });
 
+  /** The page's own language decides: Arabic never falls back to English, English falls back to Arabic. */
+  readonly description = computed(() => {
+    const p = this.project();
+    if (!p) return '';
+    return (this.language.isArabic() ? p.descriptionAr : (p.descriptionEn ?? p.descriptionAr)) ?? '';
+  });
+
   readonly statusLabel = computed(() => projectStatusLabel(this.project()?.status, this.i18n.t.bind(this.i18n)));
 
   /** Month and year only, formatted by hand so the server and the browser cannot disagree. */
@@ -165,7 +172,10 @@ export class ProjectDetailPage {
           this.seo.set({
             title: this.language.isArabic() ? project.nameAr : (project.nameEn ?? project.nameAr),
             description:
-              project.descriptionAr?.slice(0, 155) ??
+              (this.language.isArabic()
+                ? project.descriptionAr
+                : (project.descriptionEn ?? project.descriptionAr)
+              )?.slice(0, 155) ??
               `${project.nameAr}${project.locationNameAr ? ' - ' + project.locationNameAr : ''}`,
             canonicalPath: `/projects/${project.slug}`,
           });

@@ -67,7 +67,7 @@ public sealed class ProjectAdminHandlerTests
 
     private static CreateProjectRequest Request(
         string slug = "grand-view", string? status = "ready", string? verification = "Probable", int? locationId = 1) =>
-        new(slug, "جراند فيو", "Grand View", "مشروع سكني", locationId, 5,
+        new(slug, "جراند فيو", "Grand View", "مشروع سكني", "A residential project", locationId, 5,
             new DateOnly(2027, 6, 30), status, verification);
 
     [Fact]
@@ -149,7 +149,7 @@ public sealed class ProjectAdminHandlerTests
 
         var result = await harness.Update.HandleAsync(
             new UpdateProjectRequest(created.Value.Id, "جراند فيو", "Grand View", "مشروع سكني",
-                2, null, null, "under_construction", "Confirmed"),
+                "A residential project", 2, null, null, "under_construction", "Confirmed"),
             CancellationToken.None);
 
         result.IsSuccess.ShouldBeTrue();
@@ -158,6 +158,7 @@ public sealed class ProjectAdminHandlerTests
         result.Value.DeveloperId.ShouldBeNull();
         result.Value.Status.ShouldBe("under_construction");
         result.Value.VerificationStatus.ShouldBe("Confirmed");
+        result.Value.DescriptionEn.ShouldBe("A residential project");
     }
 
     [Fact]

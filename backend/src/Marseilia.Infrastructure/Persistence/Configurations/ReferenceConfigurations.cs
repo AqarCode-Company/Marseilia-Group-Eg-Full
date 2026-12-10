@@ -100,6 +100,7 @@ public sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
         builder.Property(p => p.NameEn).HasMaxLength(160);
         builder.Property(p => p.Slug).HasColumnType("varchar(160)").IsRequired();
         builder.Property(p => p.DescriptionAr);
+        builder.Property(p => p.DescriptionEn);
         builder.Property(p => p.Status).HasColumnName("StatusCode").HasConversion(
             v => v == ProjectStatus.Planned ? "planned"
                 : v == ProjectStatus.UnderConstruction ? "under_construction"
