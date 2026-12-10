@@ -112,11 +112,6 @@ import { LoadingState } from './loading.interceptor';
                 >
               }
             </nav>
-            <span
-              class="shrink-0 self-center border-s border-line px-2 text-xs text-ink-500"
-              aria-hidden="true"
-              >اسحب <marseilia-icon name="chevron-left" size="sm" /></span
-            >
           </div>
         </header>
 
