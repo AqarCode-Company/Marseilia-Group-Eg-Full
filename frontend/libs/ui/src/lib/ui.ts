@@ -14,3 +14,5 @@ export * from './notice.component';
 export * from './select-field.component';
 export * from './search-field.component';
 export * from './pagination.component';
+export * from './dialog.component';
+export * from './tabs.component';

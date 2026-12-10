@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '@marseilia/content';
+import { DialogComponent, TabsComponent } from '@marseilia/ui';
 import { AccountService } from './account.service';
 
 type Mode = 'login' | 'register';
@@ -13,12 +14,15 @@ type Mode = 'login' | 'register';
 @Component({
   selector: 'marseilia-auth-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, DialogComponent, TabsComponent],
   template: `
-    <div class="fixed inset-0 z-50 flex items-start justify-center p-4 pt-20 sm:pt-28" role="dialog" aria-modal="true" [attr.aria-label]="mode() === 'login' ? i18n.t('تسجيل الدخول') : i18n.t('حساب جديد')">
-      <div class="modal-backdrop absolute inset-0 bg-brand-950/60 backdrop-blur-sm" (click)="close.emit()"></div>
-
-      <div class="modal-panel relative w-full max-w-md rounded-lg bg-white p-5 shadow-xl ring-1 ring-line sm:p-6">
+    <marseilia-dialog
+      [open]="true"
+      [ariaLabel]="mode() === 'login' ? i18n.t('تسجيل الدخول') : i18n.t('حساب جديد')"
+      backdropClass="modal-backdrop bg-brand-950/60 backdrop-blur-sm"
+      panelClass="modal-panel max-w-md rounded-lg bg-white p-5 shadow-xl ring-1 ring-line sm:p-6"
+      (closed)="close.emit()"
+    >
         <button type="button" class="btn-ghost absolute end-2 top-2 px-2" (click)="close.emit()" [attr.aria-label]="i18n.t('إغلاق')">
           <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
@@ -33,32 +37,12 @@ type Mode = 'login' | 'register';
             <button type="button" class="btn-secondary" (click)="signOut()">{{ i18n.t('خروج') }}</button>
           </div>
         } @else {
-          <div class="mb-5 flex gap-1 rounded-sm bg-ink-50 p-1" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              class="flex-1 rounded-sm px-3 py-2 text-sm font-medium transition-colors"
-              [class.bg-white]="mode() === 'login'"
-              [class.text-ink-900]="mode() === 'login'"
-              [class.text-ink-600]="mode() !== 'login'"
-              [attr.aria-selected]="mode() === 'login'"
-              (click)="setMode('login')"
-            >
-              {{ i18n.t('تسجيل الدخول') }}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="flex-1 rounded-sm px-3 py-2 text-sm font-medium transition-colors"
-              [class.bg-white]="mode() === 'register'"
-              [class.text-ink-900]="mode() === 'register'"
-              [class.text-ink-600]="mode() !== 'register'"
-              [attr.aria-selected]="mode() === 'register'"
-              (click)="setMode('register')"
-            >
-              {{ i18n.t('حساب جديد') }}
-            </button>
-          </div>
+          <marseilia-tabs
+            class="mb-5 block"
+            [tabs]="modeTabs()"
+            [active]="mode()"
+            (activeChange)="setMode($event)"
+          />
 
           <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-3" novalidate>
             @if (mode() === 'register') {
@@ -98,8 +82,7 @@ type Mode = 'login' | 'register';
             </button>
           </form>
         }
-      </div>
-    </div>
+    </marseilia-dialog>
   `,
 })
 export class AuthModalComponent {
@@ -110,6 +93,10 @@ export class AuthModalComponent {
   private readonly fb = inject(FormBuilder);
 
   readonly mode = signal<Mode>('login');
+  readonly modeTabs = computed(() => [
+    { value: 'login', label: this.i18n.t('تسجيل الدخول') },
+    { value: 'register', label: this.i18n.t('حساب جديد') },
+  ]);
   readonly fieldErrors = signal<Record<string, string[]>>({});
   readonly generalError = signal<string | null>(null);
 
@@ -120,7 +107,8 @@ export class AuthModalComponent {
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
-  setMode(mode: Mode): void {
+  setMode(value: string): void {
+    const mode: Mode = value === 'register' ? 'register' : 'login';
     this.mode.set(mode);
     this.fieldErrors.set({});
     this.generalError.set(null);
@@ -175,8 +163,4 @@ export class AuthModalComponent {
     this.close.emit();
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    this.close.emit();
-  }
 }
