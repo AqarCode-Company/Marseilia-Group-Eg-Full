@@ -304,6 +304,11 @@ export const ENGLISH: Record<string, string> = {
     '<p>Marseilia is part of Marseilia Group. We sell and let apartments, villas and shops.</p>',
   // ---- projects and group pages, added with the full page pass ----
   'صفحة المجموعة': 'The group page',
+  'الحوكمة وعلاقات المستثمرين': 'Governance and investor relations',
+  'القوائم المالية والحوكمة بتتنشر على موقع المجموعة الرسمي، والموقع ده بيلينك ليها وبيحفظش نسخة منها.':
+    "The financial statements and the governance material are published on the group's official site; this site links to them and keeps no copy of them.",
+  'الحوكمة والقوائم المالية على موقع المجموعة': 'Governance and financial statements on the group site',
+  'علاقات المستثمرين على موقع المجموعة': 'Investor relations on the group site',
   'المشروعات المنشورة على الموقع الرسمي لمجموعة مرسيليا. دي مشروعات المجموعة، ومكتبنا فرع تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.':
     "The projects published on the group's own site. These are the group's projects; our office is a branch of the group and is not one of the branches listed there.",
   'قائمة المشروعات الكاملة تحت التأكيد': 'The full project list is still being confirmed',
