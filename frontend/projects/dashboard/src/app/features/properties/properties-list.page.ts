@@ -8,13 +8,7 @@ import {
   PROPERTY_STATUS_LABELS,
 } from '@marseilia/models';
 import { formatDate, formatNumber, formatPrice, formatPriceShort } from '@marseilia/util';
-import {
-  NoticeComponent,
-  PageHeaderComponent,
-  PageHeaderNoteDirective,
-  SearchFieldComponent,
-  SelectFieldComponent,
-} from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, PageHeaderNoteDirective, PaginationComponent, SearchFieldComponent, SelectFieldComponent } from '@marseilia/ui';
 import { AuthStore } from '../../core/auth.store';
 
 /**
@@ -28,14 +22,7 @@ import { AuthStore } from '../../core/auth.store';
 @Component({
   selector: 'marseilia-properties-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    RouterLink,
-    PageHeaderComponent,
-    PageHeaderNoteDirective,
-    NoticeComponent,
-    SelectFieldComponent,
-    SearchFieldComponent,
-  ],
+  imports: [RouterLink, PageHeaderComponent, PageHeaderNoteDirective, NoticeComponent, SelectFieldComponent, SearchFieldComponent, PaginationComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header title="العقارات">
@@ -332,29 +319,13 @@ import { AuthStore } from '../../core/auth.store';
           }
         </ul>
 
-        @if ((page()?.totalPages ?? 0) > 1) {
-          <nav class="flex flex-wrap items-center justify-center gap-2" aria-label="صفحات النتائج">
-            <button
-              type="button"
-              class="btn-secondary"
-              [disabled]="page()!.page <= 1 || loading()"
-              (click)="goTo(page()!.page - 1)"
-            >
-              السابق
-            </button>
-            <span class="text-sm text-ink-700">
-              صفحة <bdi class="numeric">{{ n(page()!.page) }}</bdi> من
-              <bdi class="numeric">{{ n(page()!.totalPages) }}</bdi>
-            </span>
-            <button
-              type="button"
-              class="btn-secondary"
-              [disabled]="page()!.page >= page()!.totalPages || loading()"
-              (click)="goTo(page()!.page + 1)"
-            >
-              التالي
-            </button>
-          </nav>
+        @if (page(); as result) {
+          <marseilia-pagination
+            [page]="result.page"
+            [totalPages]="result.totalPages"
+            [disabled]="loading()"
+            (pageChange)="goTo($event)"
+          />
         }
       }
     </section>
