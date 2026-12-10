@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, computed, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { ThemeService } from '@marseilia/content';
@@ -100,6 +100,7 @@ import { LoadingState } from './loading.interceptor';
                a pill row that clips with nothing beside it reads as a short menu, not a scrollable one. -->
           <div class="flex items-stretch border-t border-line lg:hidden">
             <nav
+              #mobileNav
               class="flex flex-1 gap-1 overflow-x-auto px-2 py-1"
               aria-label="التنقل الرئيسي"
             >
@@ -107,6 +108,7 @@ import { LoadingState } from './loading.interceptor';
                 <a
                   [routerLink]="item.path"
                   routerLinkActive="bg-brand-900 text-white"
+                  ariaCurrentWhenActive="page"
                   class="whitespace-nowrap rounded-pill px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-100"
                   >{{ item.label }}</a
                 >
@@ -125,6 +127,27 @@ import { LoadingState } from './loading.interceptor';
 export class ShellComponent {
   private readonly store = inject(AuthStore);
   private readonly router = inject(Router);
+
+  private readonly injector = inject(Injector);
+  private readonly navRef = viewChild<ElementRef<HTMLElement>>('mobileNav');
+
+  constructor() {
+    // The row scrolls sideways on a phone and it opens at its start, so a screen whose pill sits
+    // further along would otherwise open with its own name out of view. The delay lets the router
+    // finish marking the active link before the row is moved: `inline: 'nearest'` moves it only as
+    // far as it has to, and `block: 'nearest'` keeps the page from jumping.
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => setTimeout(() => this.revealActiveNavItem()));
+  }
+
+  /** Bring the active screen's pill fully into the row. Public so a test can call it: the test DOM
+   *  has no layout, so the scroll itself cannot be observed there. */
+  revealActiveNavItem(): void {
+    const nav = this.navRef()?.nativeElement;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    active?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }
   readonly theme = inject(ThemeService);
   readonly loading = LoadingState;
   readonly user = this.store.user;
