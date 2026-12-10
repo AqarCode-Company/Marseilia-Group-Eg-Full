@@ -95,6 +95,10 @@
   --color-brand-800: #333231;
   --color-brand-900: #292828;
   --color-brand-950: #161615;
+  /* The primary button's hover surface. Its own token because brand-800 is also brand *text*,
+     and in the dark theme those two roles need opposite values: text has to get lighter, a
+     hover surface has to stay dark. In the light theme both resolve to #333231, so nothing moves. */
+  --color-brand-hover: #333231;
 
   /* ---------- accent: gold, 500 is the sampled #CF9C54, 700 is the accessible text shade ---------- */
   --color-accent-50: #FBF6EC;
@@ -223,6 +227,12 @@
   --color-ink-950: #FBFAF8;
   --color-brand-900: #101010;
   --color-brand-950: #0A0A0A;
+  /* brand-800 is brand text on a surface. The light value (#333231) reaches 1.44:1 on the dark page
+     (#141413), which made every `text-brand-800` - a lead's name in the CRM table, among others -
+     vanish. This value measures 10.0:1 on the page, 8.39:1 on the striped row (#262422) and 6.41:1
+     on the border grey, so it clears 4.5:1 on every surface the theme uses. */
+  --color-brand-800: #C4BEB6;
+  --color-brand-hover: #333231;
   --color-line: #3A3735;
   --color-line-strong: #6E6A66;
   /* gold text on a dark surface: the light-theme 700 shade only reaches 3.16:1 here */
@@ -302,12 +312,12 @@
 
 @layer components {
   /* near-black on white: 14.7:1 */
-  .btn-primary { @apply btn bg-brand-900 text-white hover:bg-brand-800 active:bg-brand-950 disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-brand-900 text-white hover:bg-brand-hover active:bg-brand-950 disabled:opacity-50 disabled:pointer-events-none; }
   /* gold with near-black text: 5.98:1 */
   .btn-accent { @apply btn bg-accent-500 text-brand-900 hover:bg-accent-400 active:bg-accent-600 disabled:opacity-50 disabled:pointer-events-none; }
   .btn-secondary { @apply btn bg-white text-ink-900 ring-1 ring-inset ring-line-strong hover:bg-ink-100 disabled:opacity-50; }
   .btn-ghost { @apply btn text-ink-700 hover:bg-ink-100; }
-  .btn-whatsapp { @apply btn bg-brand-900 text-white hover:bg-brand-800 active:bg-brand-950; }
+  .btn-whatsapp { @apply btn bg-brand-900 text-white hover:bg-brand-hover active:bg-brand-950; }
   .field { @apply w-full rounded-sm bg-white px-4 py-3 text-base text-ink-900 ring-1 ring-inset ring-line-strong placeholder:text-ink-500 focus:ring-2 focus:ring-accent-600 focus:outline-none; }
   .label { @apply mb-2 block text-sm font-medium text-ink-700; }
   /* The search field carries the product's own clear button, so the browser's is not drawn twice. */
