@@ -97,11 +97,11 @@ type Filter = 'all' | 'published' | 'drafts';
                     @if (item.sourceUrl) {
                       <a
                         class="block truncate text-xs text-brand-800 hover:underline"
-                        dir="ltr"
                         [href]="item.sourceUrl"
+                        [title]="item.sourceUrl"
                         target="_blank"
                         rel="noopener noreferrer"
-                        >{{ item.sourceUrl }}</a
+                        >افتح المصدر</a
                       >
                     } @else {
                       <span class="text-xs text-danger-700">مفيش مصدر</span>
@@ -153,6 +153,19 @@ type Filter = 'all' | 'published' | 'drafts';
               }
               <p class="text-xs text-ink-600">
                 {{ date(item.publishedAtUtc) }} · {{ statusLabel(item.verificationStatus) }}
+                @if (item.sourceUrl) {
+                  ·
+                  <a
+                    class="text-brand-800 hover:underline"
+                    [href]="item.sourceUrl"
+                    [title]="item.sourceUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >افتح المصدر</a
+                  >
+                } @else {
+                  · <span class="text-danger-700">مفيش مصدر</span>
+                }
               </p>
               <div class="flex flex-wrap items-center gap-2">
                 <button
