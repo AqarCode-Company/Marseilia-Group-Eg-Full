@@ -41,7 +41,7 @@ function setup(rows: ContentBlockRow[] = ROWS) {
   const api = {
     list: vi.fn(() => of(rows)),
     create: vi.fn(() => of(rows[0])),
-    update: vi.fn(() => of(rows[0])),
+    update: vi.fn((_payload) => of(rows[0])),
     remove: vi.fn(() => of(void 0)),
   };
   TestBed.configureTestingModule({
@@ -54,11 +54,33 @@ function setup(rows: ContentBlockRow[] = ROWS) {
 }
 
 describe('ContentBlocksPage', () => {
-  it('lists every block row', () => {
-    const { fixture } = setup();
+  it('shows one page of the site at a time, and every row under its own page', () => {
+    const { fixture, page } = setup();
     const element: HTMLElement = fixture.nativeElement;
+
+    // The default tab is the home page, and no fixture row belongs to it.
+    expect(element.textContent).not.toContain('services.sale');
+    expect(element.textContent).toContain('مفيش بلوكات في الصفحة دي');
+
+    page.activePage.set('services');
+    fixture.detectChanges();
     expect(element.textContent).toContain('services.sale');
-    expect(element.querySelectorAll('textarea')).toHaveLength(3);
+
+    page.activePage.set('about');
+    fixture.detectChanges();
+    expect(element.textContent).toContain('about.intro');
+    expect(element.querySelectorAll('[contenteditable]')).toHaveLength(2);
+  });
+
+  it('keeps a block whose key is none of the five pages in the «أخرى» tab', () => {
+    const stray = { ...ROWS[0], id: 9, key: 'legacy.footer' };
+    const { fixture, page } = setup([...ROWS, stray]);
+    const element: HTMLElement = fixture.nativeElement;
+
+    page.activePage.set('other');
+    fixture.detectChanges();
+    expect(element.textContent).toContain('legacy.footer');
+    expect(page.pageOf('legacy.footer')).toBe('other');
   });
 
   it('names the keys that have no English row', () => {
@@ -94,9 +116,44 @@ describe('ContentBlocksPage', () => {
     expect(page.createHint()).toContain('صف عربي');
   });
 
+  it('keeps a long block intact through a load and a save', () => {
+    const items = Array.from({ length: 10 }, (_, index) => `<li>بند رقم ${index + 1}</li>`).join('');
+    const body = `<h2>مشروعات المجموعة</h2><p>المشروعات اللي المجموعة اشتغلت عليها في المحلة الكبرى وسيدي سالم، من أول التسليم لحد آخر تسليم.</p><ul>${items}</ul>`;
+    const row = { ...ROWS[0], id: 5, key: 'group.projects', bodyHtml: body };
+    const { page, api } = setup([row]);
+
+    page.activePage.set('group');
+    expect(page.visibleRows().map((candidate) => candidate.id)).toEqual([5]);
+
+    page.setDraft(row, { bodyHtml: page.draftOf(row).bodyHtml });
+    page.save(row);
+
+    const sent = api.update.mock.calls[0][0];
+    expect(sent.bodyHtml).toBe(body);
+    expect(((sent.bodyHtml ?? '').match(/<li>/g) ?? []).length).toBe(10);
+  });
+
+  it('saves an English block with its structure and direction untouched', () => {
+    const row = { ...ROWS[0], id: 6, key: 'services.rent', locale: 'en', bodyHtml: '<h3>Rent</h3><ul><li>Residential</li></ul>' };
+    const { page, api } = setup([row]);
+
+    page.activePage.set('services');
+    page.setDraft(row, { bodyHtml: '<h3>Rent</h3><ul><li>Residential</li><li>Commercial</li></ul>' });
+    page.save(row);
+
+    expect(api.update.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        locale: 'en',
+        bodyHtml: '<h3>Rent</h3><ul><li>Residential</li><li>Commercial</li></ul>',
+      }),
+    );
+  });
+
   it('asks for a second click before deleting a row', () => {
     const { fixture, page, api } = setup();
     const row = page.rows()[1];
+    page.activePage.set('about');
+    fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
     const rowElement = [...element.querySelectorAll('.card')].find((card) => card.textContent?.includes('about.intro'));
 

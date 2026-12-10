@@ -1,7 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ContentApiService, ContentBlockRow } from '@marseilia/data-access';
-import { NoticeComponent, PageHeaderComponent, SelectFieldComponent, StatusBadgeComponent, verificationLabel, verificationTone } from '@marseilia/ui';
+import {
+  NoticeComponent,
+  PageHeaderComponent,
+  RichTextComponent,
+  SelectFieldComponent,
+  StatusBadgeComponent,
+  TabsComponent,
+  sanitizeBlockHtml,
+  verificationLabel,
+  verificationTone,
+} from '@marseilia/ui';
 
 interface Draft {
   title: string | null;
@@ -19,7 +29,15 @@ interface Draft {
 @Component({
   selector: 'marseilia-content-blocks',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SelectFieldComponent, FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
+  imports: [
+    SelectFieldComponent,
+    FormsModule,
+    PageHeaderComponent,
+    StatusBadgeComponent,
+    NoticeComponent,
+    TabsComponent,
+    RichTextComponent,
+  ],
   template: `
     <section class="space-y-4">
       <marseilia-page-header title="محتوى الموقع" [description]="headerNote">
@@ -37,17 +55,31 @@ interface Draft {
         <marseilia-notice tone="success" [message]="notice() ?? ''" />
       }
 
+      <marseilia-tabs
+        [tabs]="pages"
+        [active]="activePage()"
+        (activeChange)="activePage.set($event)"
+        ariaLabel="صفحات الموقع"
+      />
+
       @if (creating()) {
         <div class="card space-y-3 p-4">
           <p class="text-sm font-semibold text-ink-900">بلوك جديد</p>
-          <div class="grid gap-2 sm:grid-cols-[1fr_8rem]">
+          <div class="grid gap-2 sm:grid-cols-[1fr_1fr_8rem]">
+            <marseilia-select
+              size="sm"
+              label="الصفحة"
+              [options]="pages"
+              [value]="newPage()"
+              (valueChange)="setNewPage($event)"
+            />
             <input
               class="field text-sm"
               dir="ltr"
-              placeholder="مثال: services.sale"
-              [ngModel]="draftNew().key"
-              (ngModelChange)="setNew('key', $event)"
-              aria-label="مفتاح البلوك"
+              placeholder="مثال: sale"
+              [ngModel]="newKeyTail()"
+              (ngModelChange)="setNewKeyTail($event)"
+              aria-label="اسم البلوك بعد اسم الصفحة"
             />
             <marseilia-select
               size="sm"
@@ -64,14 +96,10 @@ interface Draft {
             (ngModelChange)="setNew('title', $event)"
             aria-label="العنوان"
           />
-          <textarea
-            class="field text-sm"
-            rows="3"
-            placeholder="النص"
+          <marseilia-rich-text
             [ngModel]="draftNew().bodyHtml"
             (ngModelChange)="setNew('bodyHtml', $event)"
-            aria-label="النص"
-          ></textarea>
+          />
           <div class="flex flex-wrap items-center gap-2">
             <marseilia-select
               size="sm"
@@ -105,9 +133,9 @@ interface Draft {
             <div class="h-12 animate-pulse rounded-sm bg-ink-100"></div>
           }
         </div>
-      } @else if (rows().length === 0) {
+      } @else if (visibleRows().length === 0) {
         <div class="card p-8 text-center text-sm text-ink-600">
-          مفيش بلوكات لسه. ابدأ ببلوك جديد.
+          مفيش بلوكات في الصفحة دي. ابدأ ببلوك جديد أو اختار صفحة تانية.
         </div>
       } @else {
         @if (missingEnglish().length) {
@@ -118,7 +146,7 @@ interface Draft {
         }
 
         <div class="space-y-2">
-          @for (row of rows(); track row.id) {
+          @for (row of visibleRows(); track row.id) {
             <div class="card p-3">
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -147,14 +175,11 @@ interface Draft {
                   (ngModelChange)="setDraft(row, { title: $event })"
                   [attr.aria-label]="'عنوان ' + rowHeading(row)"
                 />
-                <textarea
-                  class="field text-sm"
-                  rows="3"
-                  [dir]="row.locale === 'en' ? 'ltr' : 'rtl'"
+                <marseilia-rich-text
+                  [textDir]="row.locale === 'en' ? 'ltr' : 'rtl'"
                   [ngModel]="draftOf(row).bodyHtml"
                   (ngModelChange)="setDraft(row, { bodyHtml: $event })"
-                  [attr.aria-label]="'نص ' + rowHeading(row)"
-                ></textarea>
+                />
               </div>
 
               <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -232,6 +257,19 @@ export class ContentBlocksPage {
   readonly headerNote =
     'الفقرات اللي بتظهر في صفحات الموقع. كل بلوك ليه صف عربي (الأصل) وصف إنجليزي اختياري، وكل صف ليه حالة تحقق بتقول إحنا متأكدين من النص ده ولا لأ.';
 
+  /** The site's pages, and a sixth tab so a block with an unexpected key can never disappear. */
+  readonly pages = [
+    { value: 'home', label: 'الرئيسية' },
+    { value: 'about', label: 'عن مرسيليا' },
+    { value: 'services', label: 'الخدمات' },
+    { value: 'group', label: 'المجموعة' },
+    { value: 'contact', label: 'التواصل' },
+    { value: 'other', label: 'أخرى' },
+  ];
+  readonly activePage = signal('home');
+  readonly newPage = signal('home');
+  readonly newKeyTail = signal('');
+
   readonly rows = signal<ContentBlockRow[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -272,7 +310,32 @@ export class ContentBlocksPage {
     this.keys().filter((key) => !this.rows().some((row) => row.key === key && row.locale === 'en')),
   );
 
+  readonly visibleRows = computed(() =>
+    this.rows().filter((row) => this.pageOf(row.key) === this.activePage()),
+  );
+
   readonly canCreate = computed(() => this.draftNew().key.trim().length > 0);
+
+  /** Which page a block belongs to, from the prefix it already carries. */
+  pageOf(key: string): string {
+    const prefix = key.split('.')[0];
+    return this.pages.some((page) => page.value === prefix) ? prefix : 'other';
+  }
+
+  setNewPage(page: string): void {
+    this.newPage.set(page);
+    this.syncKey();
+  }
+
+  setNewKeyTail(tail: string): void {
+    this.newKeyTail.set(tail);
+    this.syncKey();
+  }
+
+  private syncKey(): void {
+    const tail = this.newKeyTail().trim();
+    this.setNew('key', tail ? `${this.newPage()}.${tail}` : '');
+  }
 
   readonly createHint = computed(() => {
     const draft = this.draftNew();
@@ -383,7 +446,7 @@ export class ContentBlocksPage {
         key: draft.key.trim(),
         locale: draft.locale,
         title: draft.title.trim() || null,
-        bodyHtml: draft.bodyHtml.trim() || null,
+        bodyHtml: sanitizeBlockHtml(draft.bodyHtml) || null,
         isPublished: draft.isPublished,
         verificationStatus: draft.verificationStatus,
       })
@@ -399,6 +462,8 @@ export class ContentBlocksPage {
             isPublished: true,
             verificationStatus: 'Unverified',
           });
+          this.activePage.set(this.pageOf(row.key));
+          this.newKeyTail.set('');
           this.notice.set(this.savedNotice(row, 'اتضاف'));
           this.load();
         },
@@ -418,7 +483,7 @@ export class ContentBlocksPage {
         key: row.key,
         locale: row.locale,
         title: draft.title,
-        bodyHtml: draft.bodyHtml,
+        bodyHtml: sanitizeBlockHtml(draft.bodyHtml) || null,
         isPublished: draft.isPublished,
         verificationStatus: draft.verificationStatus,
       })

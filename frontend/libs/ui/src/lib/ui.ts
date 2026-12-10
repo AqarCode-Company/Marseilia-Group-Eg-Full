@@ -16,3 +16,5 @@ export * from './search-field.component';
 export * from './pagination.component';
 export * from './dialog.component';
 export * from './tabs.component';
+export * from './rich-text.component';
+export * from './sanitize-block-html';
