@@ -25,6 +25,8 @@ list needs stays in that feature.
 | `SkeletonComponent` | A loading placeholder at a given height |
 | `DropdownComponent` | The product's one dropdown: panel, chevron, keyboard behaviour |
 | `IconComponent` | The product's one icon: Lucide, on its own grid, at three sizes |
+| `SelectFieldComponent` | The product's one select: label, native element, the set's chevron, form-ready |
+| `SearchFieldComponent` | The product's one search box: the set's icon and a clear action |
 | `RevealDirective` | Entrance animation on scroll, skipped under `prefers-reduced-motion` |
 | `CountUpDirective` | Counts a figure up once it scrolls into view |
 | `TooltipDirective` | The accessible title/hint treatment |

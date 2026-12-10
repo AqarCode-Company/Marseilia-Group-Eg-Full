@@ -310,6 +310,9 @@
   .btn-whatsapp { @apply btn bg-brand-900 text-white hover:bg-brand-800 active:bg-brand-950; }
   .field { @apply w-full rounded-sm bg-white px-4 py-3 text-base text-ink-900 ring-1 ring-inset ring-line-strong placeholder:text-ink-500 focus:ring-2 focus:ring-accent-600 focus:outline-none; }
   .label { @apply mb-2 block text-sm font-medium text-ink-700; }
+  /* The search field carries the product's own clear button, so the browser's is not drawn twice. */
+  .field[type="search"]::-webkit-search-cancel-button,
+  .field[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
   .card { @apply rounded-lg bg-white shadow-sm ring-1 ring-line; }
   /* A card lifts a hair and deepens its shadow; the picture inside eases in slightly. */
   .card-hover {

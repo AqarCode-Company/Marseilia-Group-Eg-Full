@@ -20,6 +20,8 @@ component has to meet, and what is deliberately still local.
 | `StatusBadgeComponent` | `marseilia-status-badge` | settings, content blocks, branches, projects | New. |
 | `PageHeaderComponent` | `marseilia-page-header` | settings, content blocks, branches, projects, today, reports | New. |
 | `IconComponent` | `marseilia-icon` | the dashboard shell, achievements, media manager, price history, the shared dropdown | New. One set (Lucide), three sizes, no emoji and no hand-written SVG left in the dashboard. |
+| `SelectFieldComponent` | `marseilia-select` | properties list, leads list | New. The labelled select: native element, the set's chevron, the shared field shell, and a value accessor so a reactive form can use it. |
+| `SearchFieldComponent` | `marseilia-search` | properties list, leads list | New. The labelled search box: the set's icon, and a clear action that needs the screen's own word for it. |
 
 Two vocabularies travel with the status badge, because a status is a word plus a colour and both
 were being copied per screen: `verificationLabel`/`verificationTone` and
@@ -66,7 +68,8 @@ so a new status is visible as a missing label instead of silently looking like a
   today (`btn-primary`, `field`, `card`, `badge`) with 17 to 90 usages per app. Turning them into
   components is a mechanical rewrite of every template for no behavioural gain; the class names are
   already the API. What was worth extracting is the markup that repeated with logic in it, which is
-  what the status badge and the page header are.
+  what the status badge, the page header, the select and the search field are. A plain text input
+  stays on the `.field` class: it has no behaviour to share.
 - A dialog/drawer. The dashboard solves confirmation inline, in the row, on purpose: a mis-tap
   cannot delete a paragraph. A modal would be new behaviour, not an extraction.
 - Property status tones. `properties-list` still maps them locally, because it is the only screen
