@@ -13,3 +13,4 @@ export * from './page-header.component';
 export * from './notice.component';
 export * from './select-field.component';
 export * from './search-field.component';
+export * from './pagination.component';
