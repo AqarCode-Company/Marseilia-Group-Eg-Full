@@ -1,0 +1,32 @@
+<marseilia-public-page-header
+  [eyebrow]="i18n.t('المكتب')"
+  [title]="i18n.t('خدماتنا')"
+/>
+
+<section class="container-page section-tight">
+  <div class="max-w-prose text-ink-600 [&_p]:m-0" [innerHTML]="intro()"></div>
+
+  <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    @for (service of cards(); track service.key) {
+      <article
+        class="card card-hover p-6 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-ink-900 [&_p]:mt-2 [&_p]:text-sm [&_p]:leading-relaxed [&_p]:text-ink-600"
+        [innerHTML]="service.html"
+      ></article>
+    }
+  </div>
+
+  @if (linkedProject()) {
+    <div class="card mt-8 flex flex-wrap items-center justify-between gap-4 p-6">
+      <div>
+        <p class="eyebrow">{{ i18n.t('المشروع المرتبط') }}</p>
+        <p class="mt-1 font-display text-lg font-bold text-ink-900">{{ linkedProject() }}</p>
+      </div>
+      <a routerLink="/contact" class="btn-secondary rounded-full">{{ i18n.t('اسأل عن المشروع') }}</a>
+    </div>
+  }
+
+  <div class="mt-10 flex flex-wrap gap-3">
+    <a routerLink="/sell-or-rent" class="btn-primary rounded-full px-6">{{ i18n.t('اعرض عقارك') }}</a>
+    <a routerLink="/request-property" class="btn-accent rounded-full px-6">{{ i18n.t('اطلب عقار') }}</a>
+  </div>
+</section>

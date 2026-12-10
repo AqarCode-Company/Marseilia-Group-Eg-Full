@@ -4,6 +4,7 @@ import { I18nService, LanguageService } from '@marseilia/content';
 import { AchievementsApiService } from '@marseilia/data-access';
 import { Achievement } from '@marseilia/models';
 import { EmptyStateComponent, RevealDirective } from '@marseilia/ui';
+import { PublicPageHeaderComponent } from '../../shared/public-page-header.component';
 import { SeoService } from '../../shared/seo.service';
 
 const KIND_LABELS: Record<string, string> = {
@@ -16,58 +17,8 @@ const KIND_LABELS: Record<string, string> = {
 @Component({
   selector: 'marseilia-achievements',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, EmptyStateComponent, RevealDirective],
-  template: `
-    <section class="border-b border-ink-200 bg-ink-0">
-      <div class="container-page section-tight">
-        <p class="eyebrow">{{ i18n.t('إنجازاتنا') }}</p>
-        <h1 class="mt-3 font-display text-3xl font-bold text-ink-900 sm:text-4xl">{{ i18n.t('مشروعات المجموعة المنجزة') }}</h1>
-        <p class="mt-4 max-w-prose text-ink-600">
-          {{ i18n.t('المشروعات اللي المجموعة بتعرضها في قسم إنجازاتها، بأسمائها ووصفها زي ما هي منشورة عندهم، ومن غير صور لحد ما ناخد إذن استخدام العلامات.') }}
-        </p>
-      </div>
-    </section>
-
-    <section appReveal class="section">
-      <div class="container-page">
-        @if (items().length) {
-          <ul class="grid grid-gap sm:grid-cols-2 lg:grid-cols-3" role="list">
-            @for (item of items(); track item.slug; let i = $index) {
-              <li appReveal [appReveal]="i" class="card flex flex-col gap-2 p-5">
-                <span class="w-fit rounded-full bg-brand-tint-soft px-3 py-1 text-xs font-semibold text-brand-800">
-                  {{ kind(item) }}
-                </span>
-                <h2 class="font-display text-lg font-bold text-ink-900">{{ name(item) }}</h2>
-                @if (item.locationLineAr) {
-                  <p class="text-sm text-ink-600">{{ item.locationLineAr }}</p>
-                }
-                @if (item.descriptionAr) {
-                  <p class="text-sm text-ink-600">{{ item.descriptionAr }}</p>
-                }
-                @if (item.sourceUrl) {
-                  <a
-                    [href]="item.sourceUrl"
-                    rel="noopener"
-                    target="_blank"
-                    class="mt-auto pt-2 text-sm font-semibold text-brand-700 hover:underline"
-                  >
-                    {{ i18n.t('على موقع المجموعة') }}
-                  </a>
-                }
-              </li>
-            }
-          </ul>
-        } @else {
-          <marseilia-empty-state
-            [title]="i18n.t('القائمة لسه بتتجمّع')"
-            [message]="i18n.t('بنراجع بنود قسم الإنجازات على موقع المجموعة بند بند، وهننشرها هنا بأسمائها ومصدرها.')"
-          >
-            <a routerLink="/group" class="btn-primary">{{ i18n.t('صفحة المجموعة') }}</a>
-          </marseilia-empty-state>
-        }
-      </div>
-    </section>
-  `,
+  imports: [RouterLink, EmptyStateComponent, RevealDirective, PublicPageHeaderComponent],
+  templateUrl: './achievements.page.html',
 })
 export class AchievementsPage {
   readonly i18n = inject(I18nService);

@@ -1,0 +1,96 @@
+@if (project(); as p) {
+  <marseilia-public-page-header
+    [eyebrow]="i18n.t('مشروعات المجموعة')"
+    [title]="name()"
+    [description]="place()"
+  >
+    @if (statusLabel()) {
+      <span class="rounded-full border border-accent-500/40 bg-accent-500/15 px-4 py-1.5 text-xs font-semibold text-accent-300">
+        {{ statusLabel() }}
+      </span>
+    }
+  </marseilia-public-page-header>
+
+  <article class="container-page py-10">
+    <nav class="mb-6 text-sm text-ink-600" [attr.aria-label]="i18n.t('مسار التنقل')">
+      <a routerLink="/" class="hover:underline">{{ i18n.t('الرئيسية') }}</a>
+      <span aria-hidden="true"> / </span>
+      <a routerLink="/projects" class="hover:underline">{{ i18n.t('المشروعات') }}</a>
+      <span aria-hidden="true"> / </span>
+      <span class="text-ink-800">{{ name() }}</span>
+    </nav>
+
+    <div class="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+      <div class="space-y-6">
+        @if (delivery()) {
+          <div class="card flex items-center justify-between p-5 text-sm">
+            <span class="text-ink-600">{{ i18n.t('التسليم') }}</span>
+            <span class="font-semibold text-ink-900">{{ delivery() }}</span>
+          </div>
+        }
+
+        @if (description()) {
+          <section class="card space-y-3 p-6">
+            <h2 class="font-display text-lg font-bold text-ink-900">{{ i18n.t('عن المشروع') }}</h2>
+            <p class="whitespace-pre-line text-ink-700">{{ description() }}</p>
+          </section>
+        } @else {
+          <section class="card space-y-3 p-6">
+            <h2 class="font-display text-lg font-bold text-ink-900">{{ i18n.t('عن المشروع') }}</h2>
+            <p class="text-ink-700">
+              {{ i18n.t('المجموعة بتعرض المشروع ده على موقعها، ومكتبنا مابينشرش تفاصيل زيادة عنه لحد ما يتأكد منها. لو مهتم، ابعتلنا وهنرجعلك بالمتاح.') }}
+            </p>
+          </section>
+        }
+
+        @if (developer()) {
+          <section class="card space-y-2 p-6">
+            <h2 class="font-display text-lg font-bold text-ink-900">{{ i18n.t('المطور') }}</h2>
+            <p class="text-ink-700">{{ developer() }}</p>
+          </section>
+        }
+      </div>
+
+      <aside class="space-y-4">
+        <div class="card space-y-3 p-6">
+          <p class="font-semibold text-ink-900">{{ i18n.t('مهتم بالمشروع؟') }}</p>
+          <p class="text-sm text-ink-600">
+            {{ i18n.t('ابعتلنا اسم المشروع وهنرجعلك بالوحدات المتاحة والأسعار من المكتب.') }}
+          </p>
+          <a
+            [routerLink]="['/request-property']"
+            [queryParams]="{ project: p.slug }"
+            class="btn-primary w-full rounded-full"
+          >
+            {{ i18n.t('اطلب تفاصيل المشروع') }}
+          </a>
+          <a routerLink="/projects" class="btn-secondary w-full rounded-full">{{ i18n.t('كل المشروعات') }}</a>
+        </div>
+
+        <div class="card space-y-2 p-6 text-sm text-ink-600">
+          <p class="font-semibold text-ink-900">{{ i18n.t('قبل ما تسأل') }}</p>
+          <p>{{ i18n.t('المشروع ده من مشروعات المجموعة المنشورة على موقعها، ومكتبنا فرع تابع لمرسيليا جروب.') }}</p>
+          <p>{{ i18n.t('الأسعار والوحدات المتاحة بتتأكد من المكتب قبل أي حجز.') }}</p>
+        </div>
+      </aside>
+    </div>
+  </article>
+} @else if (missing()) {
+  <marseilia-public-page-header
+    [eyebrow]="i18n.t('المشروعات')"
+    [title]="i18n.t('تفاصيل المشروع')"
+  />
+  <section class="container-page py-12">
+    <p class="max-w-prose text-ink-700">
+      {{ i18n.t('المشروع ده مش منشور عندنا. لو مهتم بمشروع معين، ابعتلنا اسمه وهنرجعلك بالمتاح فعلاً.') }}
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a routerLink="/request-property" class="btn-primary rounded-full px-6">{{ i18n.t('اطلب تفاصيل مشروع') }}</a>
+      <a routerLink="/projects" class="btn-secondary rounded-full px-6">{{ i18n.t('كل المشروعات') }}</a>
+    </div>
+  </section>
+} @else {
+  <section class="container-page py-12" aria-busy="true">
+    <p class="text-ink-600">{{ i18n.t('بنجهّز تفاصيل المشروع...') }}</p>
+  </section>
+}

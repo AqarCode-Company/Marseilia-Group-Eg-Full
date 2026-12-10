@@ -1,0 +1,67 @@
+@if (story(); as s) {
+  <marseilia-public-page-header
+    [eyebrow]="date()"
+    [title]="title()"
+  />
+
+  <article class="container-page py-10">
+    <nav class="mb-6 text-sm text-ink-600" [attr.aria-label]="i18n.t('مسار التنقل')">
+      <a routerLink="/" class="hover:underline">{{ i18n.t('الرئيسية') }}</a>
+      <span aria-hidden="true"> / </span>
+      <a routerLink="/news" class="hover:underline">{{ i18n.t('الأخبار') }}</a>
+      <span aria-hidden="true"> / </span>
+      <span class="text-ink-800">{{ title() }}</span>
+    </nav>
+
+    @if (s.heroImageUrl) {
+      <img
+        [src]="s.heroImageUrl"
+        [alt]="title()"
+        class="aspect-[16/9] w-full rounded-3xl object-cover shadow-lg"
+        loading="eager"
+        decoding="async"
+      />
+    }
+
+    <div class="mt-8 max-w-prose space-y-4 text-ink-700">
+      @if (s.bodyAr) {
+        <p class="whitespace-pre-line">{{ s.bodyAr }}</p>
+      } @else if (s.excerptAr) {
+        <p>{{ s.excerptAr }}</p>
+      } @else if (s.sourceUrl) {
+        <p>{{ i18n.t('الخبر منشور على موقع مجموعة مرسيليا') }}</p>
+        <a [href]="s.sourceUrl" rel="noopener" target="_blank" class="btn-primary rounded-full px-6">
+          {{ i18n.t('اقرأ الخبر على موقع المجموعة') }}
+          <marseilia-icon name="arrow-up-right" size="sm" />
+        </a>
+      }
+    </div>
+
+    <div class="card mt-8 max-w-prose space-y-2 p-6 text-sm text-ink-600">
+      <p class="font-semibold text-ink-900">{{ i18n.t('عن الخبر ده') }}</p>
+      <p>
+        {{ i18n.t('الخبر منشور على موقع مجموعة مرسيليا، والصياغة بتاعتهم. التاريخ اللي فوق هو تاريخ النشر الأصلي.') }}
+      </p>
+      @if (s.sourceUrl) {
+        <a [href]="s.sourceUrl" rel="noopener" target="_blank" class="inline-block font-semibold text-accent-700 hover:underline">
+          {{ i18n.t('الخبر على موقع المجموعة') }}
+        </a>
+      }
+    </div>
+  </article>
+} @else if (missing()) {
+  <marseilia-public-page-header
+    [eyebrow]="i18n.t('الأخبار')"
+    [title]="i18n.t('الخبر مش موجود')"
+  />
+  <section class="container-page py-12">
+    <p class="max-w-prose text-ink-700">
+      {{ i18n.t('الخبر ده مش منشور عندنا. الأخبار المنشورة كلها في صفحة الأخبار.') }}
+    </p>
+    <a routerLink="/news" class="btn-primary mt-6 rounded-full px-6">{{ i18n.t('كل الأخبار') }}</a>
+  </section>
+} @else {
+  <section class="container-page py-12" aria-busy="true">
+    <p class="text-ink-600">{{ i18n.t('بنجهّز الخبر...') }}</p>
+  </section>
+}

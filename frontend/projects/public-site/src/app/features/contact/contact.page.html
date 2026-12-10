@@ -1,0 +1,116 @@
+<marseilia-public-page-header
+  [eyebrow]="i18n.t('تواصل مباشر')"
+  [title]="i18n.t('تواصل معنا')"
+  [description]="relation()"
+>
+  <marseilia-whatsapp-button [phone]="whatsapp()" message="السلام عليكم." [label]="i18n.t('واتساب')" />
+</marseilia-public-page-header>
+
+<section class="container-page grid grid-gap section-tight lg:grid-cols-2">
+  <div class="space-y-5">
+    <div class="max-w-prose text-ink-600 [&_p]:m-0" [innerHTML]="note()"></div>
+
+    <dl class="card divide-y divide-ink-200 text-sm">
+      @if (hotline()) {
+        <div class="flex items-center justify-between gap-4 p-4">
+          <dt class="text-ink-600">{{ i18n.t('الخط الساخن') }}</dt>
+          <dd>
+            <a [href]="'tel:' + hotline()" class="font-display text-lg font-bold text-ink-900">
+              <bdi class="numeric">{{ hotline() }}</bdi>
+            </a>
+          </dd>
+        </div>
+      }
+      @for (number of mobiles(); track number) {
+        <div class="flex items-center justify-between gap-4 p-4">
+          <dt class="text-ink-600">{{ i18n.t('موبايل') }}</dt>
+          <dd>
+            <a [href]="'tel:' + number" class="font-semibold text-accent-700">
+              <bdi class="numeric">{{ format(number) }}</bdi>
+            </a>
+          </dd>
+        </div>
+      }
+      @if (landline()) {
+        <div class="flex items-center justify-between gap-4 p-4">
+          <dt class="text-ink-600">{{ i18n.t('أرضي') }}</dt>
+          <dd><a [href]="'tel:' + landline()" class="font-semibold text-accent-700"><bdi class="numeric">{{ landline() }}</bdi></a></dd>
+        </div>
+      }
+      @if (landlineAlt()) {
+        <div class="flex items-center justify-between gap-4 p-4">
+          <dt class="text-ink-600">{{ i18n.t('أرضي ثانٍ') }}</dt>
+          <dd><a [href]="'tel:' + landlineAlt()!" class="font-semibold text-accent-700"><bdi class="numeric">{{ landlineAlt() }}</bdi></a></dd>
+        </div>
+      }
+      @if (email()) {
+        <div class="flex items-center justify-between gap-4 p-4">
+          <dt class="text-ink-600">{{ i18n.t('الإيميل') }}</dt>
+          <dd><a [href]="'mailto:' + email()" class="font-semibold text-accent-700"><bdi>{{ email() }}</bdi></a></dd>
+        </div>
+      }
+      @if (addressFull()) {
+        <div class="flex items-start justify-between gap-4 p-4">
+          <dt class="text-ink-600">{{ i18n.t('العنوان') }}</dt>
+          <dd class="max-w-xs text-end text-ink-800">{{ addressFull() }}</dd>
+        </div>
+      }
+      @if (hours()) {
+        <div class="flex items-center justify-between gap-4 p-4">
+          <dt class="text-ink-600">{{ i18n.t('مواعيد العمل') }}</dt>
+          <dd class="text-ink-800">{{ hours() }}</dd>
+        </div>
+      }
+    </dl>
+
+    <div class="flex flex-wrap gap-3">
+      <marseilia-whatsapp-button [phone]="whatsapp()" message="السلام عليكم." [label]="i18n.t('واتساب')" />
+      <a routerLink="/request-property" class="btn-secondary rounded-full px-6">{{ i18n.t('اطلب عقار') }}</a>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="card overflow-hidden">
+      <div class="brand-pattern relative flex h-56 flex-col justify-end p-6">
+        <div class="relative space-y-1.5">
+          <p class="eyebrow text-accent-300">{{ i18n.t('الموقع') }}</p>
+          @if (addressFull()) {
+            <p class="max-w-sm font-display text-lg font-bold leading-relaxed text-white">{{ addressFull() }}</p>
+          }
+          @if (plusCode()) {
+            <p class="text-xs text-white/75">
+              {{ i18n.t('بلس كود') }} <bdi class="numeric">{{ plusCode() }}</bdi>
+            </p>
+          }
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 border-t border-ink-200 bg-white p-4">
+        <a [href]="mapsUrl()" target="_blank" rel="noopener" class="btn-primary rounded-full px-5">{{ i18n.t('افتح في خرائط جوجل') }}</a>
+        <a [href]="osmUrl()" target="_blank" rel="noopener" class="btn-secondary rounded-full px-5">{{ i18n.t('افتح الخريطة') }}</a>
+      </div>
+    </div>
+
+    <div class="card space-y-2 p-6 text-sm text-ink-700">
+      <p class="font-semibold text-ink-900">{{ i18n.t('إزاي توصل') }}</p>
+      <p>{{ i18n.t('المكتب في الدور الأول فوق البنك العربي الأفريقي الدولي، على شارع شكري القواتلي. لو جاي بالعربية، نزّل عند البنك واطلع الدور الأول.') }}</p>
+      @if (groupWebsite()) {
+        <p class="text-xs text-ink-500">
+          {{ siteName() }} ·
+          <a [href]="groupWebsite()" target="_blank" rel="noopener" class="text-accent-700 hover:underline">{{ i18n.t('موقع المجموعة') }}</a>
+        </p>
+      }
+    </div>
+  </div>
+</section>
+
+@if (branches().length) {
+  <section class="container-page pb-16 pt-6 space-y-4">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink-900">{{ i18n.t('فروع المجموعة') }}</h2>
+      <p class="mt-1 max-w-prose text-sm text-ink-600">
+        {{ i18n.t('فروع مجموعة مرسيليا زي ما هي منشورة على موقعها الرسمي. دي فروع المجموعة، والمكتب اللي فوق هو اللي بيخدم العملاء هنا.') }}
+      </p>
+    </div>
+    <marseilia-branch-list [branches]="branches()" />
+  </section>
+}
