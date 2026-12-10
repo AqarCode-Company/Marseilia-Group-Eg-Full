@@ -458,7 +458,7 @@ export class ProjectsAdminPage {
   readonly tone = verificationTone;
 
   readonly headerNote =
-    'المشروعات اللي بتظهر في الكتالوج. المشروع مش بيتنشر غير لما تكون حالة التحقق مؤكدة أو مرجحة، وسحب أي مشروع منشور مسموح دايماً.';
+    'المشروعات اللي بتظهر في الكتالوج. المشروع غير منشور لحد ما تكون حالة التحقق مؤكدة أو مرجحة، وسحب أي مشروع منشور مسموح دايماً.';
 
   /** The shape this field wants, which is the dashboard's language, not the browser's. */
   readonly dateHint = dateFormatHint;

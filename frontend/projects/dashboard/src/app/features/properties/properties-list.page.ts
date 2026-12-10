@@ -333,7 +333,7 @@ import { AuthStore } from '../../core/auth.store';
         </ul>
 
         @if ((page()?.totalPages ?? 0) > 1) {
-          <nav class="flex flex-wrap items-center justify-center gap-2" aria-label="ترقيم الصفحات">
+          <nav class="flex flex-wrap items-center justify-center gap-2" aria-label="صفحات النتائج">
             <button
               type="button"
               class="btn-secondary"

@@ -502,7 +502,7 @@ export class BranchesAdminPage {
   readonly tone = verificationTone;
 
   readonly headerNote =
-    'العناوين اللي بتظهر في صفحة الاتصال. الفرع مش بيتنشر غير لما تكون حالة التحقق مؤكدة أو مرجحة، وسحب أي فرع منشور مسموح دايماً.';
+    'العناوين اللي بتظهر في صفحة الاتصال. الفرع غير منشور لحد ما تكون حالة التحقق مؤكدة أو مرجحة، وسحب أي فرع منشور مسموح دايماً.';
 
   kindLabel(kind: string): string {
     return kind === 'own_office' ? 'مكتب تابع' : 'فرع تابع للمجموعة';
