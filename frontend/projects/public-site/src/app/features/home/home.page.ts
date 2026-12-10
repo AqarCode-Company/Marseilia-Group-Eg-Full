@@ -58,12 +58,12 @@ import { SeoService } from '../../shared/seo.service';
           <p class="text-xs text-ink-500">{{ i18n.t('بلس كود') }} <bdi class="numeric">{{ plusCode() }}</bdi></p>
         }
         <a routerLink="/contact" class="inline-block pt-1 text-sm font-semibold text-accent-700 hover:underline"
-          >{{ i18n.t('الموقع والاتجاهات') }}</a
+          >{{ i18n.t('العنوان وإزاي توصل') }}</a
         >
       </article>
 
       <article class="card space-y-2 p-5">
-        <p class="eyebrow">{{ i18n.t('الكلام المباشر') }}</p>
+        <p class="eyebrow">{{ i18n.t('تواصل مباشر') }}</p>
         @if (hotline()) {
           <a [href]="'tel:' + hotline()" class="block font-display text-2xl font-bold text-ink-900">
             <bdi class="numeric">{{ hotline() }}</bdi>
@@ -86,12 +86,16 @@ import { SeoService } from '../../shared/seo.service';
       </article>
 
       <article class="card space-y-2 p-5 sm:col-span-2 lg:col-span-1">
-        <p class="eyebrow">{{ i18n.t('المشروع المرتبط') }}</p>
+        <p class="eyebrow">{{ i18n.t('نشاط المكتب') }}</p>
+        <!-- The office's own activity, in the office's words. identity.servicesAr holds the
+             group's activity, which belongs on the group pages and in the footer, not under a
+             label about this office. -->
+        <p class="text-sm text-ink-600">{{ i18n.t('بيع وتأجير ووساطة عقارية.') }}</p>
         @if (linkedProject()) {
-          <p class="font-display text-lg font-bold text-ink-900">{{ linkedProject() }}</p>
-          <p class="text-sm text-ink-600">{{ services() ?? i18n.t('بيع وتأجير ووساطة عقارية.') }}</p>
-        } @else {
-          <p class="text-sm text-ink-600">{{ services() ?? i18n.t('بيع وتأجير ووساطة عقارية.') }}</p>
+          <div class="space-y-1 border-t border-ink-200 pt-2">
+            <p class="text-xs text-ink-500">{{ i18n.t('المشروع المرتبط') }}</p>
+            <p class="font-display text-lg font-bold text-ink-900">{{ linkedProject() }}</p>
+          </div>
         }
         @if (groupWebsite()) {
           <a [href]="groupWebsite()" target="_blank" rel="noopener" class="inline-block pt-1 text-sm font-semibold text-accent-700 hover:underline"
@@ -327,7 +331,6 @@ export class HomePage {
   readonly plusCode = () => this.store.contact()?.plusCode ?? null;
   readonly addressFull = this.store.addressFull;
   readonly relation = this.store.relation;
-  readonly services = this.store.services;
   readonly linkedProject = this.store.linkedProject;
   readonly groupWebsite = this.store.groupWebsite;
 

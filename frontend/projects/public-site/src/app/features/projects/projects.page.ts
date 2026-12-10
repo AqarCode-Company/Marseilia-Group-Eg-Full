@@ -14,7 +14,7 @@ import { projectStatusLabel } from '../../shared/project-status';
   template: `
     <section class="border-b border-ink-200 bg-ink-0">
       <div class="container-page section-tight">
-        <p class="eyebrow">{{ i18n.t('المشاريع') }}</p>
+        <p class="eyebrow">{{ i18n.t('المشروعات') }}</p>
         <h1 class="mt-3 font-display text-3xl font-bold text-ink-900 sm:text-4xl">{{ i18n.t('مشروعات المجموعة') }}</h1>
         <p class="mt-4 max-w-prose text-ink-600">
           {{ i18n.t('المشروعات المنشورة على الموقع الرسمي لمجموعة مرسيليا. دي مشروعات المجموعة، ومكتبنا فرع تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.') }}
@@ -78,7 +78,7 @@ import { projectStatusLabel } from '../../shared/project-status';
         @if (!showProjects()) {
           <div class="mt-10">
             <marseilia-empty-state
-              [title]="i18n.t('قائمة المشاريع الكاملة تحت التأكيد')"
+              [title]="i18n.t('قائمة المشروعات الكاملة تحت التأكيد')"
               [message]="i18n.t('أسماء المشروعات وأسعارها على صفحات المجموعة بتتحدّث من عندهم. اللي فوق صور منشورة على موقع المجموعة، والتفاصيل الرسمية بنرجعها لموقعهم.')"
             >
               <a routerLink="/group" class="btn-primary">{{ i18n.t('صفحة المجموعة') }}</a>

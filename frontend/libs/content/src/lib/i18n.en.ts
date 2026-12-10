@@ -13,7 +13,7 @@ export const ENGLISH: Record<string, string> = {
   مرسيليا: 'Marseilia',
   'الصفحة الرئيسية': 'Home page',
   العقارات: 'Properties',
-  المشاريع: 'Projects',
+  المشروعات: 'Projects',
   خدماتنا: 'Services',
   'اعرض عقارك': 'List your property',
   'عن مرسيليا': 'About Marseilia',
@@ -21,7 +21,7 @@ export const ENGLISH: Record<string, string> = {
   'التنقل الرئيسي': 'Main navigation',
   'التنقل على الموبايل': 'Mobile navigation',
   القائمة: 'Menu',
-  الموقع: 'The site',
+  'صفحات الموقع': 'Site pages',
   تواصل: 'Contact',
   قانوني: 'Legal',
   'روابط الموقع': 'Site links',
@@ -49,12 +49,13 @@ export const ENGLISH: Record<string, string> = {
   // ---- home ----
   المكتب: 'The office',
   'بلس كود': 'Plus code',
-  'الموقع والاتجاهات': 'Location and directions',
-  'الكلام المباشر': 'Straight talk',
+  'العنوان وإزاي توصل': 'Address and directions',
+  'تواصل مباشر': 'Talk to us directly',
   موبايل: 'Mobile',
   أرضي: 'Landline',
   واتساب: 'WhatsApp',
   'المشروع المرتبط': 'Linked project',
+  'نشاط المكتب': 'What the office does',
   'بيع وتأجير ووساطة عقارية.': 'Sales, lettings and property brokerage.',
   'موقع مرسيليا جروب': 'Marseilia Group website',
   المجموعة: 'The group',
@@ -85,7 +86,7 @@ export const ENGLISH: Record<string, string> = {
   آلاف: 'thousand',
 
   // ---- shared pieces ----
-  'لا توجد نتائج': 'No results',
+  'مفيش نتائج': 'No results',
   'جرّب تغيير الفلاتر أو تواصل معنا وهنساعدك تلاقي اللي بتدور عليه.':
     'Try different filters, or talk to us and we will help you find what you are after.',
   'تواصل واتساب': 'Message on WhatsApp',
@@ -97,7 +98,10 @@ export const ENGLISH: Record<string, string> = {
     'Details agree across more than one public source, and are waiting on the owner to confirm them.',
   'مرصودة من مصدر عام واحد.': 'Observed in a single public source.',
   'غير مؤكدة، ولا تُنشر قبل التأكيد.': 'Unconfirmed, and not published before it is confirmed.',
-  بيانات: 'Details',
+  'البيانات مؤكدة': 'Details confirmed',
+  'البيانات مرجحة': 'Details probable',
+  'البيانات مرصودة': 'Details observed',
+  'البيانات غير مؤكدة': 'Details unconfirmed',
   'الصفحة مش موجودة': 'This page does not exist',
   'يمكن العقار اتشال أو اللينك قديم.': 'The property may have been taken down, or the link is old.',
   'شوف العقارات المتاحة': 'See the properties available',
@@ -108,17 +112,15 @@ export const ENGLISH: Record<string, string> = {
     'The filters are kept in the link, so you can send it to someone exactly as it is.',
   الفلاتر: 'Filters',
   النوع: 'Type',
-  'كلمة بحث': 'Search word',
+  'ابحث بكلمة': 'Search by keyword',
   'شارع، نوع، وصف': 'Street, type, description',
   'أقل سعر': 'Lowest price',
   'أعلى سعر': 'Highest price',
-  'أقل عدد غرف': 'Fewest bedrooms',
-  'أي عدد': 'Any number',
   'امسح الفلاتر': 'Clear the filters',
   'بنجيب النتائج...': 'Getting the results...',
   عقار: 'properties',
   الترتيب: 'Sort',
-  'ترقيم الصفحات': 'Page numbers',
+  'صفحات النتائج': 'Result pages',
   صفحة: 'Page',
   من: 'of',
   'مفيش نتائج بالفلاتر دي': 'Nothing matches these filters',
@@ -229,11 +231,11 @@ export const ENGLISH: Record<string, string> = {
 
   // ---- contact ----
   'أرضي ثانٍ': 'Second landline',
+  الموقع: 'Location',
   العنوان: 'Address',
   'مواعيد العمل': 'Opening hours',
-  'بلك كود': 'Plus code',
   'افتح في خرائط جوجل': 'Open in Google Maps',
-  'خريطة مفتوحة': 'Open map',
+  'افتح الخريطة': 'Open the map',
   'إزاي توصل': 'How to get there',
   'المكتب في الدور الأول فوق البنك العربي الأفريقي الدولي، على شارع شكري القواتلي. لو جاي بالعربية، نزّل عند البنك واطلع الدور الأول.':
     'The office is on the first floor above the Arab African International Bank, on Shoukry El-Kawatly Street. If you come by car, stop at the bank and go up to the first floor.',
@@ -243,6 +245,8 @@ export const ENGLISH: Record<string, string> = {
 
   // ---- services ----
   'اسأل عن المشروع': 'Ask about the project',
+  '<p>بنشتغل على تلات حاجات، وكل واحدة ليها خطوات واضحة ومسؤول واحد.</p>':
+    'We work on three things, and each one has clear steps and a single person responsible for it.',
   '<p>بنشتغل على أربع حاجات، وكل واحدة ليها خطوات واضحة ومسؤول واحد.</p>':
     '<p>We work on four things, and each one has clear steps and a single person responsible for it.</p>',
   'بيع عقار': 'Selling a property',
@@ -284,16 +288,15 @@ export const ENGLISH: Record<string, string> = {
   'الصياغة النهائية بتراجع مع مستشار قانوني قبل الإطلاق.':
     'The final wording is reviewed with a legal adviser before launch.',
   'مرسيليا جروب': 'Marseilia Group',
-  'الصفحة غير موجودة': 'Page not found',
   // ---- about ----
-  'العلاقة بالمجموعة': 'Relation to the group',
+  'علاقة المكتب بالمجموعة': 'The office and the group',
   التصنيف: 'Category',
   'نشاط المجموعة': "The group's activity",
-  'مشاريع وشركات وفروع مرسيليا جروب': "Marseilia Group's projects, companies and branches",
+  'مشروعات وشركات وفروع مرسيليا جروب': "Marseilia Group's projects, companies and branches",
   فرع: 'Branch',
   'شارع شكري القواتلي، فوق البنك العربي الأفريقي الدولي':
     'Shoukry El-Kawatly Street, above the Arab African International Bank',
-  'حالة البيانات': 'Data status',
+  'مدى تأكيد البيانات': 'Confirmation status',
   'بيانات التواصل من مصادر عامة، وفي انتظار تأكيد المالك على الأرقام والمواعيد.':
     'The contact details come from public sources and are waiting on the owner to confirm the numbers and the opening hours.',
   'كلمنا للتصحيح': 'Tell us and we will correct it',
@@ -303,10 +306,10 @@ export const ENGLISH: Record<string, string> = {
   'صفحة المجموعة': 'The group page',
   'المشروعات المنشورة على الموقع الرسمي لمجموعة مرسيليا. دي مشروعات المجموعة، ومكتبنا فرع تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.':
     "The projects published on the group's own site. These are the group's projects; our office is a branch of the group and is not one of the branches listed there.",
-  'قائمة المشاريع الكاملة تحت التأكيد': 'The full project list is still being confirmed',
+  'قائمة المشروعات الكاملة تحت التأكيد': 'The full project list is still being confirmed',
   'أسماء المشروعات وأسعارها على صفحات المجموعة بتتحدث من عندهم. اللي فوق صور منشورة على موقع المجموعة، والتفاصيل الرسمية بنرجعها لموقعهم.':
     'Project names and prices on the group pages are updated by the group itself. The pictures above are published on the group site; the official details link back to it.',
-  'المشاريع والفروع المنشورة على الموقع الرسمي لمجموعة مرسيليا. فرعنا تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.':
+  'المشروعات والفروع المنشورة على الموقع الرسمي لمجموعة مرسيليا. فرعنا تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.':
     "The projects and branches published on the group's own site. Our branch belongs to the group and is not one of the branches listed there.",
   'بيانات المجموعة بتتحدث من لوحة التحكم.': 'Group details are updated from the dashboard.',
   'كلم الفرع': 'Call the branch',
@@ -340,7 +343,6 @@ export const ENGLISH: Record<string, string> = {
   'ابعتلنا اسم المشروع وهنرجعلك بالوحدات المتاحة والأسعار من المكتب.':
     'Send us the project name and we will come back with the units available and prices from the office.',
   'اطلب تفاصيل المشروع': 'Request project details',
-  'كل المشاريع': 'All projects',
   'قبل ما تسأل': 'Before you ask',
   'المشروع ده من مشروعات المجموعة المنشورة على موقعها، ومكتبنا فرع تابع للمجموعة.':
     "This project is one of the group's projects published on its site, and this office is a branch of the group.",

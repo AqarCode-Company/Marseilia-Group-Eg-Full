@@ -18,7 +18,7 @@ import { RevealDirective, VerificationBadgeComponent } from '@marseilia/ui';
           <dl class="card mt-8 grid gap-0 divide-y divide-ink-200 text-sm">
             @if (relation()) {
               <div class="flex flex-wrap items-center justify-between gap-2 p-4">
-                <dt class="text-ink-600">{{ i18n.t('العلاقة بالمجموعة') }}</dt>
+                <dt class="text-ink-600">{{ i18n.t('علاقة المكتب بالمجموعة') }}</dt>
                 <dd class="font-semibold text-ink-900">{{ relation() }}</dd>
               </div>
             }
@@ -43,7 +43,7 @@ import { RevealDirective, VerificationBadgeComponent } from '@marseilia/ui';
             <div class="flex flex-wrap items-center justify-between gap-2 p-4">
               <dt class="text-ink-600">{{ i18n.t('المجموعة') }}</dt>
               <dd>
-                <a routerLink="/group" class="font-semibold text-accent-700 hover:underline">{{ i18n.t('مشاريع وشركات وفروع مرسيليا جروب') }}</a>
+                <a routerLink="/group" class="font-semibold text-accent-700 hover:underline">{{ i18n.t('مشروعات وشركات وفروع مرسيليا جروب') }}</a>
               </dd>
             </div>
             @if (groupWebsite()) {
@@ -74,7 +74,7 @@ import { RevealDirective, VerificationBadgeComponent } from '@marseilia/ui';
 
           <div class="card space-y-2 p-5 text-sm text-ink-600">
             <div class="flex items-center gap-2">
-              <p class="font-semibold text-ink-900">{{ i18n.t('حالة البيانات') }}</p>
+              <p class="font-semibold text-ink-900">{{ i18n.t('مدى تأكيد البيانات') }}</p>
               <marseilia-verification-badge [status]="status()" />
             </div>
             <p>

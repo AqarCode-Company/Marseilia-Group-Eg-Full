@@ -4,7 +4,7 @@ export const PROJECT_ROUTES: Routes = [
   {
     path: '',
     loadComponent: () => import('./projects.page').then((m) => m.ProjectsPage),
-    title: 'المشاريع',
+    title: 'المشروعات',
   },
   {
     path: ':slug',

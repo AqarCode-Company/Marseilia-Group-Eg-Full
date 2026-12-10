@@ -18,6 +18,6 @@ import { I18nService } from '@marseilia/content';
 export class EmptyStateComponent {
   readonly i18n = inject(I18nService);
 
-  readonly title = input('لا توجد نتائج');
+  readonly title = input('مفيش نتائج');
   readonly message = input('جرّب تغيير الفلاتر أو تواصل معنا وهنساعدك تلاقي اللي بتدور عليه.');
 }

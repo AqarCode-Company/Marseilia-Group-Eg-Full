@@ -84,7 +84,7 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = {
           </fieldset>
 
           <div>
-            <label class="label" for="q">{{ i18n.t('كلمة بحث') }}</label>
+            <label class="label" for="q">{{ i18n.t('ابحث بكلمة') }}</label>
             <input
               id="q"
               class="field"
@@ -120,9 +120,9 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = {
           </div>
 
           <div>
-            <label class="label" for="bedrooms">{{ i18n.t('أقل عدد غرف') }}</label>
+            <label class="label" for="bedrooms">{{ i18n.t('الغرف') }}</label>
             <select id="bedrooms" class="field" (change)="setNumber('bedroomsMin', $event)">
-              <option value="">{{ i18n.t('أي عدد') }}</option>
+              <option value="">{{ i18n.t('الكل') }}</option>
               @for (count of bedroomOptions; track count) {
                 <option [value]="count" [selected]="filters().bedroomsMin === count">
                   {{ count }}
@@ -178,7 +178,7 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = {
             @if (page()!.totalPages > 1) {
               <nav
                 class="flex items-center justify-center gap-2"
-                [attr.aria-label]="i18n.t('ترقيم الصفحات')"
+                [attr.aria-label]="i18n.t('صفحات النتائج')"
               >
                 <button
                   type="button"

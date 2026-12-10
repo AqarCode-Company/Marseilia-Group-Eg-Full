@@ -19,7 +19,7 @@ describe('EmptyStateComponent', () => {
     const fixture = TestBed.createComponent(EmptyStateComponent);
     await fixture.whenStable();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('لا توجد نتائج');
+    expect(text).toContain('مفيش نتائج');
     expect(text).toContain('جرّب تغيير الفلاتر');
   });
 

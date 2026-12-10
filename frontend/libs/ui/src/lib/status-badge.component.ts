@@ -32,7 +32,7 @@ const VERIFICATION: Record<string, StatusLook> = {
   Possible: { ar: 'محتمل', tone: 'warning' },
   Observed: { ar: 'مرصود', tone: 'warning' },
   Unverified: { ar: 'غير مؤكد', tone: 'neutral' },
-  NotPublished: { ar: 'مش بيتنشر', tone: 'neutral' },
+  NotPublished: { ar: 'غير منشور', tone: 'neutral' },
 };
 
 const PROJECT: Record<string, StatusLook> = {

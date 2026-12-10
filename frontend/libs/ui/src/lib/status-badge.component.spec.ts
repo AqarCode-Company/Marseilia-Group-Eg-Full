@@ -50,7 +50,7 @@ describe('the status vocabularies', () => {
     expect(verificationLabel('Possible')).toBe('محتمل');
     expect(verificationLabel('Observed')).toBe('مرصود');
     expect(verificationLabel('Unverified')).toBe('غير مؤكد');
-    expect(verificationLabel('NotPublished')).toBe('مش بيتنشر');
+    expect(verificationLabel('NotPublished')).toBe('غير منشور');
   });
 
   it('tones a confirmation apart from a guess', () => {

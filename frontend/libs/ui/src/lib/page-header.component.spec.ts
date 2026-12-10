@@ -6,7 +6,7 @@ import { PageHeaderComponent, PageHeaderNoteDirective } from './page-header.comp
 @Component({
   imports: [PageHeaderComponent],
   template: `
-    <marseilia-page-header title="المشاريع" description="المشاريع اللي بتظهر في الكتالوج.">
+    <marseilia-page-header title="المشروعات" description="المشروعات اللي بتظهر في الكتالوج.">
       <button type="button" class="btn-primary">مشروع جديد</button>
     </marseilia-page-header>
   `,
@@ -26,8 +26,8 @@ describe('the page header', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.querySelectorAll('h1').length).toBe(1);
-    expect(host.querySelector('h1')?.textContent?.trim()).toBe('المشاريع');
-    expect(host.querySelector('p')?.textContent?.trim()).toBe('المشاريع اللي بتظهر في الكتالوج.');
+    expect(host.querySelector('h1')?.textContent?.trim()).toBe('المشروعات');
+    expect(host.querySelector('p')?.textContent?.trim()).toBe('المشروعات اللي بتظهر في الكتالوج.');
     expect(host.querySelector('button')?.textContent?.trim()).toBe('مشروع جديد');
   });
 

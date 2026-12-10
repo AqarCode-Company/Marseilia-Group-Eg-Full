@@ -28,7 +28,7 @@ interface Draft {
   imports: [FormsModule, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
-      <marseilia-page-header title="المشاريع" [description]="headerNote">
+      <marseilia-page-header title="المشروعات" [description]="headerNote">
         <button type="button" class="btn-primary" (click)="toggleCreate()">
           {{ creating() ? 'إلغاء' : 'مشروع جديد' }}
         </button>
@@ -107,7 +107,7 @@ interface Draft {
           }
         </div>
       } @else if (rows().length === 0) {
-        <div class="card p-8 text-center text-sm text-ink-600">مفيش مشاريع لسه.</div>
+        <div class="card p-8 text-center text-sm text-ink-600">مفيش مشروعات لسه.</div>
       } @else {
         <div class="space-y-2">
           @for (row of rows(); track row.id) {
@@ -315,7 +315,7 @@ export class ProjectsAdminPage {
       },
       error: (error: { message?: string }) => {
         this.loading.set(false);
-        this.error.set(error.message ?? 'تعذر تحميل المشاريع.');
+        this.error.set(error.message ?? 'تعذر تحميل المشروعات.');
       },
     });
     this.api.options().subscribe({
@@ -452,7 +452,7 @@ export class ProjectsAdminPage {
   readonly tone = verificationTone;
 
   readonly headerNote =
-    'المشاريع اللي بتظهر في الكتالوج. المشروع مش بيتنشر غير لما تكون حالة التحقق مؤكدة أو مرجحة، وسحب أي مشروع منشور مسموح دايماً.';
+    'المشروعات اللي بتظهر في الكتالوج. المشروع مش بيتنشر غير لما تكون حالة التحقق مؤكدة أو مرجحة، وسحب أي مشروع منشور مسموح دايماً.';
 
   /** The shape this field wants, which is the dashboard's language, not the browser's. */
   readonly dateHint = dateFormatHint;

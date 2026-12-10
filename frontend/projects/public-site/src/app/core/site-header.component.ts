@@ -257,7 +257,7 @@ export class SiteHeaderComponent {
 
   readonly nav = [
     { path: '/properties', label: 'العقارات' },
-    { path: '/projects', label: 'المشاريع' },
+    { path: '/projects', label: 'المشروعات' },
     { path: '/services', label: 'خدماتنا' },
     { path: '/sell-or-rent', label: 'اعرض عقارك' },
     { path: '/about', label: 'عن مرسيليا' },
