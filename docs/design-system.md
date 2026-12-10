@@ -108,6 +108,10 @@ contract is a component in `libs/ui`.
 | `TooltipDirective` | `[appTooltip]` | the accessible hint |
 | `SelectFieldComponent` | `marseilia-select` | a labelled select: filters and form pickers |
 | `SearchFieldComponent` | `marseilia-search` | a labelled search box with its icon and clear action |
+| `PaginationComponent` | `marseilia-pagination` | previous, «صفحة x من y», next, for any paged list |
+| `DialogComponent` | `marseilia-dialog` | a modal that traps focus, locks the page and closes on Escape |
+| `TabsComponent` | `marseilia-tabs` | a tablist with roving tabindex and arrow keys |
+| `RichTextComponent` | `marseilia-rich-text` | a block body: four formatting buttons over a surface, with the source behind a toggle |
 
 ### States
 
@@ -133,6 +137,32 @@ picker, which is the only picker that behaves there, and it brings its keyboard,
 autofill behaviour with it. A screen passes `label`, `options` and a `value` model; it does not
 write an `<option>` or a chevron of its own. If the product ever needs a listbox, that change is
 this one file.
+
+### The dialog and the tabs
+
+`marseilia-dialog` owns the shell and nothing else: it locks the page behind, moves focus into the
+panel, keeps Tab inside it, closes on Escape and on a click outside, and gives focus back to
+whatever opened it. The look is the caller's, through `panelClass`, `backdropClass` and
+`overlayClass`, so a site with its own modal styling keeps it.
+
+`marseilia-tabs` is a real tablist: `aria-selected`, roving tabindex, arrow keys plus Home and End.
+The panel stays with the screen, which renders whatever the active value says.
+
+One trap worth knowing: `@defer (when condition)` loads the content when the condition first turns
+true and does **not** destroy it when the condition turns false. A modal wrapped that way stays on
+screen after its close button fires. Nest the `@defer` inside an `@if` - the `@if` closes it, the
+`@defer` keeps the chunk lazy.
+
+### The body editor
+
+`marseilia-rich-text` is the content block's body: bold, heading, bulleted list and paragraph over a
+contenteditable surface, with «عرض الكود» opening the source over the same value. It holds HTML,
+because the public pages render HTML, and it sanitises nothing: the page sanitises on save through
+`sanitizeBlockHtml`, so both surfaces and any future caller go through the same allowlist.
+
+The toolbar leans on `document.execCommand`, deprecated on paper and implemented everywhere we
+target. That call is confined to one method, so replacing it with selection and range code later
+does not touch a screen.
 
 ### The search field
 

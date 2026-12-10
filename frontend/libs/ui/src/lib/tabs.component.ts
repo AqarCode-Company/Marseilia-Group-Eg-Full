@@ -22,7 +22,7 @@ export interface TabOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="flex gap-1 rounded-sm bg-ink-50 p-1"
+      class="flex flex-wrap gap-1 rounded-sm bg-ink-50 p-1"
       role="tablist"
       tabindex="-1"
       [attr.aria-label]="ariaLabel()"
