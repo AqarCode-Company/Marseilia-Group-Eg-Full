@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
-import { FollowUpItem, STAGE_LABELS } from '@marseilia/models';
+import { FollowUpItem, STAGE_LABELS, taskKindLabel } from '@marseilia/models';
 import { NoticeComponent, PageHeaderComponent } from '@marseilia/ui';
 import {
   formatDate,
@@ -124,7 +124,7 @@ import {
                   <td>
                     <bdi class="numeric" dir="ltr">{{ phone(item.phone) }}</bdi>
                   </td>
-                  <td>{{ item.taskTitle ?? item.taskType ?? '-' }}</td>
+                  <td>{{ item.taskTitle ?? taskKindLabel(item.taskType) }}</td>
                   <td class="text-xs">{{ stage(item.stage) }}</td>
                   <td>
                     <span [class.text-danger-700]="item.isOverdue">{{ due(item.dueAtUtc) }}</span>
@@ -192,7 +192,7 @@ import {
                     <bdi class="numeric" dir="ltr">{{ phone(item.phone) }}</bdi>
                   </p>
                   <p class="mt-1 text-sm text-ink-800">
-                    {{ item.taskTitle ?? item.taskType ?? '-' }}
+                    {{ item.taskTitle ?? taskKindLabel(item.taskType) }}
                   </p>
                 </div>
                 <span
@@ -244,6 +244,9 @@ import {
   `,
 })
 export class TodayPage {
+
+  /** Task kinds reach the template through this field: a module-scope function is not visible there. */
+  readonly taskKindLabel = taskKindLabel;
   private readonly api = inject(AdminApiService);
 
   readonly today = formatDate(new Date());

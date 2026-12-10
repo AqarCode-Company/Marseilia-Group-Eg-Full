@@ -44,6 +44,26 @@ export function inquiryKindLabel(kind: string): string {
   return INQUIRY_KIND_LABELS[code] ?? 'طلب';
 }
 
+/** How a task or activity kind is written on a dashboard screen. */
+export const TASK_KIND_LABELS: Record<string, string> = {
+  call: 'مكالمة',
+  whatsapp: 'واتساب',
+  meeting: 'مقابلة',
+  note: 'ملاحظة',
+  viewing: 'معاينة',
+  email: 'إيميل',
+  document: 'مستند',
+  follow_up: 'متابعة',
+  system: 'تغيير آلي',
+  other: 'أخرى',
+};
+
+/** A task kind in Arabic. A code the table does not know is named as an unknown kind, not printed. */
+export function taskKindLabel(kind: string | null | undefined): string {
+  if (!kind) return '—';
+  return TASK_KIND_LABELS[kind] ?? 'نوع غير معروف';
+}
+
 export interface CreateInquiryRequest {
   kind: InquiryKind;
   propertyReference?: string | null;

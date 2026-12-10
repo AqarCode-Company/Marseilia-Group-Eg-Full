@@ -11,7 +11,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { DateTimeFieldComponent } from '../../shared/date-time-field.component';
-import { AdminPropertyListItem, AgentOption, LeadDetail, STAGE_LABELS } from '@marseilia/models';
+import { AdminPropertyListItem, AgentOption, LeadDetail, STAGE_LABELS, taskKindLabel } from '@marseilia/models';
 import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from '@marseilia/util';
 import { NoticeComponent, SelectFieldComponent } from '@marseilia/ui';
 
@@ -436,19 +436,7 @@ export class LeadDetailPage implements OnInit {
   readonly when = (value: string) => `${relativeArabic(value)} · ${formatDateTime(value)}`;
   readonly stageLabel = (value: string) =>
     STAGE_LABELS[value as keyof typeof STAGE_LABELS] ?? 'مرحلة غير معروفة';
-  readonly kindLabel = (value: string) =>
-    ({
-      call: 'مكالمة',
-      whatsapp: 'واتساب',
-      meeting: 'مقابلة',
-      note: 'ملاحظة',
-      viewing: 'معاينة',
-      email: 'إيميل',
-      document: 'مستند',
-      follow_up: 'متابعة',
-      system: 'تغيير آلي',
-      other: 'أخرى',
-    })[value] ?? 'نشاط';
+  readonly kindLabel = (value: string) => taskKindLabel(value);
 
   readonly budget = (l: LeadDetail) =>
     l.budgetMin || l.budgetMax
