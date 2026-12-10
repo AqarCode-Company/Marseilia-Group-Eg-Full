@@ -109,8 +109,8 @@ import { formatNumber } from '@marseilia/util';
                   <span class="truncate text-ink-800">{{ item.titleAr }}</span>
                   <span class="whitespace-nowrap text-xs text-ink-500">
                     <bdi class="numeric">{{ item.referenceCode }}</bdi> ·
-                    <bdi class="numeric">{{ item.daysListed }}</bdi> يوم ·
-                    <bdi class="numeric">{{ item.mediaCount }}</bdi> صورة
+                    <bdi class="numeric">{{ n(item.daysListed) }}</bdi> يوم ·
+                    <bdi class="numeric">{{ n(item.mediaCount) }}</bdi> صورة
                   </span>
                 </li>
               } @empty {
