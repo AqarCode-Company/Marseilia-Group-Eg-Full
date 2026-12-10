@@ -42,10 +42,12 @@ const PROJECT: Record<string, StatusLook> = {
   unverified: { ar: 'غير مؤكد', tone: 'neutral' },
 };
 
-/** An unknown code is shown as itself in the neutral tone: inventing a label would hide a bug. */
+/** A code the table does not know is named in Arabic in the neutral tone. Printing the code would
+ * put an English token in an Arabic screen, and the office cannot act on it; «غير معروف» says the
+ * same thing and is still visibly not a real state. */
 function look(table: Record<string, StatusLook>, code: string | null | undefined): StatusLook {
   if (!code) return { ar: '—', tone: 'neutral' };
-  return table[code] ?? { ar: code, tone: 'neutral' };
+  return table[code] ?? { ar: 'غير معروف', tone: 'neutral' };
 }
 
 export function verificationLabel(code: string | null | undefined): string {

@@ -32,10 +32,16 @@ const INQUIRY_KIND_ALIASES: Record<string, InquiryKind> = {
   contactmessage: 'contact_message',
 };
 
-/** The Arabic label for a kind however the API spelled it, falling back to the raw value. */
+/** The Arabic label for a kind however the API spelled it. A code the table does not know is
+ * named as a request, not printed: the office reads Arabic, and a code on screen is a bug they
+ * cannot act on. */
 export function inquiryKindLabel(kind: string): string {
-  const code = INQUIRY_KIND_ALIASES[kind] ?? (kind as InquiryKind);
-  return INQUIRY_KIND_LABELS[code] ?? kind;
+  const normalised = (kind ?? '').trim();
+  const code =
+    INQUIRY_KIND_ALIASES[normalised] ??
+    INQUIRY_KIND_ALIASES[normalised.toLowerCase().replace(/[_-]/g, '')] ??
+    (normalised as InquiryKind);
+  return INQUIRY_KIND_LABELS[code] ?? 'طلب';
 }
 
 export interface CreateInquiryRequest {

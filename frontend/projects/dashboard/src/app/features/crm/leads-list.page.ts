@@ -417,7 +417,7 @@ export class LeadsListPage {
 
   readonly stages = Object.keys(STAGE_LABELS) as (keyof typeof STAGE_LABELS)[];
 
-  readonly label = (stage: string) => STAGE_LABELS[stage as keyof typeof STAGE_LABELS] ?? stage;
+  readonly label = (stage: string) => STAGE_LABELS[stage as keyof typeof STAGE_LABELS] ?? 'مرحلة غير معروفة';
   readonly phone = (value: string) => formatEgyptianPhone(value);
   readonly next = (value: string) => `${relativeArabic(value)} (${formatDate(value)})`;
   readonly isOverdue = (value: string | null) => !!value && new Date(value).getTime() < Date.now();

@@ -432,7 +432,7 @@ export class LeadDetailPage implements OnInit {
   readonly whatsapp = (phone: string) => `https://wa.me/${phone.replace(/[^\d]/g, '')}`;
   readonly when = (value: string) => `${relativeArabic(value)} · ${formatDateTime(value)}`;
   readonly stageLabel = (value: string) =>
-    STAGE_LABELS[value as keyof typeof STAGE_LABELS] ?? value;
+    STAGE_LABELS[value as keyof typeof STAGE_LABELS] ?? 'مرحلة غير معروفة';
   readonly kindLabel = (value: string) =>
     ({
       call: 'مكالمة',
@@ -445,7 +445,7 @@ export class LeadDetailPage implements OnInit {
       follow_up: 'متابعة',
       system: 'تغيير آلي',
       other: 'أخرى',
-    })[value] ?? value;
+    })[value] ?? 'نشاط';
 
   readonly budget = (l: LeadDetail) =>
     l.budgetMin || l.budgetMax

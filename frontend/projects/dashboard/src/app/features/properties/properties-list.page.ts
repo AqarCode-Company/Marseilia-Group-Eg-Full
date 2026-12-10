@@ -396,8 +396,8 @@ export class PropertiesListPage {
   readonly updated = (value: string) => formatDate(value);
   readonly price = (item: AdminPropertyListItem) =>
     formatPrice(item.price, 'EGP', item.priceOnRequest);
-  readonly statusLabel = (code: string) => PROPERTY_STATUS_LABELS[code] ?? code;
-  readonly listingLabel = (code: string) => LISTING_TYPE_LABELS[code] ?? code;
+  readonly statusLabel = (code: string) => PROPERTY_STATUS_LABELS[code] ?? 'حالة غير معروفة';
+  readonly listingLabel = (code: string) => LISTING_TYPE_LABELS[code] ?? 'نوع غير معروف';
   readonly typeLabel = (code: string) => this.typeNames()[code] ?? code.replace(/_/g, ' ');
   readonly media = (count: number) => (count === 0 ? '—' : formatNumber(count));
   readonly priceShort = (item: AdminPropertyListItem) =>

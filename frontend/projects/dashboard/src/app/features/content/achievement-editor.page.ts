@@ -131,7 +131,7 @@ export class AchievementEditorPage {
   private readonly router = inject(Router);
 
   readonly kinds = Object.keys(ACHIEVEMENT_KIND_LABELS);
-  readonly kindLabel = (kind: string) => ACHIEVEMENT_KIND_LABELS[kind] ?? kind;
+  readonly kindLabel = (kind: string) => ACHIEVEMENT_KIND_LABELS[kind] ?? 'أخرى';
   readonly verificationCodes = VERIFICATION_CODES;
   readonly label = (code: string) => verificationLabel(code);
 
