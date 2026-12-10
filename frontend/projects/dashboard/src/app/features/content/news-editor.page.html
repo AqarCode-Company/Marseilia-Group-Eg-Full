@@ -41,15 +41,14 @@
           <span class="text-xs text-ink-500">حروف إنجليزي صغيرة وأرقام وشرطات بس.</span>
         </label>
 
-        <label class="space-y-1">
-          <span class="text-sm text-ink-700">تاريخ النشر</span>
-          <input
-            class="input w-full"
+        <div class="space-y-1">
+          <label class="text-sm text-ink-700" for="news-published-at">تاريخ النشر</label>
+          <marseilia-date-time
             name="publishedAt"
-            type="datetime-local"
-            [(ngModel)]="publishedAtLocal"
+            fieldId="news-published-at"
+            [(ngModel)]="draft.publishedAtUtc"
           />
-        </label>
+        </div>
 
         <marseilia-select
           name="verification"

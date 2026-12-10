@@ -93,7 +93,7 @@ describe('the news story editor', () => {
     expect(api.adminNewsItem).toHaveBeenCalledWith(7);
     expect(page.isEdit()).toBe(true);
     expect(page.draft.bodyAr).toBe('نص الخبر');
-    expect(page.publishedAtLocal).not.toBe('');
+    expect(page.draft.publishedAtUtc).toBe(STORY.publishedAtUtc);
     expect(page.audit()).toContain('منى');
     expect(page.audit()).toContain('أحمد');
 

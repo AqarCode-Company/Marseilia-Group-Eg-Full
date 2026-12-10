@@ -5,6 +5,7 @@ import { AdminApiService } from '@marseilia/data-access';
 import { SaveNewsPayload } from '@marseilia/models';
 import { NoticeComponent, PageHeaderComponent, SelectFieldComponent, verificationLabel } from '@marseilia/ui';
 import { formatDateTime } from '@marseilia/util';
+import { DateTimeFieldComponent } from '../../shared/date-time-field.component';
 
 /** The codes the column stores, in the order the office reads them. */
 const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', 'Observed', 'NotPublished'];
@@ -20,7 +21,7 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
 @Component({
   selector: 'marseilia-news-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SelectFieldComponent, FormsModule, RouterLink, PageHeaderComponent, NoticeComponent],
+  imports: [SelectFieldComponent, FormsModule, RouterLink, PageHeaderComponent, NoticeComponent, DateTimeFieldComponent],
   templateUrl: './news-editor.page.html',
 })
 export class NewsEditorPage {
@@ -54,8 +55,6 @@ export class NewsEditorPage {
     verificationStatus: 'Unverified',
     rowVersion: null,
   };
-
-  publishedAtLocal = '';
 
   /** Who wrote the story and who last saved it, in the archive's own record. */
   readonly createdAtUtc = signal<string | null>(null);
@@ -104,7 +103,6 @@ export class NewsEditorPage {
         this.draft.verificationStatus = story.verificationStatus;
         this.draft.rowVersion = story.rowVersion;
         this.draft.isPublished = story.isPublished;
-        this.publishedAtLocal = toLocalInput(story.publishedAtUtc);
         this.createdAtUtc.set(story.createdAtUtc);
         this.createdByName.set(story.createdByName);
         this.updatedAtUtc.set(story.updatedAtUtc);
@@ -125,7 +123,7 @@ export class NewsEditorPage {
 
     const payload: SaveNewsPayload = {
       ...this.draft,
-      publishedAtUtc: fromLocalInput(this.publishedAtLocal),
+      publishedAtUtc: this.draft.publishedAtUtc || null,
       titleEn: blank(this.draft.titleEn),
       excerptAr: blank(this.draft.excerptAr),
       bodyAr: blank(this.draft.bodyAr),
@@ -152,20 +150,4 @@ export class NewsEditorPage {
 function blank(value: string | null | undefined): string | null {
   const trimmed = (value ?? '').trim();
   return trimmed.length === 0 ? null : trimmed;
-}
-
-/** The stored instant as the browser's own local clock, which is what a datetime input shows. */
-function toLocalInput(value: string | null): string {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-/** An empty field means "leave the stored date alone", not midnight in 1970. */
-function fromLocalInput(value: string): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
