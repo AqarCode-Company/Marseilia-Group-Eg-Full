@@ -299,7 +299,7 @@ export class BranchesAdminPage {
   readonly newKind = signal('corporate');
   readonly newStatus = signal('Unverified');
   readonly kindOptions = [
-    { value: 'corporate', label: 'فرع تابع للمجموعة' },
+    { value: 'corporate', label: 'فرع تابع لمرسيليا جروب' },
     { value: 'own_office', label: 'مكتب تابع' },
   ];
   readonly statusOptions = computed(() =>
@@ -505,6 +505,6 @@ export class BranchesAdminPage {
     'العناوين اللي بتظهر في صفحة الاتصال. الفرع غير منشور لحد ما تكون حالة التحقق مؤكدة أو مرجحة، وسحب أي فرع منشور مسموح دايماً.';
 
   kindLabel(kind: string): string {
-    return kind === 'own_office' ? 'مكتب تابع' : 'فرع تابع للمجموعة';
+    return kind === 'own_office' ? 'مكتب تابع' : 'فرع تابع لمرسيليا جروب';
   }
 }
