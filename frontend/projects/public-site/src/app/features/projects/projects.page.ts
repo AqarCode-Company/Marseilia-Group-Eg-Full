@@ -3,14 +3,14 @@ import { RouterLink } from '@angular/router';
 import { SiteBootstrapStore, I18nService, LanguageService } from '@marseilia/content';
 import { ProjectsApiService } from '@marseilia/data-access';
 import { ProjectSummary } from '@marseilia/models';
-import { EmptyStateComponent, RevealDirective } from '@marseilia/ui';
+import { EmptyStateComponent, IconComponent, RevealDirective } from '@marseilia/ui';
 import { GROUP_PROJECT_SHOTS } from '../../shared/group-projects';
 import { projectStatusLabel } from '../../shared/project-status';
 
 @Component({
   selector: 'marseilia-projects',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, EmptyStateComponent, RevealDirective],
+  imports: [RouterLink, EmptyStateComponent, RevealDirective, IconComponent],
   template: `
     <section class="border-b border-ink-200 bg-ink-0">
       <div class="container-page section-tight">
@@ -49,7 +49,11 @@ import { projectStatusLabel } from '../../shared/project-status';
                 @if (project.developerNameAr || project.developerNameEn) {
                   <span class="text-sm text-ink-500">{{ i18n.t('المطور') }}: {{ developer(project) }}</span>
                 }
-                <span class="mt-auto pt-3 text-sm font-semibold text-brand-700">{{ i18n.t('تفاصيل المشروع') }} ←</span>
+                <span class="mt-auto flex items-center gap-1 pt-3 text-sm font-semibold text-brand-700">
+                  {{ i18n.t('تفاصيل المشروع') }}
+                  <!-- Reading order: the arrow points the way the page reads, so it flips in LTR. -->
+                  <marseilia-icon name="arrow-left" size="sm" class="ltr:rotate-180" />
+                </span>
               </a>
             }
           </div>

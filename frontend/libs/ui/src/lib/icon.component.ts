@@ -3,6 +3,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeft,
   lucideArrowRight,
+  lucideArrowUpRight,
   lucideBuilding2,
   lucideCalendarDays,
   lucideChartColumn,
@@ -36,6 +37,7 @@ import {
 const ICONS = {
   'arrow-left': lucideArrowLeft,
   'arrow-right': lucideArrowRight,
+  'arrow-up-right': lucideArrowUpRight,
   'building-2': lucideBuilding2,
   'calendar-days': lucideCalendarDays,
   'chart-column': lucideChartColumn,
