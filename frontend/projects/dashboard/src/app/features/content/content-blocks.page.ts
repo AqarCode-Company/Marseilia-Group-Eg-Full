@@ -44,7 +44,7 @@ interface Draft {
             <input
               class="field text-sm"
               dir="ltr"
-              placeholder="services.sale"
+              placeholder="مثال: services.sale"
               [ngModel]="draftNew().key"
               (ngModelChange)="setNew('key', $event)"
               aria-label="مفتاح البلوك"
@@ -126,7 +126,8 @@ interface Draft {
             <div class="card p-3">
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <p class="font-mono text-xs text-ink-500" dir="ltr">{{ row.key }}</p>
+                  <p class="text-sm font-medium text-ink-900">{{ rowHeading(row) }}</p>
+                  <p class="mt-0.5 font-mono text-xs text-ink-500" dir="ltr">{{ row.key }}</p>
                   <p class="text-xs text-ink-600">{{ row.locale === 'en' ? 'إنجليزي' : 'عربي' }}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -148,7 +149,7 @@ interface Draft {
                   placeholder="العنوان"
                   [ngModel]="draftOf(row).title"
                   (ngModelChange)="setDraft(row, { title: $event })"
-                  [attr.aria-label]="'عنوان ' + row.key"
+                  [attr.aria-label]="'عنوان ' + rowHeading(row)"
                 />
                 <textarea
                   class="field text-sm"
@@ -156,7 +157,7 @@ interface Draft {
                   [dir]="row.locale === 'en' ? 'ltr' : 'rtl'"
                   [ngModel]="draftOf(row).bodyHtml"
                   (ngModelChange)="setDraft(row, { bodyHtml: $event })"
-                  [attr.aria-label]="'نص ' + row.key"
+                  [attr.aria-label]="'نص ' + rowHeading(row)"
                 ></textarea>
               </div>
 
@@ -165,7 +166,7 @@ interface Draft {
                   class="field text-sm sm:w-40"
                   [ngModel]="draftOf(row).verificationStatus"
                   (ngModelChange)="setDraft(row, { verificationStatus: $event })"
-                  [attr.aria-label]="'حالة التحقق لـ ' + row.key"
+                  [attr.aria-label]="'حالة التحقق لـ ' + rowHeading(row)"
                 >
                   @for (option of statuses; track option) {
                     <option [value]="option">{{ statusLabel(option) }}</option>
@@ -316,6 +317,16 @@ export class ContentBlocksPage {
         verificationStatus: row.verificationStatus,
       }
     );
+  }
+
+  /** The block's own title is what a person reads; a block with no title says so, and the key
+   * sits under it as the caption that identifies the row. */
+  rowHeading(row: ContentBlockRow): string {
+    const title = row.title?.trim();
+    if (title) return title;
+    const arabic = this.rows().find((candidate) => candidate.key === row.key && candidate.locale === 'ar');
+    const shared = arabic?.title?.trim();
+    return shared ? shared : 'بلوك من غير عنوان';
   }
 
   /**

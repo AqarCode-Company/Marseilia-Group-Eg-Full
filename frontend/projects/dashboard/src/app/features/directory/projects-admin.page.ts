@@ -50,7 +50,7 @@ interface Draft {
             <input
               class="field text-sm"
               dir="ltr"
-              placeholder="grand-view"
+              placeholder="مثال: grand-view"
               [ngModel]="newSlug()"
               (ngModelChange)="newSlug.set($event)"
               aria-label="العنوان اللاتيني للمشروع"
@@ -169,7 +169,7 @@ interface Draft {
                   <input
                     class="field text-sm"
                     dir="ltr"
-                    placeholder="Name in English"
+                    placeholder="الاسم بالإنجليزي"
                     [ngModel]="draftOf(row).nameEn"
                     (ngModelChange)="setDraft(row, { nameEn: $event })"
                     [attr.aria-label]="'الاسم الإنجليزي لـ ' + row.nameAr"

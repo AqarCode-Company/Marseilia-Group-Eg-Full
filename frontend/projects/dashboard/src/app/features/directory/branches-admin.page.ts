@@ -57,7 +57,7 @@ interface Draft {
             <input
               class="field text-sm"
               dir="ltr"
-              placeholder="alexandria"
+              placeholder="مثال: alexandria"
               [ngModel]="newSlug()"
               (ngModelChange)="newSlug.set($event)"
               aria-label="العنوان اللاتيني للفرع"
@@ -175,7 +175,7 @@ interface Draft {
                   <input
                     class="field text-sm"
                     dir="ltr"
-                    placeholder="Name in English"
+                    placeholder="الاسم بالإنجليزي"
                     [ngModel]="draftOf(row).nameEn"
                     (ngModelChange)="setDraft(row, { nameEn: $event })"
                     [attr.aria-label]="'الاسم الإنجليزي لـ ' + row.nameAr"
@@ -190,7 +190,7 @@ interface Draft {
                   <input
                     class="field text-sm"
                     dir="ltr"
-                    placeholder="Address in English"
+                    placeholder="العنوان بالإنجليزي"
                     [ngModel]="draftOf(row).addressEn"
                     (ngModelChange)="setDraft(row, { addressEn: $event })"
                     [attr.aria-label]="'العنوان الإنجليزي لـ ' + row.nameAr"
@@ -231,7 +231,7 @@ interface Draft {
                     <input
                       class="field text-sm"
                       dir="ltr"
-                      placeholder="Latitude"
+                      placeholder="خط العرض"
                       [ngModel]="draftOf(row).latitude"
                       (ngModelChange)="setDraft(row, { latitude: $event })"
                       [attr.aria-label]="'خط العرض ' + row.nameAr"
@@ -239,7 +239,7 @@ interface Draft {
                     <input
                       class="field text-sm"
                       dir="ltr"
-                      placeholder="Longitude"
+                      placeholder="خط الطول"
                       [ngModel]="draftOf(row).longitude"
                       (ngModelChange)="setDraft(row, { longitude: $event })"
                       [attr.aria-label]="'خط الطول ' + row.nameAr"

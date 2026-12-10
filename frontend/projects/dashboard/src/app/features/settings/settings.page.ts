@@ -67,10 +67,8 @@ import { formatNumber } from '@marseilia/util';
             <div class="card p-3">
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <p class="font-mono text-xs text-ink-500" dir="ltr">{{ row.key }}</p>
-                  @if (row.descriptionAr) {
-                    <p class="text-xs text-ink-600">{{ row.descriptionAr }}</p>
-                  }
+                  <p class="text-sm font-medium text-ink-900">{{ rowLabel(row) }}</p>
+                  <p class="mt-0.5 font-mono text-xs text-ink-500" dir="ltr">{{ row.key }}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <marseilia-status-badge
@@ -91,7 +89,7 @@ import { formatNumber } from '@marseilia/util';
                     rows="3"
                     [ngModel]="valueOf(row.key)"
                     (ngModelChange)="setValue(row.key, $event)"
-                    [attr.aria-label]="row.key"
+                    [attr.aria-label]="rowLabel(row)"
                   ></textarea>
                 } @else {
                   <input
@@ -99,14 +97,14 @@ import { formatNumber } from '@marseilia/util';
                     [dir]="isLatin(row) ? 'ltr' : 'rtl'"
                     [ngModel]="valueOf(row.key)"
                     (ngModelChange)="setValue(row.key, $event)"
-                    [attr.aria-label]="row.key"
+                    [attr.aria-label]="rowLabel(row)"
                   />
                 }
                 <select
                   class="field text-sm"
                   [ngModel]="statusOf(row)"
                   (ngModelChange)="setStatus(row.key, $event)"
-                  [attr.aria-label]="'حالة التحقق لـ ' + row.key"
+                  [attr.aria-label]="'حالة التحقق لـ ' + rowLabel(row)"
                 >
                   @for (option of statuses; track option) {
                     <option [value]="option">{{ statusLabel(option) }}</option>
@@ -200,6 +198,12 @@ export class SettingsPage {
       : this.rows().filter((row) => row.groupName === group).length;
   }
 
+  /** The Arabic description is the name a person reads; the key is the identifier beside it. */
+  rowLabel(row: SettingRow): string {
+    const description = row.descriptionAr?.trim();
+    return description ? description : row.key;
+  }
+
   groupLabel(group: string): string {
     const labels: Record<string, string> = {
       all: 'الكل',
@@ -209,8 +213,9 @@ export class SettingsPage {
       seo: 'محركات البحث',
       flags: 'خصائص الموقع',
       media: 'الصور',
+      content: 'المحتوى',
     };
-    return labels[group] ?? group;
+    return labels[group] ?? 'مجموعة أخرى';
   }
 
   /** A URL, a phone number or a code reads left to right even on an Arabic page. */
