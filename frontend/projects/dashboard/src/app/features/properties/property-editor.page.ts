@@ -165,13 +165,13 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
             @case (1) {
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label class="label" for="locationId">المنطقة</label>
-                  <select id="locationId" class="field" formControlName="locationId">
-                    <option [ngValue]="0">اختر منطقة</option>
-                    @for (location of reference()?.locations ?? []; track location.id) {
-                      <option [ngValue]="location.id">{{ location.nameAr }}</option>
-                    }
-                  </select>
+                  <marseilia-select
+                    id="locationId"
+                    label="المنطقة"
+                    formControlName="locationId"
+                    emptyLabel="اختر منطقة"
+                    [options]="locationOptions()"
+                  />
                   @if (invalid('locationId')) {
                     <p class="mt-1 text-sm text-danger-700">
                       اختار المنطقة، هي اللي بتظهر على الموقع.
@@ -285,13 +285,13 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                   }
                 </div>
                 <div>
-                  <label class="label" for="assignedAgentId">المسؤول عن العقار</label>
-                  <select id="assignedAgentId" class="field" formControlName="assignedAgentId">
-                    <option [ngValue]="0">مش متسند لحد</option>
-                    @for (agent of agents(); track agent.id) {
-                      <option [ngValue]="agent.id">{{ agent.displayNameAr }}</option>
-                    }
-                  </select>
+                  <marseilia-select
+                    id="assignedAgentId"
+                    label="المسؤول عن العقار"
+                    formControlName="assignedAgentId"
+                    emptyLabel="مش متسند لحد"
+                    [options]="agentOptions()"
+                  />
                   <p class="mt-1 text-xs text-ink-500">اللي بيمسك المتابعة على العقار ده.</p>
                 </div>
                 @if (projectId()) {
@@ -458,6 +458,12 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
   );
   readonly finishingOptions = computed(() =>
     (this.reference()?.finishing ?? []).map((option) => ({ value: option.code, label: option.labelAr })),
+  );
+  readonly locationOptions = computed(() =>
+    (this.reference()?.locations ?? []).map((location) => ({ value: location.id, label: location.nameAr })),
+  );
+  readonly agentOptions = computed(() =>
+    this.agents().map((agent) => ({ value: agent.id, label: agent.displayNameAr })),
   );
   readonly listingTypeOptions = [
     { value: 'sale', label: 'بيع' },

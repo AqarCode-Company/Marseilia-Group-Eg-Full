@@ -83,15 +83,13 @@ import { NoticeComponent, SearchFieldComponent, SelectFieldComponent } from '@ma
             />
           </div>
           <div>
-            <label class="label" for="propertyId">العقار اللي بيسأل عليه (اختياري)</label>
-            <select id="propertyId" class="field" formControlName="propertyId">
-              <option [ngValue]="0">بدون عقار محدد</option>
-              @for (property of properties(); track property.id) {
-                <option [ngValue]="property.id">
-                  {{ property.referenceCode }} · {{ property.titleAr }}
-                </option>
-              }
-            </select>
+            <marseilia-select
+              id="propertyId"
+              label="العقار اللي بيسأل عليه (اختياري)"
+              formControlName="propertyId"
+              emptyLabel="بدون عقار محدد"
+              [options]="propertyOptions()"
+            />
           </div>
           <div>
             <label class="label" for="sourceDetail">تفاصيل المصدر (اختياري)</label>
@@ -156,13 +154,13 @@ import { NoticeComponent, SearchFieldComponent, SelectFieldComponent } from '@ma
             />
           </div>
           <div>
-            <label class="label" for="newLeadAgent">المسؤول</label>
-            <select id="newLeadAgent" class="field" formControlName="assignedAgentId">
-              <option [ngValue]="0">بدون إسناد</option>
-              @for (agent of agents(); track agent.id) {
-                <option [ngValue]="agent.id">{{ agent.displayNameAr }}</option>
-              }
-            </select>
+            <marseilia-select
+              id="newLeadAgent"
+              label="المسؤول"
+              formControlName="assignedAgentId"
+              emptyLabel="بدون إسناد"
+              [options]="agentOptions()"
+            />
           </div>
           <div class="sm:col-span-2">
             <label class="label" for="requirements">الطلبات</label>
@@ -412,6 +410,15 @@ export class LeadsListPage {
     value: source.code,
     label: source.label,
   }));
+  readonly propertyOptions = computed(() =>
+    this.properties().map((property) => ({
+      value: property.id,
+      label: `${property.referenceCode} · ${property.titleAr}`,
+    })),
+  );
+  readonly agentOptions = computed(() =>
+    this.agents().map((agent) => ({ value: agent.id, label: agent.displayNameAr })),
+  );
   readonly sortOptions = [
     { value: 'newest', label: 'الأحدث' },
     { value: 'next_action', label: 'الإجراء التالي' },

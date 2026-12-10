@@ -54,16 +54,17 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
               [(ngModel)]="draft.kind"
             />
 
-            <label class="space-y-1">
-              <span class="text-sm text-ink-700">المشروع المرتبط (لو الإنجاز مشروع)</span>
-              <select class="input w-full" name="project" [(ngModel)]="draft.projectId">
-                <option [ngValue]="null">بدون مشروع</option>
-                @for (project of projects(); track project.id) {
-                  <option [ngValue]="project.id">{{ project.nameAr }}</option>
-                }
-              </select>
+            <div class="space-y-1">
+              <marseilia-select
+                name="project"
+                label="المشروع المرتبط (لو الإنجاز مشروع)"
+                emptyLabel="بدون مشروع"
+                [emptyValue]="null"
+                [options]="projectOptions()"
+                [(ngModel)]="draft.projectId"
+              />
               <span class="text-xs text-ink-500">الربط قرار بيتاخد هنا، مش من الاسم.</span>
-            </label>
+            </div>
 
             <label class="space-y-1">
               <span class="text-sm text-ink-700">سطر المكان (لو المجموعة بتكتبه)</span>
@@ -130,6 +131,9 @@ export class AchievementEditorPage {
   readonly kindLabel = (kind: string) => ACHIEVEMENT_KIND_LABELS[kind] ?? 'أخرى';
   readonly kindOptions = computed(() =>
     this.kinds.map((kind) => ({ value: kind, label: this.kindLabel(kind) })),
+  );
+  readonly projectOptions = computed(() =>
+    this.projects().map((project) => ({ value: project.id, label: project.nameAr })),
   );
   readonly verificationOptions = computed(() =>
     this.verificationCodes.map((code) => ({ value: code, label: verificationLabel(code) })),

@@ -215,15 +215,13 @@ import { NoticeComponent, SelectFieldComponent } from '@marseilia/ui';
                   />
                 </div>
                 <div class="sm:col-span-2">
-                  <label class="label" for="viewingProperty">العقار</label>
-                  <select id="viewingProperty" class="field" formControlName="propertyId">
-                    <option [ngValue]="0">اختر عقار</option>
-                    @for (property of filteredProperties(); track property.id) {
-                      <option [ngValue]="property.id">
-                        {{ property.referenceCode }} · {{ property.titleAr }}
-                      </option>
-                    }
-                  </select>
+                  <marseilia-select
+                    id="viewingProperty"
+                    label="العقار"
+                    formControlName="propertyId"
+                    emptyLabel="اختر عقار"
+                    [options]="propertyOptions()"
+                  />
                   @if (properties().length === 0) {
                     <p class="mt-1 text-xs text-warning-700">
                       مفيش عقارات في القائمة. أضف عقار الأول عشان تحجز معاينة.
@@ -235,13 +233,13 @@ import { NoticeComponent, SelectFieldComponent } from '@marseilia/ui';
                   <marseilia-date-time fieldId="viewingAt" formControlName="scheduledAt" />
                 </div>
                 <div>
-                  <label class="label" for="viewingAgent">المسؤول</label>
-                  <select id="viewingAgent" class="field" formControlName="agentId">
-                    <option [ngValue]="0">اختر</option>
-                    @for (agent of agents(); track agent.id) {
-                      <option [ngValue]="agent.id">{{ agent.displayNameAr }}</option>
-                    }
-                  </select>
+                  <marseilia-select
+                    id="viewingAgent"
+                    label="المسؤول"
+                    formControlName="agentId"
+                    emptyLabel="اختر"
+                    [options]="agentOptions()"
+                  />
                 </div>
                 <p class="text-xs text-ink-500 sm:col-span-2">
                   المعاينة بتعمل مهمة متابعة تلقائياً بعدها.
@@ -292,13 +290,13 @@ import { NoticeComponent, SelectFieldComponent } from '@marseilia/ui';
                   <marseilia-date-time fieldId="taskDue" formControlName="dueAt" />
                 </div>
                 <div class="sm:col-span-2">
-                  <label class="label" for="taskAgent">المسؤول</label>
-                  <select id="taskAgent" class="field" formControlName="agentId">
-                    <option [ngValue]="0">اختر</option>
-                    @for (agent of agents(); track agent.id) {
-                      <option [ngValue]="agent.id">{{ agent.displayNameAr }}</option>
-                    }
-                  </select>
+                  <marseilia-select
+                    id="taskAgent"
+                    label="المسؤول"
+                    formControlName="agentId"
+                    emptyLabel="اختر"
+                    [options]="agentOptions()"
+                  />
                 </div>
                 <div class="flex justify-end sm:col-span-2">
                   <button type="submit" class="btn-primary" [disabled]="busy() || taskForm.invalid">
@@ -377,6 +375,15 @@ export class LeadDetailPage implements OnInit {
   readonly stageOptions = Object.keys(STAGE_LABELS) as (keyof typeof STAGE_LABELS)[];
   readonly stageSelectOptions = computed(() =>
     this.stageOptions.map((code) => ({ value: code, label: this.stageLabel(code) })),
+  );
+  readonly propertyOptions = computed(() =>
+    this.filteredProperties().map((property) => ({
+      value: property.id,
+      label: `${property.referenceCode} · ${property.titleAr}`,
+    })),
+  );
+  readonly agentOptions = computed(() =>
+    this.agents().map((agent) => ({ value: agent.id, label: agent.displayNameAr })),
   );
   readonly activityKindOptions = [
     { value: 'call', label: 'مكالمة' },
