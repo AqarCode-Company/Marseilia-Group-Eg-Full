@@ -107,7 +107,7 @@ import { formatDateTime, formatEgyptianPhone, formatNumber } from '@marseilia/ut
                 <p class="text-xs text-ink-600">{{ item.message }}</p>
               }
               <p class="text-xs text-ink-500">
-                {{ when(item.createdAtUtc) }} · موافقة {{ item.consentRecorded ? 'نعم' : 'لا' }}
+                {{ when(item.createdAtUtc) }} · الموافقة: {{ item.consentRecorded ? 'نعم' : 'لا' }}
               </p>
               <div class="flex flex-wrap items-center gap-2">
                 @if (item.leadId) {
