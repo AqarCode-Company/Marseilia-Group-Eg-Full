@@ -19,6 +19,9 @@ const themes = ['light', 'dark'] as const;
 
 export default defineConfig({
   testDir: './e2e',
+  // The dashboard specs live in the same folder but drive the dashboard build on its own server
+  // (playwright.dashboard.config.ts). Without this the public run collects them and they cannot pass.
+  testIgnore: /dashboard-(visual|shell)\.spec\.ts/,
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
