@@ -11,6 +11,8 @@ const project: ProjectSummary = {
   slug: 'grand-view',
   nameAr: 'جراند فيو',
   nameEn: 'Grand View',
+  excerptAr: 'مشروع سكني على مساحة ٤٠ فدان.',
+  excerptEn: 'A residential project on forty feddans.',
   locationNameAr: 'سموحة، الإسكندرية',
   locationNameEn: 'Smouha, Alexandria',
   developerNameAr: 'شركة جراند',
@@ -56,6 +58,7 @@ describe('ProjectsPage catalogue', () => {
     expect(links).toHaveLength(1);
     expect(links[0].textContent).toContain('جراند فيو');
     expect(links[0].textContent).toContain('تحت الإنشاء');
+    expect(links[0].textContent).toContain('مشروع سكني على مساحة ٤٠ فدان');
   });
 
   it('renders no catalogue section when nothing is published', async () => {

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Marseilia.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(MarseiliaDbContext))]
-    [Migration("20261210003142_ProjectDescriptions")]
-    partial class ProjectDescriptions
+    [Migration("20261210003959_AddProjectDescriptionEn")]
+    partial class AddProjectDescriptionEn
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2066,6 +2066,9 @@ namespace Marseilia.Infrastructure.Persistence.Migrations
                         .HasColumnType("date");
 
                     b.Property<string>("DescriptionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DescriptionEn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("DeveloperId")

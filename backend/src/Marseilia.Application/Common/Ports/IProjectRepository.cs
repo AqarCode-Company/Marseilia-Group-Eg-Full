@@ -12,6 +12,7 @@ public sealed record ProjectListRow(
     string NameAr,
     string? NameEn,
     string? DescriptionAr,
+    string? DescriptionEn,
     string? LocationNameAr,
     string? LocationNameEn,
     string? DeveloperNameAr,

@@ -35,6 +35,9 @@ import { projectStatusLabel } from '../../shared/project-status';
                 class="card card-hover flex flex-col gap-2 p-5"
               >
                 <span class="font-display text-lg font-bold text-ink-900">{{ name(project) }}</span>
+                @if (excerpt(project)) {
+                  <span class="truncate text-sm text-ink-600">{{ excerpt(project) }}</span>
+                }
                 @if (place(project)) {
                   <span class="text-sm text-ink-600">{{ place(project) }}</span>
                 }
@@ -103,6 +106,9 @@ export class ProjectsPage {
 
   readonly name = (project: ProjectSummary): string =>
     this.language.isArabic() ? project.nameAr : (project.nameEn ?? project.nameAr);
+
+  readonly excerpt = (project: ProjectSummary): string =>
+    (this.language.isArabic() ? project.excerptAr : (project.excerptEn ?? project.excerptAr)) ?? '';
 
   readonly place = (project: ProjectSummary): string =>
     (this.language.isArabic() ? project.locationNameAr : (project.locationNameEn ?? project.locationNameAr)) ?? '';

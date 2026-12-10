@@ -20,6 +20,8 @@ public sealed class ListProjectsHandler(IProjectRepository projects)
                 p.Slug,
                 p.NameAr,
                 p.NameEn,
+                ProjectExcerpt.FirstSentence(p.DescriptionAr),
+                ProjectExcerpt.FirstSentence(p.DescriptionEn),
                 p.LocationNameAr,
                 p.LocationNameEn,
                 p.DeveloperNameAr,

@@ -62,6 +62,7 @@ public sealed class ProjectRepository(MarseiliaDbContext db) : IProjectRepositor
                 p.NameAr,
                 p.NameEn,
                 p.DescriptionAr,
+                p.DescriptionEn,
                 db.Locations.Where(l => l.Id == p.LocationId).Select(l => l.NameAr).FirstOrDefault(),
                 db.Locations.Where(l => l.Id == p.LocationId).Select(l => l.NameEn).FirstOrDefault(),
                 db.Developers.Where(d => d.Id == p.DeveloperId).Select(d => d.NameAr).FirstOrDefault(),

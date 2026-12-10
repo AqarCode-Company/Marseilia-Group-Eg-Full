@@ -6,6 +6,9 @@ export interface ProjectSummary {
   slug: string;
   nameAr: string;
   nameEn: string | null;
+  /** First sentence of the project's own description, per language: what a card shows. */
+  excerptAr: string | null;
+  excerptEn: string | null;
   locationNameAr: string | null;
   locationNameEn: string | null;
   developerNameAr: string | null;
@@ -17,4 +20,5 @@ export interface ProjectSummary {
 
 export interface ProjectDetail extends ProjectSummary {
   descriptionAr: string | null;
+  descriptionEn: string | null;
 }
