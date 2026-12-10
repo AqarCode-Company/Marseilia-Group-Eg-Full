@@ -14,7 +14,7 @@ import {
  * needs bidi isolation inside Arabic, a stage badge. Those cannot travel through a string input, so
  * a screen projects them and this directive is how the header knows to render the line around them.
  */
-@Directive({ selector: '[pageHeaderNote]' })
+@Directive({ selector: '[marseiliaPageHeaderNote]' })
 export class PageHeaderNoteDirective {}
 
 /**
@@ -25,7 +25,7 @@ export class PageHeaderNoteDirective {}
  * has one h1; a section inside the page uses its own heading.
  *
  * The explanation arrives in one of two shapes, never both: a plain sentence through `description`,
- * or the screen's own markup on an element carrying `pageHeaderNote`.
+ * or the screen's own markup on an element carrying `marseiliaPageHeaderNote`.
  */
 @Component({
   selector: 'marseilia-page-header',
@@ -37,7 +37,7 @@ export class PageHeaderNoteDirective {}
         @if (description()) {
           <p class="text-sm text-ink-600">{{ description() }}</p>
         } @else if (hasNote()) {
-          <p class="text-sm text-ink-600"><ng-content select="[pageHeaderNote]" /></p>
+          <p class="text-sm text-ink-600"><ng-content select="[marseiliaPageHeaderNote]" /></p>
         }
       </div>
       <div class="flex flex-wrap gap-2">

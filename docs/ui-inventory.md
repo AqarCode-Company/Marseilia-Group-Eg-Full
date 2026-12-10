@@ -19,6 +19,7 @@ component has to meet, and what is deliberately still local.
 | `TooltipDirective` | `[appTooltip]` | site header | Kept. |
 | `StatusBadgeComponent` | `marseilia-status-badge` | settings, content blocks, branches, projects | New. |
 | `PageHeaderComponent` | `marseilia-page-header` | settings, content blocks, branches, projects, today, reports | New. |
+| `IconComponent` | `marseilia-icon` | the dashboard shell, achievements, media manager, price history, the shared dropdown | New. One set (Lucide), three sizes, no emoji and no hand-written SVG left in the dashboard. |
 
 Two vocabularies travel with the status badge, because a status is a word plus a colour and both
 were being copied per screen: `verificationLabel`/`verificationTone` and

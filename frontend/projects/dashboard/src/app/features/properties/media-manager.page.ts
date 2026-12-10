@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { AdminPropertyListItem, PropertyMediaItem } from '@marseilia/models';
 import { formatNumber } from '@marseilia/util';
-import { NoticeComponent } from '@marseilia/ui';
+import { IconComponent, NoticeComponent } from '@marseilia/ui';
 
 interface UploadJob {
   name: string;
@@ -22,7 +22,7 @@ interface UploadJob {
 @Component({
   selector: 'marseilia-media-manager',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, NoticeComponent],
+  imports: [RouterLink, NoticeComponent, IconComponent],
   template: `
     <section class="space-y-4">
       <header class="flex flex-wrap items-end justify-between gap-3">
@@ -166,7 +166,8 @@ interface UploadJob {
                     aria-label="حرّك الصورة خطوة للبداية"
                     (click)="move(index, -1)"
                   >
-                    ←
+                    <!-- The list reads right to left, so "towards the start" is the right arrow. -->
+                    <marseilia-icon name="arrow-right" size="sm" />
                   </button>
                   <button
                     type="button"
@@ -175,7 +176,7 @@ interface UploadJob {
                     aria-label="حرّك الصورة خطوة للنهاية"
                     (click)="move(index, 1)"
                   >
-                    →
+                    <marseilia-icon name="arrow-left" size="sm" />
                   </button>
                   <button
                     type="button"

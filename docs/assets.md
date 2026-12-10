@@ -126,3 +126,17 @@ below on desktop and 18px on a phone. It is never upscaled, redrawn,
 recoloured or cropped: there is no SVG and no larger copy on marseilia.com, marseiliagp.com or
 madentee.com, and every other copy found is smaller. The Arabic name stays beside it in the
 header and the footer because the wordmark inside the logo is small Latin text.
+
+## Icons
+
+The icon set is Lucide, installed from npm as `@ng-icons/lucide` with `@ng-icons/core` as its
+Angular renderer, both pinned in `frontend/package.json`. Lucide is ISC licensed and ng-icons is
+MIT; both permit bundling in a commercial product, and neither ships a licence file we are
+required to redistribute beyond attribution, which this section is.
+
+Nothing is fetched at runtime: the SVGs a screen uses are compiled into the app bundle, the same
+way the WOFF2 files are served from the app's own origin rather than from a font CDN. There is no
+icon font to download and no sprite request.
+
+Which icons exist, at which sizes, and the rule that a screen never draws its own, is in
+`docs/design-system.md`.

@@ -10,7 +10,7 @@ issue stays open when part of its required work is still missing.
 | #3 Logo authorization and assets | not done | #31, #37, #38, #39 | the owner's written authorization for the group's mark, or removal in favour of the wordmark |
 | #4 Self-hosted fonts | done | #32, and the eight WOFF2 files referenced by `tokens.css` and both entry documents exist under `public/fonts/` | — |
 | #5 Responsive RTL/LTR matrix and unit tests | done, one gap in proof | #24 (CRM write-path tests) and #27 (`frontend/e2e/*`, `frontend/playwright.config.ts`, merge 743eeef) | the matrix has not been run to green in this environment, which has no browsers installed |
-| #6 Design system | not done | #57 established one header and one badge | the token pass, the guide, and the reflow checks |
+| #6 Design system | not done | #57 (one header, one badge), Lucide through `marseilia-icon` replacing every emoji and hand-written SVG in the dashboard, `docs/design-system.md` | the dialog, tabs and pagination primitives, the remaining form selects, and the visual matrix run |
 | #7 Feature boundaries | done | #26 | — |
 | #8 Shared UI library | not done | #57, #58, #59 | the remaining dashboard screens still carry their own header markup |
 | #9 Responsive layouts | not done | #2 covers the filters only | page composition, forms, tables and states across both apps |

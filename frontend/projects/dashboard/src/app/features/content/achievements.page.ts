@@ -2,7 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { ACHIEVEMENT_KIND_LABELS, AdminAchievement } from '@marseilia/models';
-import { NoticeComponent, PageHeaderComponent, StatusBadgeComponent, verificationLabel } from '@marseilia/ui';
+import {
+  IconComponent,
+  NoticeComponent,
+  PageHeaderComponent,
+  StatusBadgeComponent,
+  verificationLabel,
+} from '@marseilia/ui';
 import { formatDateTime, formatNumber } from '@marseilia/util';
 
 /**
@@ -13,7 +19,7 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
 @Component({
   selector: 'marseilia-achievements',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PageHeaderComponent, StatusBadgeComponent, NoticeComponent],
+  imports: [RouterLink, PageHeaderComponent, StatusBadgeComponent, NoticeComponent, IconComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header
@@ -73,7 +79,7 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
                         (click)="move(item, true)"
                         aria-label="لأعلى"
                       >
-                        ▲
+                        <marseilia-icon name="chevron-up" size="sm" />
                       </button>
                       <button
                         type="button"
@@ -82,7 +88,7 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
                         (click)="move(item, false)"
                         aria-label="لأسفل"
                       >
-                        ▼
+                        <marseilia-icon name="chevron-down" size="sm" />
                       </button>
                       <span class="text-xs text-ink-500">{{ n(item.sortOrder) }}</span>
                     </div>
@@ -188,7 +194,7 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
                   (click)="move(item, true)"
                   aria-label="لأعلى"
                 >
-                  ▲
+                  <marseilia-icon name="chevron-up" size="sm" />
                 </button>
                 <button
                   type="button"
@@ -197,7 +203,7 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
                   (click)="move(item, false)"
                   aria-label="لأسفل"
                 >
-                  ▼
+                  <marseilia-icon name="chevron-down" size="sm" />
                 </button>
                 <button
                   type="button"

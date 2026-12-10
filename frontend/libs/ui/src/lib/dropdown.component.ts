@@ -7,6 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { IconComponent } from './icon.component';
 
 /**
  * One dropdown for the whole product: filters, sort controls and form pickers all use this
@@ -19,6 +20,7 @@ import {
 @Component({
   selector: 'marseilia-dropdown',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent],
   template: `
     <div class="relative inline-block">
       <button
@@ -29,17 +31,12 @@ import {
         (click)="toggle()"
       >
         <span class="truncate">{{ label() }}</span>
-        <svg
-          class="size-4 text-accent-600 transition-transform duration-200"
+        <marseilia-icon
+          name="chevron-down"
+          size="sm"
+          class="text-accent-600 transition-transform duration-200"
           [class.rotate-180]="open()"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          aria-hidden="true"
-        >
-          <path d="M6 9.5l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        />
       </button>
 
       @if (open()) {

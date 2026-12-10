@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { ThemeService } from '@marseilia/content';
+import { IconComponent, IconName } from '@marseilia/ui';
 import { AuthStore } from './auth.store';
 import { LoadingState } from './loading.interceptor';
 
@@ -16,7 +17,7 @@ import { LoadingState } from './loading.interceptor';
 @Component({
   selector: 'marseilia-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
   template: `
     @if (loading.busy()) {
       <div
@@ -52,7 +53,7 @@ import { LoadingState } from './loading.interceptor';
               [routerLinkActiveOptions]="{ exact: item.exact }"
               class="flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-100"
             >
-              <span aria-hidden="true" class="text-base">{{ item.icon }}</span>
+              <marseilia-icon [name]="item.icon" size="md" />
               {{ item.label }}
             </a>
           }
@@ -82,30 +83,9 @@ import { LoadingState } from './loading.interceptor';
                 (click)="theme.toggle()"
               >
                 @if (theme.isDark()) {
-                  <svg
-                    class="size-5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="4" />
-                    <path
-                      d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"
-                    />
-                  </svg>
+                  <marseilia-icon name="sun" size="md" />
                 } @else {
-                  <svg
-                    class="size-5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z" />
-                  </svg>
+                  <marseilia-icon name="moon" size="md" />
                 }
               </button>
 
@@ -135,7 +115,7 @@ import { LoadingState } from './loading.interceptor';
             <span
               class="shrink-0 self-center border-s border-line px-2 text-xs text-ink-500"
               aria-hidden="true"
-              >اسحب ‹</span
+              >اسحب <marseilia-icon name="chevron-left" size="sm" /></span
             >
           </div>
         </header>
@@ -154,56 +134,80 @@ export class ShellComponent {
   readonly loading = LoadingState;
   readonly user = this.store.user;
 
-  private readonly nav = [
+  private readonly nav: readonly {
+    path: string;
+    label: string;
+    icon: IconName;
+    permission: string | null;
+    exact: boolean;
+  }[] = [
     {
       path: '/today',
       label: 'متابعة اليوم',
-      icon: '◷',
-      permission: null as string | null,
+      icon: 'calendar-days',
+      permission: null,
       exact: true,
     },
     {
       path: '/properties',
       label: 'العقارات',
-      icon: '⌂',
+      icon: 'building-2',
       permission: 'properties.read',
       exact: false,
     },
-    { path: '/crm', label: 'العملاء والطلبات', icon: '☏', permission: 'leads.read', exact: false },
-    { path: '/reports', label: 'التقارير', icon: '◔', permission: 'reports.read', exact: false },
-    { path: '/content', label: 'المحتوى', icon: '📝', permission: 'settings.manage', exact: true },
+    {
+      path: '/crm',
+      label: 'العملاء والطلبات',
+      icon: 'users',
+      permission: 'leads.read',
+      exact: false,
+    },
+    {
+      path: '/reports',
+      label: 'التقارير',
+      icon: 'chart-column',
+      permission: 'reports.read',
+      exact: false,
+    },
+    {
+      path: '/content',
+      label: 'المحتوى',
+      icon: 'file-text',
+      permission: 'settings.manage',
+      exact: true,
+    },
     {
       path: '/content/news',
       label: 'الأخبار',
-      icon: '📰',
+      icon: 'newspaper',
       permission: 'settings.manage',
       exact: false,
     },
     {
       path: '/content/achievements',
       label: 'الإنجازات',
-      icon: '🏆',
+      icon: 'trophy',
       permission: 'settings.manage',
       exact: false,
     },
     {
       path: '/directory/branches',
       label: 'فروع المجموعة',
-      icon: '⌖',
+      icon: 'map-pin',
       permission: 'settings.manage',
       exact: false,
     },
     {
       path: '/directory/projects',
       label: 'المشاريع',
-      icon: '▦',
+      icon: 'layers',
       permission: 'settings.manage',
       exact: false,
     },
     {
       path: '/settings',
       label: 'الإعدادات',
-      icon: '⚙',
+      icon: 'settings',
       permission: 'settings.manage',
       exact: false,
     },

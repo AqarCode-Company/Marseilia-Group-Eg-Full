@@ -24,6 +24,7 @@ list needs stays in that feature.
 | `EmptyStateComponent` | Title, message and projected actions for an empty list |
 | `SkeletonComponent` | A loading placeholder at a given height |
 | `DropdownComponent` | The product's one dropdown: panel, chevron, keyboard behaviour |
+| `IconComponent` | The product's one icon: Lucide, on its own grid, at three sizes |
 | `RevealDirective` | Entrance animation on scroll, skipped under `prefers-reduced-motion` |
 | `CountUpDirective` | Counts a figure up once it scrolls into view |
 | `TooltipDirective` | The accessible title/hint treatment |

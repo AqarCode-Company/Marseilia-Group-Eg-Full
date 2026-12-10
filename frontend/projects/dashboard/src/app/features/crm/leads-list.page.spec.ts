@@ -66,7 +66,7 @@ describe('creating a lead', () => {
   });
 
   it('sends the typed name and mobile and says why when the API refuses', () => {
-    const { fixture, api, created } = setup({
+    const { fixture, created } = setup({
       rejectWith: { message: 'الرقم مسجل عند عميل تاني.' },
     });
     const page = fixture.componentInstance;

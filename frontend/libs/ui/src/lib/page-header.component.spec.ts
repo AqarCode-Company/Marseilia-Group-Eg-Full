@@ -45,7 +45,7 @@ describe('the page header', () => {
   imports: [PageHeaderComponent, PageHeaderNoteDirective],
   template: `
     <marseilia-page-header title="العقارات">
-      <span pageHeaderNote>
+      <span marseiliaPageHeaderNote>
         <bdi class="numeric" dir="ltr">17</bdi> عقار في القائمة
         <span class="badge bg-ink-100 text-ink-700">مسودة</span>
       </span>
