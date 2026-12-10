@@ -1,0 +1,105 @@
+<section class="space-y-4">
+  <marseilia-page-header
+    [title]="isEdit() ? 'تعديل خبر' : 'خبر جديد'"
+    description="الخبر بيتحفظ مسودة. النشر قرار تاني من شاشة الأخبار، والسيرفر بيرفض نشر خبر من غير مصدر أو من غير تأكيد."
+  />
+
+  @if (error()) {
+    <marseilia-notice tone="danger" [message]="error() ?? ''" />
+  }
+
+  @if (loading()) {
+    <p class="card p-6 text-sm text-ink-500">بنحمّل الخبر...</p>
+  } @else {
+    <form class="card space-y-4 p-4" (ngSubmit)="save()">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="space-y-1">
+          <span class="text-sm text-ink-700">العنوان</span>
+          <input
+            class="input w-full"
+            name="titleAr"
+            [(ngModel)]="draft.titleAr"
+            required
+            minlength="8"
+          />
+        </label>
+
+        <label class="space-y-1">
+          <span class="text-sm text-ink-700">العنوان بالإنجليزي (اختياري)</span>
+          <input class="input w-full" name="titleEn" dir="ltr" [(ngModel)]="draft.titleEn" />
+        </label>
+
+        <label class="space-y-1">
+          <span class="text-sm text-ink-700">عنوان الرابط في العنوان (بحروف لاتينية)</span>
+          <input
+            class="input w-full"
+            name="slug"
+            dir="ltr"
+            placeholder="مثال: marseilia-news"
+            [(ngModel)]="draft.slug"
+          />
+          <span class="text-xs text-ink-500">حروف إنجليزي صغيرة وأرقام وشرطات بس.</span>
+        </label>
+
+        <label class="space-y-1">
+          <span class="text-sm text-ink-700">تاريخ النشر</span>
+          <input
+            class="input w-full"
+            name="publishedAt"
+            type="datetime-local"
+            [(ngModel)]="publishedAtLocal"
+          />
+        </label>
+
+        <marseilia-select
+          name="verification"
+          label="حالة التأكيد"
+          [options]="verificationOptions()"
+          [(ngModel)]="draft.verificationStatus"
+        />
+
+        <label class="space-y-1">
+          <span class="text-sm text-ink-700">الترتيب</span>
+          <input class="input w-full" name="sortOrder" type="number" [(ngModel)]="draft.sortOrder" />
+        </label>
+
+        <label class="space-y-1 sm:col-span-2">
+          <span class="text-sm text-ink-700">المصدر على موقع المجموعة</span>
+          <input class="input w-full" name="sourceUrl" dir="ltr" [(ngModel)]="draft.sourceUrl" />
+          <span class="text-xs text-ink-500">الخبر من غير مصدر مينفعش ينشر.</span>
+        </label>
+
+        <label class="space-y-1 sm:col-span-2">
+          <span class="text-sm text-ink-700">صورة الخبر (رابط)</span>
+          <input class="input w-full" name="hero" dir="ltr" [(ngModel)]="draft.heroImageUrl" />
+        </label>
+
+        <label class="space-y-1 sm:col-span-2">
+          <span class="text-sm text-ink-700">المقدمة</span>
+          <textarea class="input w-full" name="excerpt" rows="2" [(ngModel)]="draft.excerptAr"></textarea>
+        </label>
+
+        <label class="space-y-1 sm:col-span-2">
+          <span class="text-sm text-ink-700">نص الخبر</span>
+          <textarea class="input w-full" name="body" rows="10" [(ngModel)]="draft.bodyAr"></textarea>
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          {{ saving() ? 'بنحفظ...' : 'احفظ' }}
+        </button>
+        <a class="btn-secondary" routerLink="/content/news">رجوع</a>
+        @if (isEdit()) {
+          <span class="text-xs text-ink-500">
+            {{ draft.isPublished ? 'الخبر منشور دلوقتي' : 'الخبر مسودة دلوقتي' }}
+          </span>
+        }
+      </div>
+
+      @if (audit(); as trail) {
+        <p class="text-xs text-ink-500">{{ trail }}</p>
+      }
+    </form>
+  }
+</section>

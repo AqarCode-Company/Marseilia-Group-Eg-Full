@@ -1,0 +1,327 @@
+<section class="space-y-4">
+  @if (error()) {
+    <marseilia-notice tone="danger" [message]="error() ?? ''" />
+  }
+  @if (notice()) {
+    <marseilia-notice tone="success" [message]="notice() ?? ''" />
+  }
+
+  @if (lead(); as l) {
+    <header class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="font-display text-2xl font-bold text-ink-900">{{ l.contactName }}</h1>
+        <p class="text-sm text-ink-600">
+          <bdi class="numeric" dir="ltr">{{ l.reference }}</bdi> ·
+          <bdi class="numeric" dir="ltr">{{ phone(l.phone) }}</bdi> ·
+          <span class="badge bg-ink-100 text-ink-700">{{ stageLabel(l.stage) }}</span>
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a [href]="'tel:' + l.phone" class="btn-secondary">اتصال</a>
+        <a [href]="whatsapp(l.phone)" target="_blank" rel="noopener" class="btn-secondary"
+          >واتساب</a
+        >
+        @if (l.propertyId) {
+          <a [routerLink]="['/properties', l.propertyId, 'edit']" class="btn-secondary"
+            >العقار</a
+          >
+        }
+        <a routerLink="/crm" class="btn-secondary">رجوع للقائمة</a>
+      </div>
+    </header>
+
+    <div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
+      <div class="space-y-4">
+        <div class="card p-4 sm:p-5">
+          <h2 class="mb-3 text-base font-semibold text-ink-900">التسلسل الزمني</h2>
+          <ol class="space-y-3">
+            @for (activity of l.activities; track activity.id) {
+              <li class="border-s-2 border-line ps-3">
+                <p class="text-xs text-ink-500">
+                  {{ whenPast(activity.occurredAtUtc) }} · {{ kindLabel(activity.kind) }}
+                  @if (activity.direction) {
+                    · {{ activity.direction === 'inbound' ? 'وارد' : 'صادر' }}
+                  }
+                </p>
+                <p class="text-sm text-ink-800">{{ activity.body ?? '(بدون نص)' }}</p>
+              </li>
+            } @empty {
+              <li class="text-sm text-ink-500">
+                مفيش أنشطة مسجلة على الطلب ده لسه. أول مكالمة أو ملاحظة هتظهر هنا.
+              </li>
+            }
+          </ol>
+        </div>
+
+        <div class="card p-4 sm:p-5">
+          <h2 class="mb-3 text-base font-semibold text-ink-900">المهام المفتوحة</h2>
+          <ul class="space-y-2 text-sm">
+            @for (task of l.openTasks; track task.id) {
+              <li
+                class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2 last:border-0"
+              >
+                <span class="min-w-0">
+                  <span class="block">{{ task.title }}</span>
+                  <span class="text-xs text-ink-500"
+                    >{{ when(task.dueAtUtc) }} · {{ kindLabel(task.type) }}</span
+                  >
+                </span>
+                <span class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    class="btn-secondary min-h-8 px-2 text-xs"
+                    [disabled]="busy()"
+                    (click)="closeTask(task.id, 'done')"
+                  >
+                    تم
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-ghost min-h-8 px-2 text-xs"
+                    [disabled]="busy()"
+                    (click)="closeTask(task.id, 'snoozed')"
+                  >
+                    تأجيل يوم
+                  </button>
+                </span>
+              </li>
+            } @empty {
+              <li class="text-ink-500">مفيش مهام مفتوحة.</li>
+            }
+          </ul>
+        </div>
+
+        <div class="card space-y-3 p-4 sm:p-5">
+          <h2 class="text-base font-semibold text-ink-900">تسجيل نشاط</h2>
+          <form
+            class="grid gap-3 sm:grid-cols-[10rem_1fr]"
+            [formGroup]="activityForm"
+            (ngSubmit)="logActivity()"
+            novalidate
+          >
+            <marseilia-select
+              id="activityKind"
+              label="النوع"
+              formControlName="kind"
+              [options]="activityKindOptions"
+            />
+            <div>
+              <label class="label" for="activityBody">التفاصيل</label>
+              <input
+                id="activityBody"
+                class="field"
+                formControlName="body"
+                placeholder="مثال: اتصلت، طلب صور الشقة"
+              />
+            </div>
+            <div class="flex justify-end sm:col-span-2">
+              <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="busy() || activityForm.invalid"
+              >
+                سجّل
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card space-y-3 p-4 sm:p-5">
+          <h2 class="text-base font-semibold text-ink-900">تغيير المرحلة</h2>
+          <form
+            class="grid gap-3 sm:grid-cols-2"
+            [formGroup]="stageForm"
+            (ngSubmit)="changeStage()"
+            novalidate
+          >
+            <marseilia-select
+              id="stageSelect"
+              label="المرحلة الجديدة"
+              formControlName="stage"
+              [options]="stageSelectOptions()"
+            />
+            @if (stageForm.controls.stage.value === 'lost') {
+              <marseilia-select
+                id="lostReason"
+                label="سبب الإغلاق"
+                formControlName="lostReason"
+                emptyLabel="اختر السبب"
+                [options]="lostReasonOptions()"
+              />
+            }
+            <div class="sm:col-span-2">
+              <label class="label" for="stageNote">ملاحظة</label>
+              <input id="stageNote" class="field" formControlName="note" />
+            </div>
+            <div class="flex justify-end sm:col-span-2">
+              <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="busy() || !canChangeStage()"
+              >
+                غيّر المرحلة
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card space-y-3 p-4 sm:p-5">
+          <h2 class="text-base font-semibold text-ink-900">حجز معاينة</h2>
+          <form
+            class="grid gap-3 sm:grid-cols-2"
+            [formGroup]="viewingForm"
+            (ngSubmit)="scheduleViewing()"
+            novalidate
+          >
+            <div class="sm:col-span-2">
+              <label class="label" for="viewingPropertySearch">دور على العقار</label>
+              <input
+                id="viewingPropertySearch"
+                class="field"
+                placeholder="كود أو عنوان"
+                [value]="propertySearch()"
+                (input)="onPropertySearch($event)"
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <marseilia-select
+                id="viewingProperty"
+                label="العقار"
+                formControlName="propertyId"
+                emptyLabel="اختر عقار"
+                [options]="propertyOptions()"
+              />
+              @if (properties().length === 0) {
+                <p class="mt-1 text-xs text-warning-700">
+                  مفيش عقارات في القائمة. أضف عقار الأول عشان تحجز معاينة.
+                </p>
+              }
+            </div>
+            <div>
+              <label class="label" for="viewingAt">الميعاد</label>
+              <marseilia-date-time fieldId="viewingAt" formControlName="scheduledAt" />
+            </div>
+            <div>
+              <marseilia-select
+                id="viewingAgent"
+                label="المسؤول"
+                formControlName="agentId"
+                emptyLabel="اختر"
+                [options]="agentOptions()"
+              />
+            </div>
+            <p class="text-xs text-ink-500 sm:col-span-2">
+              المعاينة بتعمل مهمة متابعة تلقائياً بعدها.
+            </p>
+            <div class="flex justify-end sm:col-span-2">
+              <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="busy() || viewingForm.invalid"
+              >
+                احجز المعاينة
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card space-y-3 p-4 sm:p-5">
+          <h2 class="text-base font-semibold text-ink-900">مهمة جديدة</h2>
+          <form
+            class="grid gap-3 sm:grid-cols-2"
+            [formGroup]="taskForm"
+            (ngSubmit)="createTask()"
+            novalidate
+          >
+            <div class="sm:col-span-2">
+              <label class="label" for="taskTitle">المهمة</label>
+              <input
+                id="taskTitle"
+                class="field"
+                formControlName="title"
+                placeholder="مثال: أبعت صور الوحدات"
+              />
+            </div>
+            <div>
+              <label class="label" for="taskType">النوع</label>
+              <select id="taskType" class="field" formControlName="type">
+                <option value="call">مكالمة</option>
+                <option value="whatsapp">واتساب</option>
+                <option value="meeting">مقابلة</option>
+                <option value="viewing">معاينة</option>
+                <option value="follow_up">متابعة</option>
+                <option value="document">مستند</option>
+                <option value="other">أخرى</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="taskDue">الاستحقاق</label>
+              <marseilia-date-time fieldId="taskDue" formControlName="dueAt" />
+            </div>
+            <div class="sm:col-span-2">
+              <marseilia-select
+                id="taskAgent"
+                label="المسؤول"
+                formControlName="agentId"
+                emptyLabel="اختر"
+                [options]="agentOptions()"
+              />
+            </div>
+            <div class="flex justify-end sm:col-span-2">
+              <button type="submit" class="btn-primary" [disabled]="busy() || taskForm.invalid">
+                أضف المهمة
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <aside class="space-y-4">
+        <div class="card space-y-2 p-4 text-sm sm:p-5">
+          <p class="font-semibold text-ink-900">الطلب</p>
+          <p class="text-ink-600">المصدر: {{ l.sourceDetail ?? l.source }}</p>
+          <p class="text-ink-600">
+            العقار:
+            @if (l.propertyId) {
+              <a
+                [routerLink]="['/properties', l.propertyId, 'edit']"
+                class="font-medium text-brand-800 hover:underline"
+                dir="ltr"
+              >
+                {{ l.propertyReference }}
+              </a>
+            } @else {
+              <span dir="ltr">{{ l.propertyReference ?? '-' }}</span>
+            }
+          </p>
+          @if (l.email) {
+            <p class="text-ink-600">
+              الإيميل: <bdi dir="ltr">{{ l.email }}</bdi>
+            </p>
+          }
+          <p class="text-ink-600">المسؤول: {{ l.assignedAgentName ?? 'مش متسند لحد' }}</p>
+          <p class="text-ink-600">
+            الإجراء التالي:
+            {{ l.nextActionAtUtc ? when(l.nextActionAtUtc) : 'مفيش إجراء محدد' }}
+          </p>
+          <p class="text-ink-600">الميزانية: {{ budget(l) }}</p>
+          <p class="text-ink-600">الغرف المطلوبة: {{ l.bedroomsWanted ?? '-' }}</p>
+          <p class="text-ink-600">
+            الموافقة على التواصل: {{ l.consentRecorded ? 'مسجلة' : 'غير مسجلة' }}
+          </p>
+          <p class="text-ink-600">
+            أول رد: {{ l.firstResponseAtUtc ? whenPast(l.firstResponseAtUtc) : 'لسه' }}
+          </p>
+          @if (l.requirements) {
+            <p class="whitespace-pre-line text-ink-800">{{ l.requirements }}</p>
+          }
+        </div>
+      </aside>
+    </div>
+  } @else if (!error()) {
+    <div class="card space-y-2 p-6">
+      <div class="h-6 w-40 animate-pulse rounded-xl bg-ink-100"></div>
+      <div class="h-24 animate-pulse rounded-xl bg-ink-100"></div>
+    </div>
+  }
+</section>

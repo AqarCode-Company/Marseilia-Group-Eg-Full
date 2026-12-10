@@ -28,27 +28,7 @@ import {
       multi: true,
     },
   ],
-  template: `
-    <input
-      class="field numeric"
-      dir="ltr"
-      inputmode="numeric"
-      autocomplete="off"
-      [attr.placeholder]="shape()"
-      [attr.id]="fieldId() || null"
-      [value]="text()"
-      [disabled]="disabled()"
-      [attr.aria-invalid]="invalid() ? 'true' : null"
-      [attr.aria-describedby]="hint"
-      (input)="onInput($event)"
-      (blur)="onBlur()"
-    />
-    @if (invalid()) {
-      <p class="mt-1 text-xs text-danger-700" [attr.id]="hint">{{ invalidMessage() }}</p>
-    } @else {
-      <p class="mt-1 text-xs text-ink-500" [attr.id]="hint">{{ hintMessage() }}</p>
-    }
-  `,
+  templateUrl: './date-time-field.component.html',
 })
 export class DateTimeFieldComponent implements ControlValueAccessor {
   /** Set this so a <label for="..."> on the page still points at the input. */

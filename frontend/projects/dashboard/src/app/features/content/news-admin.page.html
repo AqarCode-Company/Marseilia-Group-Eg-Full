@@ -1,0 +1,168 @@
+<section class="space-y-4">
+  <marseilia-page-header
+    title="الأخبار"
+    description="كل خبر في الموقع، والمنشور بس هو اللي بيظهر للزوار. الخبر من غير مصدر أو من غير تأكيد مينفعش ينشر."
+  />
+
+  @if (error()) {
+    <marseilia-notice tone="danger" [message]="error() ?? ''">
+      <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
+    </marseilia-notice>
+  }
+  @if (notice()) {
+    <marseilia-notice tone="success" [message]="notice() ?? ''" />
+  }
+
+  <div class="flex flex-wrap items-center gap-2">
+    <a class="btn-primary" routerLink="/content/news/new">خبر جديد</a>
+    @for (option of filters; track option.key) {
+      <button
+        type="button"
+        class="chip"
+        [class.chip-active]="filter() === option.key"
+        (click)="filter.set(option.key)"
+      >
+        {{ option.label }} ({{ n(count(option.key)) }})
+      </button>
+    }
+  </div>
+
+  <div class="card hidden overflow-x-auto lg:block">
+    <table class="table-dense w-full">
+      <thead class="bg-ink-50 text-ink-600">
+        <tr>
+          <th scope="col">تاريخ النشر</th>
+          <th scope="col">الخبر</th>
+          <th scope="col">الحالة</th>
+          <th scope="col">التأكيد</th>
+          <th scope="col">المصدر</th>
+          <th scope="col">آخر تعديل</th>
+          <th scope="col">إجراء</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="7" class="py-8 text-center text-sm text-ink-500">بنجيب الأخبار...</td>
+          </tr>
+        } @else if (visible().length === 0) {
+          <tr>
+            <td colspan="7" class="py-8 text-center text-sm text-ink-500">
+              مفيش أخبار في الجزء ده.
+            </td>
+          </tr>
+        } @else {
+          @for (item of visible(); track item.id) {
+            <tr>
+              <td class="whitespace-nowrap text-xs text-ink-600">
+                {{ date(item.publishedAtUtc) }}
+              </td>
+              <td class="max-w-64">
+                <a
+                  class="block truncate text-sm font-medium text-ink-900 hover:underline"
+                  [routerLink]="['/content/news', item.id, 'edit']"
+                  >{{ item.titleAr }}</a
+                >
+                @if (item.excerptAr) {
+                  <p class="truncate text-xs text-ink-500">{{ item.excerptAr }}</p>
+                }
+              </td>
+              <td>
+                <marseilia-status-badge
+                  [label]="item.isPublished ? 'منشور' : 'مسودة'"
+                  [tone]="item.isPublished ? 'success' : 'neutral'"
+                />
+              </td>
+              <td class="text-xs text-ink-600">{{ statusLabel(item.verificationStatus) }}</td>
+              <td class="max-w-40">
+                @if (item.sourceUrl) {
+                  <a
+                    class="block truncate text-xs text-brand-800 hover:underline"
+                    [href]="item.sourceUrl"
+                    [title]="item.sourceUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >افتح المصدر</a
+                  >
+                } @else {
+                  <span class="text-xs text-danger-700">مفيش مصدر</span>
+                }
+              </td>
+              <td class="text-xs text-ink-500">
+                {{ when(item.updatedAtUtc) }}
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="btn-secondary min-h-8 px-2 text-xs"
+                  [disabled]="busy() === item.id"
+                  (click)="toggle(item)"
+                >
+                  {{ item.isPublished ? 'اسحب من الموقع' : 'انشر' }}
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Below a laptop the table loses its action column off the edge, so the same rows are cards
+       that keep the way into the editor and the publish button on screen. -->
+  <ul class="space-y-2 lg:hidden">
+    @if (loading()) {
+      <li class="card p-4 text-center text-sm text-ink-500">بنجيب الأخبار...</li>
+    } @else if (visible().length === 0) {
+      <li class="card p-4 text-center text-sm text-ink-500">مفيش أخبار في الجزء ده.</li>
+    } @else {
+      @for (item of visible(); track item.id) {
+        <li class="card space-y-2 p-3">
+          <div class="flex items-start justify-between gap-2">
+            <a
+              class="text-sm font-medium text-ink-900 hover:underline"
+              [routerLink]="['/content/news', item.id, 'edit']"
+              >{{ item.titleAr }}</a
+            >
+            <marseilia-status-badge
+              [label]="item.isPublished ? 'منشور' : 'مسودة'"
+              [tone]="item.isPublished ? 'success' : 'neutral'"
+            />
+          </div>
+          @if (item.excerptAr) {
+            <p class="text-xs text-ink-500">{{ item.excerptAr }}</p>
+          }
+          <p class="text-xs text-ink-600">
+            {{ date(item.publishedAtUtc) }} · {{ statusLabel(item.verificationStatus) }}
+            @if (item.sourceUrl) {
+              ·
+              <a
+                class="text-brand-800 hover:underline"
+                [href]="item.sourceUrl"
+                [title]="item.sourceUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                >افتح المصدر</a
+              >
+            } @else {
+              · <span class="text-danger-700">مفيش مصدر</span>
+            }
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="btn-secondary min-h-8 px-2 text-xs"
+              [disabled]="busy() === item.id"
+              (click)="toggle(item)"
+            >
+              {{ item.isPublished ? 'اسحب من الموقع' : 'انشر' }}
+            </button>
+            <a class="btn-secondary min-h-8 px-2 text-xs" [routerLink]="['/content/news', item.id, 'edit']"
+              >تعديل</a
+            >
+          </div>
+        </li>
+      }
+    }
+  </ul>
+</section>

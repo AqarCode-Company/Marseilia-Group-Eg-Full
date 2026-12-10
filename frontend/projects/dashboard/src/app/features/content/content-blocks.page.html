@@ -1,0 +1,202 @@
+<section class="space-y-4">
+  <marseilia-page-header title="محتوى الموقع" [description]="headerNote">
+    <button type="button" class="btn-primary" (click)="creating.set(!creating())">
+      {{ creating() ? 'إلغاء' : 'بلوك جديد' }}
+    </button>
+  </marseilia-page-header>
+
+  @if (missingEnglishNames().length) {
+    <p class="text-xs text-ink-500">
+      بتظهر بالعربي في النسخة الإنجليزية لأن مفيش صف إنجليزي:
+      {{ missingEnglishNames().join('، ') }}
+    </p>
+  }
+
+  @if (error()) {
+    <marseilia-notice tone="danger" [message]="error() ?? ''">
+      <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
+    </marseilia-notice>
+  }
+  @if (notice()) {
+    <marseilia-notice tone="success" [message]="notice() ?? ''" />
+  }
+
+  <marseilia-tabs
+    [tabs]="pages"
+    [active]="activePage()"
+    (activeChange)="activePage.set($event)"
+    ariaLabel="صفحات الموقع"
+  />
+
+  @if (creating()) {
+    <div class="card space-y-3 p-4">
+      <p class="text-sm font-semibold text-ink-900">بلوك جديد</p>
+      <div class="grid gap-2 sm:grid-cols-[1fr_1fr_8rem]">
+        <marseilia-select
+          size="sm"
+          label="الصفحة"
+          [options]="pages"
+          [value]="newPage()"
+          (valueChange)="setNewPage($event)"
+        />
+        <input
+          class="field text-sm"
+          dir="ltr"
+          placeholder="مثال: sale"
+          [ngModel]="newKeyTail()"
+          (ngModelChange)="setNewKeyTail($event)"
+          aria-label="اسم البلوك بعد اسم الصفحة"
+        />
+        <marseilia-select
+          size="sm"
+          ariaLabel="اللغة"
+          [options]="localeOptions"
+          [ngModel]="draftNew().locale"
+          (ngModelChange)="setNew('locale', $event)"
+        />
+      </div>
+      <input
+        class="field text-sm"
+        placeholder="العنوان (اختياري)"
+        [ngModel]="draftNew().title"
+        (ngModelChange)="setNew('title', $event)"
+        aria-label="العنوان"
+      />
+      <marseilia-rich-text
+        [ngModel]="draftNew().bodyHtml"
+        (ngModelChange)="setNew('bodyHtml', $event)"
+      />
+      <div class="flex flex-wrap items-center gap-2">
+        <marseilia-select
+          size="sm"
+          class="sm:w-40"
+          ariaLabel="حالة التحقق"
+          [options]="statusOptions()"
+          [ngModel]="draftNew().verificationStatus"
+          (ngModelChange)="setNew('verificationStatus', $event)"
+        />
+        <label class="flex items-center gap-2 text-sm text-ink-700">
+          <input
+            type="checkbox"
+            [ngModel]="draftNew().isPublished"
+            (ngModelChange)="setNew('isPublished', $event)"
+          />
+          بيتنشر
+        </label>
+        <button type="button" class="btn-primary" [disabled]="!canCreate()" (click)="create()">
+          أضف البلوك
+        </button>
+      </div>
+      @if (createHint()) {
+        <p class="text-xs text-warning-700">{{ createHint() }}</p>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="card space-y-2 p-4">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <div class="h-12 animate-pulse rounded-xl bg-ink-100"></div>
+      }
+    </div>
+  } @else if (visibleRows().length === 0) {
+    <div class="card p-8 text-center text-sm text-ink-600">
+      مفيش بلوكات في الصفحة دي. ابدأ ببلوك جديد أو اختار صفحة تانية.
+    </div>
+  } @else {
+    <div class="space-y-2">
+      @for (row of visibleRows(); track row.id) {
+        <div class="card p-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-ink-900">{{ rowHeading(row) }}</p>
+              <details class="mt-0.5">
+                <summary class="w-fit cursor-pointer text-xs text-ink-500">المفتاح</summary>
+                <p class="mt-1 font-mono text-xs text-ink-500" dir="ltr">{{ row.key }}</p>
+              </details>
+              <p class="text-xs text-ink-600">{{ row.locale === 'en' ? 'إنجليزي' : 'عربي' }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <marseilia-status-badge
+                [label]="statusLabel(draftOf(row).verificationStatus)"
+                [tone]="tone(draftOf(row).verificationStatus)"
+              />
+              <marseilia-status-badge
+                [label]="draftOf(row).isPublished ? 'بيتنشر' : 'مسودة'"
+                [tone]="draftOf(row).isPublished ? 'success' : 'neutral'"
+              />
+            </div>
+          </div>
+
+          <div class="mt-2 space-y-2">
+            <input
+              class="field text-sm"
+              [dir]="row.locale === 'en' ? 'ltr' : 'rtl'"
+              placeholder="العنوان"
+              [ngModel]="draftOf(row).title"
+              (ngModelChange)="setDraft(row, { title: $event })"
+              [attr.aria-label]="'عنوان ' + rowHeading(row)"
+            />
+            <marseilia-rich-text
+              [textDir]="row.locale === 'en' ? 'ltr' : 'rtl'"
+              [ngModel]="draftOf(row).bodyHtml"
+              (ngModelChange)="setDraft(row, { bodyHtml: $event })"
+            />
+          </div>
+
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <marseilia-select
+              size="sm"
+              class="sm:w-40"
+              [ariaLabel]="'حالة التحقق لـ ' + rowHeading(row)"
+              [options]="statusOptions()"
+              [ngModel]="draftOf(row).verificationStatus"
+              (ngModelChange)="setDraft(row, { verificationStatus: $event })"
+            />
+            <label class="flex items-center gap-2 text-sm text-ink-700">
+              <input
+                type="checkbox"
+                [ngModel]="draftOf(row).isPublished"
+                (ngModelChange)="setDraft(row, { isPublished: $event })"
+              />
+              بيتنشر
+            </label>
+            @if (isDirty(row)) {
+              <span class="text-xs text-warning-700">تعديل مش محفوظ</span>
+            }
+            <button
+              type="button"
+              class="btn-primary ms-auto"
+              [disabled]="!isDirty(row) || busyId() === row.id"
+              (click)="save(row)"
+            >
+              {{ busyId() === row.id ? 'بنحفظ...' : 'حفظ' }}
+            </button>
+            @if (pendingDelete() === row.id) {
+              <button
+                type="button"
+                class="btn-primary bg-danger-700"
+                [disabled]="busyId() === row.id"
+                (click)="remove(row)"
+              >
+                تأكيد المسح
+              </button>
+              <button type="button" class="btn-ghost" (click)="pendingDelete.set(null)">
+                إلغاء
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn-ghost text-danger-700"
+                [disabled]="busyId() === row.id"
+                (click)="pendingDelete.set(row.id)"
+              >
+                امسح
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

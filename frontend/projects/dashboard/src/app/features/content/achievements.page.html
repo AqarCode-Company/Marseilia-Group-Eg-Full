@@ -1,0 +1,201 @@
+<section class="space-y-4">
+  <marseilia-page-header
+    title="الإنجازات"
+    description="اللي بيظهر في قسم الإنجازات وترتيبه. النشر محتاج رابط الصفحة على موقع المجموعة، وتأكيد، وملاحظة حق استخدام لأي صورة."
+  />
+
+  @if (error()) {
+    <marseilia-notice tone="danger" [message]="error() ?? ''">
+      <button type="button" class="btn-secondary" (click)="load()">جرّب تاني</button>
+    </marseilia-notice>
+  }
+  @if (notice()) {
+    <marseilia-notice tone="success" [message]="notice() ?? ''" />
+  }
+
+  <div class="flex flex-wrap items-center gap-2">
+    <a class="btn-primary" routerLink="/content/achievements/new">إنجاز جديد</a>
+    <span class="text-xs text-ink-500">
+      {{ n(items().length) }} إنجاز · {{ n(published()) }} منشور
+    </span>
+  </div>
+
+  <div class="card hidden overflow-x-auto lg:block">
+    <table class="table-dense w-full">
+      <thead class="bg-ink-50 text-ink-600">
+        <tr>
+          <th scope="col">الترتيب</th>
+          <th scope="col">الإنجاز</th>
+          <th scope="col">النوع</th>
+          <th scope="col">الحالة</th>
+          <th scope="col">التأكيد</th>
+          <th scope="col">المصدر</th>
+          <th scope="col">الصورة</th>
+          <th scope="col">آخر تعديل</th>
+          <th scope="col">إجراء</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="9" class="py-8 text-center text-sm text-ink-500">بنجيب الإنجازات...</td>
+          </tr>
+        } @else if (items().length === 0) {
+          <tr>
+            <td colspan="9" class="py-8 text-center text-sm text-ink-500">مفيش إنجازات لسه.</td>
+          </tr>
+        } @else {
+          @for (item of items(); track item.id; let first = $first; let last = $last) {
+            <tr>
+              <td class="whitespace-nowrap">
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    class="btn-secondary min-h-7 px-2 text-xs"
+                    [disabled]="first || busy() === item.id"
+                    (click)="move(item, true)"
+                    aria-label="لأعلى"
+                  >
+                    <marseilia-icon name="chevron-up" size="sm" />
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-secondary min-h-7 px-2 text-xs"
+                    [disabled]="last || busy() === item.id"
+                    (click)="move(item, false)"
+                    aria-label="لأسفل"
+                  >
+                    <marseilia-icon name="chevron-down" size="sm" />
+                  </button>
+                  <span class="text-xs text-ink-500">{{ n(item.sortOrder) }}</span>
+                </div>
+              </td>
+              <td class="max-w-64">
+                <a
+                  class="block truncate text-sm font-medium text-ink-900 hover:underline"
+                  [routerLink]="['/content/achievements', item.id, 'edit']"
+                  >{{ item.nameAr }}</a
+                >
+                @if (item.locationLineAr) {
+                  <p class="truncate text-xs text-ink-500">{{ item.locationLineAr }}</p>
+                }
+                @if (item.projectNameAr) {
+                  <p class="truncate text-xs text-brand-800">مشروع: {{ item.projectNameAr }}</p>
+                }
+              </td>
+              <td class="text-xs text-ink-600">{{ kindLabel(item.kind) }}</td>
+              <td>
+                <marseilia-status-badge
+                  [label]="item.isPublished ? 'منشور' : 'مسودة'"
+                  [tone]="item.isPublished ? 'success' : 'neutral'"
+                />
+              </td>
+              <td class="text-xs text-ink-600">{{ statusLabel(item.verificationStatus) }}</td>
+              <td class="max-w-40">
+                @if (item.sourceUrl) {
+                  <a
+                    class="block truncate text-xs text-brand-800 hover:underline"
+                    [href]="item.sourceUrl"
+                    [title]="item.sourceUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >افتح المصدر</a
+                  >
+                } @else {
+                  <span class="text-xs text-danger-700">مفيش مصدر</span>
+                }
+              </td>
+              <td class="text-xs">
+                @if (item.imageUrl) {
+                  <span [class]="item.imageRightsNote ? 'text-ink-600' : 'text-danger-700'">
+                    {{ item.imageRightsNote ? 'بحق مسجل' : 'من غير حق مسجل' }}
+                  </span>
+                } @else {
+                  <span class="text-ink-500">بدون صورة</span>
+                }
+              </td>
+              <td class="text-xs text-ink-500">{{ when(item.updatedAtUtc) }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="btn-secondary min-h-8 px-2 text-xs"
+                  [disabled]="busy() === item.id"
+                  (click)="toggle(item)"
+                >
+                  {{ item.isPublished ? 'اسحب من الموقع' : 'انشر' }}
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Below a laptop the table has nowhere to go: the columns that carry the action fall off the
+       edge, so the same rows are drawn as cards that keep every action on screen. -->
+  <ul class="space-y-2 lg:hidden">
+    @if (loading()) {
+      <li class="card p-4 text-center text-sm text-ink-500">بنجيب الإنجازات...</li>
+    } @else if (items().length === 0) {
+      <li class="card p-4 text-center text-sm text-ink-500">مفيش إنجازات لسه.</li>
+    } @else {
+      @for (item of items(); track item.id; let first = $first; let last = $last) {
+        <li class="card space-y-2 p-3">
+          <div class="flex items-start justify-between gap-2">
+            <a
+              class="text-sm font-medium text-ink-900 hover:underline"
+              [routerLink]="['/content/achievements', item.id, 'edit']"
+              >{{ item.nameAr }}</a
+            >
+            <marseilia-status-badge
+              [label]="item.isPublished ? 'منشور' : 'مسودة'"
+              [tone]="item.isPublished ? 'success' : 'neutral'"
+            />
+          </div>
+          @if (item.locationLineAr) {
+            <p class="text-xs text-ink-500">{{ item.locationLineAr }}</p>
+          }
+          @if (item.projectNameAr) {
+            <p class="text-xs text-brand-800">مشروع: {{ item.projectNameAr }}</p>
+          }
+          <p class="text-xs text-ink-600">
+            {{ kindLabel(item.kind) }} · {{ statusLabel(item.verificationStatus) }} · الترتيب
+            {{ n(item.sortOrder) }}
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="btn-secondary min-h-8 px-2 text-xs"
+              [disabled]="first || busy() === item.id"
+              (click)="move(item, true)"
+              aria-label="لأعلى"
+            >
+              <marseilia-icon name="chevron-up" size="sm" />
+            </button>
+            <button
+              type="button"
+              class="btn-secondary min-h-8 px-2 text-xs"
+              [disabled]="last || busy() === item.id"
+              (click)="move(item, false)"
+              aria-label="لأسفل"
+            >
+              <marseilia-icon name="chevron-down" size="sm" />
+            </button>
+            <button
+              type="button"
+              class="btn-secondary min-h-8 px-2 text-xs"
+              [disabled]="busy() === item.id"
+              (click)="toggle(item)"
+            >
+              {{ item.isPublished ? 'اسحب من الموقع' : 'انشر' }}
+            </button>
+            <a class="btn-secondary min-h-8 px-2 text-xs" [routerLink]="['/content/achievements', item.id, 'edit']"
+              >تعديل</a
+            >
+          </div>
+        </li>
+      }
+    }
+  </ul>
+</section>
