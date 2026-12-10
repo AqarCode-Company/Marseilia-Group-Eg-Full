@@ -152,7 +152,14 @@ export class SettingsPage {
     'NotPublished'];
   readonly n = (value: number) => formatNumber(value);
 
-  readonly groups = computed(() => ['all', ...new Set(this.rows().map((row) => row.groupName))]);
+  readonly groups = computed(() => {
+    // A group with no rows in the language shown is a tab that leads nowhere, so it is not a tab.
+    const counts = new Map<string, number>();
+    for (const row of this.rows()) {
+      counts.set(row.groupName, (counts.get(row.groupName) ?? 0) + 1);
+    }
+    return ['all', ...[...counts.entries()].filter(([, n]) => n > 0).map(([group]) => group)];
+  });
 
   readonly visible = computed(() => {
     const group = this.activeGroup();
