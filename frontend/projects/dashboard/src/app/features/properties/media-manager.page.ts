@@ -57,7 +57,7 @@ interface UploadJob {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label class="label mb-0" for="files">ارفع صور</label>
           <span class="text-xs text-ink-500">
-            <bdi class="numeric">{{ n(items().length) }}</bdi> من <bdi class="numeric">20</bdi> صورة
+            <bdi class="numeric">{{ n(items().length) }}</bdi> من <bdi class="numeric">{{ n(20) }}</bdi> صورة
           </span>
         </div>
         <!-- The browser's own file control is English ("Choose Files" / "No file chosen"), so the
