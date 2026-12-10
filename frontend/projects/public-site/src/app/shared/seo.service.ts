@@ -1,7 +1,6 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { filter } from 'rxjs';
 import { SiteBootstrapStore } from '@marseilia/content';
 import { APP_ORIGIN } from './app-origin';
 

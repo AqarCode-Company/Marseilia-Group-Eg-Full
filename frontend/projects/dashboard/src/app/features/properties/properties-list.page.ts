@@ -26,7 +26,7 @@ import { AuthStore } from '../../core/auth.store';
   template: `
     <section class="space-y-4">
       <marseilia-page-header title="العقارات">
-        <span pageHeaderNote>
+        <span marseiliaPageHeaderNote>
           @if (page(); as p) {
             <bdi class="numeric">{{ n(p.totalCount) }}</bdi> عقار في القائمة، والصورة الأولى هي اللي
             بتظهر في الكارت.

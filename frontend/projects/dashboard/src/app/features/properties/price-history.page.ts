@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { AdminPropertyListItem, PROPERTY_STATUS_LABELS, PriceChangeItem } from '@marseilia/models';
 import { formatDateTime, formatPrice } from '@marseilia/util';
-import { NoticeComponent } from '@marseilia/ui';
+import { IconComponent, NoticeComponent } from '@marseilia/ui';
 
 /**
  * Every price and status change on one listing, newest first. This is the answer to
@@ -13,7 +13,7 @@ import { NoticeComponent } from '@marseilia/ui';
 @Component({
   selector: 'marseilia-price-history',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, NoticeComponent],
+  imports: [RouterLink, NoticeComponent, IconComponent],
   template: `
     <section class="space-y-4">
       <header class="flex flex-wrap items-end justify-between gap-3">
@@ -86,7 +86,9 @@ import { NoticeComponent } from '@marseilia/ui';
                   </td>
                   <td class="text-xs">
                     @if (row.oldStatus && row.oldStatus !== row.newStatus) {
-                      {{ statusLabel(row.oldStatus) }} ← {{ statusLabel(row.newStatus) }}
+                      <bdi>{{ statusLabel(row.oldStatus) }}</bdi>
+                      <marseilia-icon name="arrow-left" size="sm" class="mx-1 text-ink-500" />
+                      <bdi>{{ statusLabel(row.newStatus) }}</bdi>
                     } @else {
                       {{ row.newStatus ? statusLabel(row.newStatus) : '—' }}
                     }

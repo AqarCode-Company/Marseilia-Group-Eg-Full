@@ -24,6 +24,8 @@ the ownership table and `scripts/check-boundaries.mjs` fails a cycle or a forbid
   `.label`, `.card`, `.chip`, `.badge`, `.eyebrow`, `.container-page`, `.section`) are the
   component vocabulary until a component library replaces them.
 - Tailwind utilities for layout, tokens for identity.
+- Icons come from `marseilia-icon` and nowhere else: no emoji, no second icon set, no `<svg>` in a
+  screen. The set, its sizes and its accessibility rule are in `docs/design-system.md`.
 
 ## RTL and LTR
 
