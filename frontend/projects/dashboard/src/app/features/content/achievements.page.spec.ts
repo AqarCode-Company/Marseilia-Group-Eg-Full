@@ -89,4 +89,19 @@ describe('the achievements screen', () => {
     expect(page.items()[1].isPublished).toBe(false);
     expect(page.busy()).toBeNull();
   });
+
+  it('draws every row as a card below a laptop, with the actions on it', () => {
+    const { fixture } = setup();
+    const element: HTMLElement = fixture.nativeElement;
+    const cards = [...element.querySelectorAll('ul > li')];
+
+    expect(cards).toHaveLength(3);
+    const first = cards[0];
+    expect(first.textContent).toContain('إنجاز 1');
+    expect(first.textContent).toContain('منشور');
+    expect(first.textContent).toContain('مؤكد');
+    expect(first.querySelector('a[href="/content/achievements/1/edit"]')).not.toBeNull();
+    expect(first.textContent).toContain('اسحب من الموقع');
+    expect(cards[1].textContent).toContain('انشر');
+  });
 });
