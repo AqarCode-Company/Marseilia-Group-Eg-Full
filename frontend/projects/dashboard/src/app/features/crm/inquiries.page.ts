@@ -24,7 +24,7 @@ import { formatDateTime, formatEgyptianPhone, formatNumber } from '@marseilia/ut
         <p class="card p-4 text-sm text-danger-700">{{ error() }}</p>
       }
 
-      <div class="card overflow-x-auto">
+      <div class="card hidden overflow-x-auto lg:block">
         <table class="table-dense w-full">
           <thead class="bg-ink-50 text-ink-600">
             <tr>
@@ -82,6 +82,44 @@ import { formatDateTime, formatEgyptianPhone, formatNumber } from '@marseilia/ut
           </tbody>
         </table>
       </div>
+
+      <!-- Nine columns do not fit a phone, and the way into the lead sat at the far end of the
+           scroll. The same rows are cards below a laptop, with every field on the card. -->
+      <ul class="space-y-2 lg:hidden">
+        @if (loading()) {
+          <li class="card p-4 text-center text-sm text-ink-500">بنجيب الطلبات...</li>
+        } @else if ((page()?.items?.length ?? 0) === 0) {
+          <li class="card p-4 text-center text-sm text-ink-500">مفيش طلبات واردة لسه.</li>
+        } @else {
+          @for (item of page()?.items ?? []; track item.id) {
+            <li class="card space-y-2 p-3">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-medium text-ink-900">{{ item.fullName ?? '-' }}</p>
+                <span class="font-mono text-xs text-ink-600" dir="ltr">{{ item.publicReference }}</span>
+              </div>
+              <p class="text-xs text-ink-600">
+                {{ kindLabel(item.kind) }} · <bdi class="numeric" dir="ltr">{{ phone(item.phone) }}</bdi>
+              </p>
+              @if (item.propertyReference) {
+                <p class="font-mono text-xs text-ink-600" dir="ltr">{{ item.propertyReference }}</p>
+              }
+              @if (item.message) {
+                <p class="text-xs text-ink-600">{{ item.message }}</p>
+              }
+              <p class="text-xs text-ink-500">
+                {{ when(item.createdAtUtc) }} · موافقة {{ item.consentRecorded ? 'نعم' : 'لا' }}
+              </p>
+              <div class="flex flex-wrap items-center gap-2">
+                @if (item.leadId) {
+                  <a class="btn-secondary min-h-8 px-2 text-xs" [routerLink]="['/crm', item.leadId]">فتح العميل</a>
+                } @else {
+                  <span class="text-xs text-ink-500">لم يتحول لعميل</span>
+                }
+              </div>
+            </li>
+          }
+        }
+      </ul>
 
       @if ((page()?.totalCount ?? 0) > 0) {
         <div class="flex flex-wrap items-center justify-between gap-2">

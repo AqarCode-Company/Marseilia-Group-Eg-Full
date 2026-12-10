@@ -263,7 +263,7 @@ export class TodayPage {
   readonly upcoming = computed(() => this.items().filter((item) => !item.isOverdue));
   readonly n = (value: number) => formatNumber(value);
   readonly phone = (value: string) => formatEgyptianPhone(value);
-  readonly stage = (code: string) => STAGE_LABELS[code as keyof typeof STAGE_LABELS] ?? code;
+  readonly stage = (code: string) => STAGE_LABELS[code as keyof typeof STAGE_LABELS] ?? 'مرحلة غير معروفة';
   readonly due = (value: string) => `${relativeArabic(value)} · ${formatDateTime(value)}`;
   readonly whatsapp = (phone: string) => `https://wa.me/${phone.replace(/[^\d]/g, '')}`;
 

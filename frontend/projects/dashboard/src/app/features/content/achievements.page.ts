@@ -107,16 +107,16 @@ import { formatDateTime, formatNumber } from '@marseilia/util';
                       [tone]="item.isPublished ? 'success' : 'neutral'"
                     />
                   </td>
-                  <td class="text-xs text-ink-600">{{ item.verificationStatus }}</td>
+                  <td class="text-xs text-ink-600">{{ statusLabel(item.verificationStatus) }}</td>
                   <td class="max-w-40">
                     @if (item.sourceUrl) {
                       <a
                         class="block truncate text-xs text-brand-800 hover:underline"
-                        dir="ltr"
                         [href]="item.sourceUrl"
+                        [title]="item.sourceUrl"
                         target="_blank"
                         rel="noopener noreferrer"
-                        >{{ item.sourceUrl }}</a
+                        >افتح المصدر</a
                       >
                     } @else {
                       <span class="text-xs text-danger-700">مفيش مصدر</span>
@@ -230,7 +230,8 @@ export class AchievementsPage {
   readonly published = computed(() => this.items().filter((item) => item.isPublished).length);
   readonly n = (value: number) => formatNumber(value);
   readonly when = (value: string) => formatDateTime(value);
-  readonly kindLabel = (kind: string) => ACHIEVEMENT_KIND_LABELS[kind] ?? kind;
+  /** The kind in Arabic; a code the table does not know is named as another achievement. */
+  readonly kindLabel = (kind: string) => ACHIEVEMENT_KIND_LABELS[kind] ?? 'أخرى';
   readonly statusLabel = verificationLabel;
 
   constructor() {

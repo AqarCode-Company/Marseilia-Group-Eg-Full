@@ -116,7 +116,7 @@ export class PriceHistoryPage implements OnInit {
   readonly when = (value: string) => formatDateTime(value);
   readonly price = (value: number | null) => formatPrice(value);
   readonly statusLabel = (code: string | null) =>
-    code ? (PROPERTY_STATUS_LABELS[code] ?? code) : '—';
+    code ? (PROPERTY_STATUS_LABELS[code] ?? 'حالة غير معروفة') : '—';
   readonly increased = (row: PriceChangeItem) => (row.newPrice ?? 0) > (row.oldPrice ?? 0);
   readonly decreased = (row: PriceChangeItem) => (row.newPrice ?? 0) < (row.oldPrice ?? 0);
 
