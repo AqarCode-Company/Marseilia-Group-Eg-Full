@@ -318,6 +318,28 @@ export class ContentBlocksPage {
     );
   }
 
+  /**
+   * What a person calls this block: its own title, else the Arabic row's title for the same key, else
+   * nothing. The key is an internal name for the paragraph and never belongs in a sentence the office
+   * reads; a block with no title is named by the sentence alone.
+   */
+  blockLabel(row: Pick<ContentBlockRow, 'key' | 'locale' | 'title'>): string | null {
+    const own = row.title?.trim();
+    if (own) return own;
+    const arabic = this.rows().find((candidate) => candidate.key === row.key && candidate.locale === 'ar');
+    const shared = arabic?.title?.trim();
+    return shared ? shared : null;
+  }
+
+  /** The sentence the office reads after a save, a new block or a delete. */
+  private savedNotice(row: Pick<ContentBlockRow, 'key' | 'locale' | 'title'>, verb: 'اتحفظ' | 'اتضاف' | 'اتمسح'): string {
+    const label = this.blockLabel(row);
+    const english = row.locale === 'en' ? ' (إنجليزي)' : '';
+    if (label) return `${verb} «${label}»${english}.`;
+    const generic = verb === 'اتضاف' ? 'اتضاف البلوك' : verb === 'اتحفظ' ? 'البلوك اتحفظ' : 'البلوك اتمسح';
+    return `${generic}${english}.`;
+  }
+
   isDirty(row: ContentBlockRow): boolean {
     const draft = this.drafts()[row.id];
     if (!draft) return false;
@@ -365,7 +387,7 @@ export class ContentBlocksPage {
             isPublished: true,
             verificationStatus: 'Unverified',
           });
-          this.notice.set(`اتضاف البلوك ${row.key} (${row.locale === 'en' ? 'إنجليزي' : 'عربي'}).`);
+          this.notice.set(this.savedNotice(row, 'اتضاف'));
           this.load();
         },
         error: (error: { message?: string }) => {
@@ -391,7 +413,7 @@ export class ContentBlocksPage {
       .subscribe({
         next: () => {
           this.busyId.set(null);
-          this.notice.set(`اتحفظ ${row.key} (${row.locale === 'en' ? 'إنجليزي' : 'عربي'}).`);
+          this.notice.set(this.savedNotice({ ...row, title: draft.title }, 'اتحفظ'));
           this.load();
         },
         error: (error: { message?: string }) => {
@@ -402,13 +424,12 @@ export class ContentBlocksPage {
   }
 
   remove(row: ContentBlockRow): void {
-    const label = `${row.key} (${row.locale === 'en' ? 'إنجليزي' : 'عربي'})`;
     this.pendingDelete.set(null);
     this.busyId.set(row.id);
     this.api.remove(row.id).subscribe({
       next: () => {
         this.busyId.set(null);
-        this.notice.set(`اتمسح ${label}.`);
+        this.notice.set(this.savedNotice(row, 'اتمسح'));
         this.load();
       },
       error: (error: { message?: string }) => {

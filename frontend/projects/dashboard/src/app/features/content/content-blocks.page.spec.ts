@@ -108,4 +108,26 @@ describe('ContentBlocksPage', () => {
     page.remove(row);
     expect(api.remove).toHaveBeenCalledWith(2);
   });
+
+  it('names the block in the saved sentence by its own title', () => {
+    const { page } = setup([{ ...ROWS[1], title: 'عن مرسيليا' }]);
+    page.save(page.rows()[0]);
+    expect(page.notice()).toBe('اتحفظ «عن مرسيليا».');
+  });
+
+  it('names an English row by the Arabic row title of the same block', () => {
+    const { page } = setup([
+      { ...ROWS[1], title: 'عن مرسيليا' },
+      { ...ROWS[2], title: null },
+    ]);
+    page.save(page.rows()[1]);
+    expect(page.notice()).toBe('اتحفظ «عن مرسيليا» (إنجليزي).');
+  });
+
+  it('leaves the key out of the sentence when the block has no title', () => {
+    const { page } = setup();
+    page.save(page.rows()[0]);
+    expect(page.notice()).toBe('البلوك اتحفظ.');
+    expect(page.notice()).not.toContain('services.sale');
+  });
 });
