@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { LeadListItem, LeadStage, STAGE_LABELS } from '@marseilia/models';
-import { formatDate, formatNumber, relativeArabic } from '@marseilia/util';
+import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@marseilia/util';
 import { NoticeComponent } from '@marseilia/ui';
 
 interface Column {
@@ -76,7 +76,7 @@ interface Column {
                       {{ lead.contactName }}
                     </a>
                     <p class="truncate text-xs text-ink-500">
-                      <bdi class="numeric" dir="ltr">{{ lead.phone }}</bdi>
+                      <bdi class="numeric" dir="ltr">{{ phone(lead.phone) }}</bdi>
                     </p>
                     @if (lead.propertyReference) {
                       <p class="truncate text-xs text-ink-500" dir="ltr">
@@ -128,6 +128,7 @@ export class PipelinePage {
   readonly hidden = computed(() => Math.max(0, (this.serverTotal() ?? 0) - this.leads().length));
   readonly n = (value: number) => formatNumber(value);
   readonly next = (value: string) => `${relativeArabic(value)} (${formatDate(value)})`;
+  readonly phone = (value: string) => formatEgyptianPhone(value);
   readonly overdue = (value: string | null) => !!value && new Date(value).getTime() < Date.now();
 
   private readonly openStages: LeadStage[] = ['new', 'contacted', 'qualified', 'viewing', 'offer'];
