@@ -66,7 +66,7 @@ describe('the select', () => {
 
   it('takes a value from a form and reports changes back to it', () => {
     const { fixture, select } = render({ label: 'الحالة' });
-    const seen: string[] = [];
+    const seen: (string | number | null)[] = [];
 
     fixture.componentInstance.writeValue('available');
     fixture.componentInstance.registerOnChange((value) => seen.push(value));
@@ -93,5 +93,40 @@ describe('the select', () => {
     const icon = host.querySelector('marseilia-icon') as HTMLElement;
     expect(icon).not.toBeNull();
     expect(icon.className).toContain('pointer-events-none');
+  });
+  it('points at a row id: the element shows it as text and the form gets the number back', () => {
+    const fixture = TestBed.createComponent(SelectFieldComponent);
+    fixture.componentRef.setInput('options', [
+      { value: 12, label: 'MLH-000142 · شقة' },
+      { value: 13, label: 'MLH-000143 · فيلا' },
+    ] satisfies SelectOption[]);
+    fixture.componentRef.setInput('label', 'العقار');
+    const seen: (string | number | null)[] = [];
+    fixture.componentInstance.registerOnChange((value) => seen.push(value));
+    fixture.componentInstance.writeValue(13);
+    fixture.detectChanges();
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    expect(select.value).toBe('13');
+
+    select.value = '12';
+    select.dispatchEvent(new Event('change'));
+    expect(seen).toEqual([12]);
+  });
+
+  it('hands the empty option whatever value the form holds for no choice', () => {
+    const fixture = TestBed.createComponent(SelectFieldComponent);
+    fixture.componentRef.setInput('options', [{ value: 7, label: 'مشروع حياة' }] satisfies SelectOption[]);
+    fixture.componentRef.setInput('emptyLabel', 'بدون مشروع');
+    fixture.componentRef.setInput('emptyValue', null);
+    const seen: (string | number | null)[] = [];
+    fixture.componentInstance.registerOnChange((value) => seen.push(value));
+    fixture.componentInstance.writeValue(7);
+    fixture.detectChanges();
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    expect(select.value).toBe('7');
+
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    expect(seen).toEqual([null]);
   });
 });

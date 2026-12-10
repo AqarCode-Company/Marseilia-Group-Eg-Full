@@ -12,7 +12,8 @@ import { IconComponent } from './icon.component';
 
 /** One row of a select: the value the API wants, and the word the office reads. */
 export interface SelectOption {
-  readonly value: string;
+  /** A code the screen filters by, or a row id it points at. The element renders it as text. */
+  readonly value: string | number;
   readonly label: string;
 }
 
@@ -62,7 +63,7 @@ let nextId = 0;
             <option value="" [selected]="value() === ''">{{ emptyLabel() }}</option>
           }
           @for (option of options(); track option.value) {
-            <option [value]="option.value" [selected]="option.value === value()">
+            <option [value]="option.value" [selected]="asText(option.value) === value()">
               {{ option.label }}
             </option>
           }
@@ -84,6 +85,11 @@ export class SelectFieldComponent implements ControlValueAccessor {
   readonly options = input.required<readonly SelectOption[]>();
   /** The option that means "no filter", shown first. Its value is always the empty string. */
   readonly emptyLabel = input<string | null>(null);
+  /**
+   * What the empty option hands to the form. A screen that points at a row id treats "no choice"
+   * as 0 or null, not as the empty string, so the blank row can carry that value.
+   */
+  readonly emptyValue = input<string | number | null>('');
   readonly size = input<'sm' | 'md'>('md');
   readonly disabled = input(false);
   readonly id = input<string | null>(null);
@@ -94,22 +100,31 @@ export class SelectFieldComponent implements ControlValueAccessor {
   private readonly generatedId = `marseilia-select-${nextId++}`;
 
   readonly controlId = computed(() => this.id() ?? this.generatedId);
+  /** The element reports a value as text; an option's value may be a row id. */
+  readonly asText = (value: string | number) => String(value);
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   onTouchedFn: () => void = () => {};
-  private onChangeFn: (value: string) => void = () => {};
+  private onChangeFn: (value: string | number | null) => void = () => {};
 
   onSelect(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    this.value.set(value);
+    const raw = (event.target as HTMLSelectElement).value;
+    if (raw === '') {
+      this.value.set('');
+      this.onChangeFn(this.emptyValue());
+      return;
+    }
+    const option = this.options().find((row) => String(row.value) === raw);
+    const value = option ? option.value : raw;
+    this.value.set(String(value));
     this.onChangeFn(value);
   }
 
-  writeValue(value: string | null): void {
-    this.value.set(value ?? '');
+  writeValue(value: string | number | null): void {
+    this.value.set(value === null || value === undefined ? '' : String(value));
   }
 
-  registerOnChange(fn: (value: string) => void): void {
+  registerOnChange(fn: (value: string | number | null) => void): void {
     this.onChangeFn = fn;
   }
 
