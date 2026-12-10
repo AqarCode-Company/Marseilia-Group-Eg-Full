@@ -262,7 +262,10 @@ export class SettingsPage {
     this.notice.set(null);
     this.api.update(items).subscribe({
       next: (rows) => {
-        this.rows.set(rows);
+        // The endpoint answers with the rows it wrote, not the whole list. Replacing the list
+        // with them left one row on screen after a save, as if the rest had gone.
+        const updated = new Map(rows.map((row) => [`${row.key}:${row.locale}`, row]));
+        this.rows.set(this.rows().map((row) => updated.get(`${row.key}:${row.locale}`) ?? row));
         this.drafts.set({});
         this.saving.set(false);
         this.notice.set('الإعدادات اتحفظت، والموقع هيعرض القيم الجديدة بعد إعادة تحميل الصفحة.');
