@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminApiService, AdminProjectsApiService } from '@marseilia/data-access';
 import { ACHIEVEMENT_KIND_LABELS, SaveAchievementPayload } from '@marseilia/models';
-import { NoticeComponent, PageHeaderComponent, verificationLabel } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, SelectFieldComponent, verificationLabel } from '@marseilia/ui';
 
 const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', 'Observed', 'NotPublished'];
 
@@ -15,7 +15,7 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
 @Component({
   selector: 'marseilia-achievement-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, PageHeaderComponent, NoticeComponent],
+  imports: [SelectFieldComponent, FormsModule, RouterLink, PageHeaderComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header
@@ -47,14 +47,12 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
               <input class="input w-full" name="slug" dir="ltr" placeholder="mall-of-arabia" [(ngModel)]="draft.slug" />
             </label>
 
-            <label class="space-y-1">
-              <span class="text-sm text-ink-700">النوع</span>
-              <select class="input w-full" name="kind" [(ngModel)]="draft.kind">
-                @for (kind of kinds; track kind) {
-                  <option [value]="kind">{{ kindLabel(kind) }}</option>
-                }
-              </select>
-            </label>
+            <marseilia-select
+              name="kind"
+              label="النوع"
+              [options]="kindOptions()"
+              [(ngModel)]="draft.kind"
+            />
 
             <label class="space-y-1">
               <span class="text-sm text-ink-700">المشروع المرتبط (لو الإنجاز مشروع)</span>
@@ -72,14 +70,12 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
               <input class="input w-full" name="locationLine" [(ngModel)]="draft.locationLineAr" />
             </label>
 
-            <label class="space-y-1">
-              <span class="text-sm text-ink-700">حالة التأكيد</span>
-              <select class="input w-full" name="verification" [(ngModel)]="draft.verificationStatus">
-                @for (code of verificationCodes; track code) {
-                  <option [value]="code">{{ label(code) }}</option>
-                }
-              </select>
-            </label>
+            <marseilia-select
+              name="verification"
+              label="حالة التأكيد"
+              [options]="verificationOptions()"
+              [(ngModel)]="draft.verificationStatus"
+            />
 
             <label class="space-y-1">
               <span class="text-sm text-ink-700">الترتيب</span>
@@ -132,6 +128,12 @@ export class AchievementEditorPage {
 
   readonly kinds = Object.keys(ACHIEVEMENT_KIND_LABELS);
   readonly kindLabel = (kind: string) => ACHIEVEMENT_KIND_LABELS[kind] ?? 'أخرى';
+  readonly kindOptions = computed(() =>
+    this.kinds.map((kind) => ({ value: kind, label: this.kindLabel(kind) })),
+  );
+  readonly verificationOptions = computed(() =>
+    this.verificationCodes.map((code) => ({ value: code, label: verificationLabel(code) })),
+  );
   readonly verificationCodes = VERIFICATION_CODES;
   readonly label = (code: string) => verificationLabel(code);
 

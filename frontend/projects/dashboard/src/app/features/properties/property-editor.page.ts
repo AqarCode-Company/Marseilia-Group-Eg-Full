@@ -11,6 +11,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminApiService, SiteApiService } from '@marseilia/data-access';
 import { AgentOption, AmenityOption, ReferenceData } from '@marseilia/models';
+import { SelectFieldComponent } from '@marseilia/ui';
 import { formatPrice } from '@marseilia/util';
 import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
 
@@ -25,7 +26,7 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
 @Component({
   selector: 'marseilia-property-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, SelectFieldComponent],
   template: `
     <section class="space-y-5">
       <header class="flex flex-wrap items-end justify-between gap-3">
@@ -85,17 +86,13 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                   }
                 </div>
                 <div>
-                  <label class="label" for="propertyType">النوع</label>
-                  <select
+                  <marseilia-select
                     id="propertyType"
-                    class="field"
+                    label="النوع"
                     formControlName="propertyType"
-                    [attr.disabled]="editing() ? true : null"
-                  >
-                    @for (type of reference()?.propertyTypes ?? []; track type.code) {
-                      <option [value]="type.code">{{ type.labelAr }}</option>
-                    }
-                  </select>
+                    [disabled]="editing()"
+                    [options]="propertyTypeOptions()"
+                  />
                   @if (editing()) {
                     <p class="mt-1 text-xs text-ink-500">
                       النوع مينفعش يتغير بعد الإنشاء: لو غلط، اعمل عقار جديد.
@@ -103,19 +100,21 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                   }
                 </div>
                 <div>
-                  <label class="label" for="listingType">العرض</label>
-                  <select id="listingType" class="field" formControlName="listingType">
-                    <option value="sale">بيع</option>
-                    <option value="rent">إيجار</option>
-                  </select>
+                  <marseilia-select
+                    id="listingType"
+                    label="العرض"
+                    formControlName="listingType"
+                    [options]="listingTypeOptions"
+                  />
                 </div>
                 @if (form.controls.listingType.value === 'rent') {
                   <div>
-                    <label class="label" for="rentPeriod">دورة الإيجار</label>
-                    <select id="rentPeriod" class="field" formControlName="rentPeriod">
-                      <option value="month">شهري</option>
-                      <option value="year">سنوي</option>
-                    </select>
+                    <marseilia-select
+                      id="rentPeriod"
+                      label="دورة الإيجار"
+                      formControlName="rentPeriod"
+                      [options]="rentPeriodOptions"
+                    />
                   </div>
                 }
                 <div class="sm:col-span-2">
@@ -246,21 +245,21 @@ import { HasUnsavedChanges } from '../../core/unsaved-changes.guard';
                   />
                 </div>
                 <div>
-                  <label class="label" for="finishing">التشطيب</label>
-                  <select id="finishing" class="field" formControlName="finishing">
-                    @for (option of reference()?.finishing ?? []; track option.code) {
-                      <option [value]="option.code">{{ option.labelAr }}</option>
-                    }
-                  </select>
+                  <marseilia-select
+                    id="finishing"
+                    label="التشطيب"
+                    formControlName="finishing"
+                    [options]="finishingOptions()"
+                  />
                 </div>
                 <div>
-                  <label class="label" for="deliveryStatus">حالة التسليم</label>
-                  <select id="deliveryStatus" class="field" formControlName="deliveryStatus">
-                    <option value="">غير محدد</option>
-                    <option value="ready">جاهز للاستلام</option>
-                    <option value="semi_finished">نصف تشطيب</option>
-                    <option value="off_plan">على الخريطة</option>
-                  </select>
+                  <marseilia-select
+                    id="deliveryStatus"
+                    label="حالة التسليم"
+                    formControlName="deliveryStatus"
+                    emptyLabel="غير محدد"
+                    [options]="deliveryStatusOptions"
+                  />
                 </div>
                 <div class="sm:col-span-2">
                   <p class="text-sm font-semibold text-ink-900">المميزات</p>
@@ -453,6 +452,26 @@ export class PropertyEditorPage implements HasUnsavedChanges, OnInit {
   /** Set from the route in ngOnInit: an input is undefined while the constructor runs. */
   private readonly routeId = signal(0);
   readonly editing = computed(() => this.routeId() > 0);
+
+  readonly propertyTypeOptions = computed(() =>
+    (this.reference()?.propertyTypes ?? []).map((type) => ({ value: type.code, label: type.labelAr })),
+  );
+  readonly finishingOptions = computed(() =>
+    (this.reference()?.finishing ?? []).map((option) => ({ value: option.code, label: option.labelAr })),
+  );
+  readonly listingTypeOptions = [
+    { value: 'sale', label: 'بيع' },
+    { value: 'rent', label: 'إيجار' },
+  ];
+  readonly rentPeriodOptions = [
+    { value: 'month', label: 'شهري' },
+    { value: 'year', label: 'سنوي' },
+  ];
+  readonly deliveryStatusOptions = [
+    { value: 'ready', label: 'جاهز للاستلام' },
+    { value: 'semi_finished', label: 'نصف تشطيب' },
+    { value: 'off_plan', label: 'على الخريطة' },
+  ];
 
   readonly form = this.fb.group({
     titleAr: ['', [Validators.required, Validators.minLength(8)]],

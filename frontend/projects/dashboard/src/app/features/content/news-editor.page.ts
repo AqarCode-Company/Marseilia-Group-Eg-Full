@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { SaveNewsPayload } from '@marseilia/models';
-import { NoticeComponent, PageHeaderComponent, verificationLabel } from '@marseilia/ui';
+import { NoticeComponent, PageHeaderComponent, SelectFieldComponent, verificationLabel } from '@marseilia/ui';
 import { formatDateTime } from '@marseilia/util';
 
 /** The codes the column stores, in the order the office reads them. */
@@ -20,7 +20,7 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
 @Component({
   selector: 'marseilia-news-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, PageHeaderComponent, NoticeComponent],
+  imports: [SelectFieldComponent, FormsModule, RouterLink, PageHeaderComponent, NoticeComponent],
   template: `
     <section class="space-y-4">
       <marseilia-page-header
@@ -75,14 +75,12 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
               />
             </label>
 
-            <label class="space-y-1">
-              <span class="text-sm text-ink-700">حالة التأكيد</span>
-              <select class="input w-full" name="verification" [(ngModel)]="draft.verificationStatus">
-                @for (code of verificationCodes; track code) {
-                  <option [value]="code">{{ label(code) }}</option>
-                }
-              </select>
-            </label>
+            <marseilia-select
+              name="verification"
+              label="حالة التأكيد"
+              [options]="verificationOptions()"
+              [(ngModel)]="draft.verificationStatus"
+            />
 
             <label class="space-y-1">
               <span class="text-sm text-ink-700">الترتيب</span>
@@ -138,6 +136,9 @@ export class NewsEditorPage {
 
   readonly verificationCodes = VERIFICATION_CODES;
   readonly label = (code: string) => verificationLabel(code);
+  readonly verificationOptions = computed(() =>
+    this.verificationCodes.map((code) => ({ value: code, label: verificationLabel(code) })),
+  );
   readonly when = (value: string) => formatDateTime(value);
 
   readonly id = signal<number | null>(null);
