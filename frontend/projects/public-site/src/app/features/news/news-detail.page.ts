@@ -4,13 +4,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { I18nService, LanguageService } from '@marseilia/content';
 import { NewsApiService } from '@marseilia/data-access';
 import { NewsDetail } from '@marseilia/models';
+import { IconComponent } from '@marseilia/ui';
 import { publishedDate } from '../../shared/published-date';
 import { SeoService } from '../../shared/seo.service';
 
 @Component({
   selector: 'marseilia-news-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent],
   template: `
     @if (story(); as s) {
       <article class="container-page py-8">
@@ -49,7 +50,7 @@ import { SeoService } from '../../shared/seo.service';
             <p>{{ i18n.t('الخبر منشور على موقع مجموعة مرسيليا') }}</p>
             <a [href]="s.sourceUrl" rel="noopener" target="_blank" class="btn-primary">
               {{ i18n.t('اقرأ الخبر على موقع المجموعة') }}
-              <span aria-hidden="true">↗</span>
+              <marseilia-icon name="arrow-up-right" size="sm" />
             </a>
           }
         </div>

@@ -71,7 +71,10 @@ no hand-written `<svg>` in a screen.
   `role="img"` with that accessible name. A button whose only content is an icon needs its own
   `aria-label` on the button.
 - **Direction.** Lucide has no logical arrows. In this RTL product, "towards the start of the list"
-  is the right arrow and "towards the end" is the left one, so the arrow follows reading order.
+  is the right arrow and "towards the end" is the left one, so the arrow follows reading order. An
+  external link is `arrow-up-right` in both directions, because "out of the page" is not a reading
+  direction. An arrow that means "onward" is `arrow-left` with `ltr:rotate-180`, which the public
+  site's LTR mode uses to point the other way.
 - **Self-hosted.** The icons are compiled into the app bundle from the npm package, the same way the
   fonts are served from the app's own origin. Nothing is fetched from a CDN at runtime, and there is
   no icon font to download.

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { IconComponent } from '@marseilia/ui';
 import { SiteBootstrapStore, I18nService, LanguageService } from '@marseilia/content';
 import { GROUP_PROJECT_SHOTS } from '../../shared/group-projects';
 import { SeoService } from '../../shared/seo.service';
@@ -13,7 +14,7 @@ import { SeoService } from '../../shared/seo.service';
 @Component({
   selector: 'marseilia-group',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent],
   template: `
     <section class="border-b border-ink-200 bg-ink-0">
       <div class="container-page py-12 lg:py-16">
@@ -51,7 +52,8 @@ import { SeoService } from '../../shared/seo.service';
                 rel="noopener noreferrer"
                 class="font-semibold text-accent-700 hover:underline"
               >
-                {{ i18n.t('الحوكمة والقوائم المالية على موقع المجموعة') }} ↗
+                {{ i18n.t('الحوكمة والقوائم المالية على موقع المجموعة') }}
+                <marseilia-icon name="arrow-up-right" size="sm" />
               </a>
             </li>
             <li>
@@ -61,7 +63,8 @@ import { SeoService } from '../../shared/seo.service';
                 rel="noopener noreferrer"
                 class="font-semibold text-accent-700 hover:underline"
               >
-                {{ i18n.t('علاقات المستثمرين على موقع المجموعة') }} ↗
+                {{ i18n.t('علاقات المستثمرين على موقع المجموعة') }}
+                <marseilia-icon name="arrow-up-right" size="sm" />
               </a>
             </li>
           </ul>

@@ -66,9 +66,13 @@ describe('the status vocabularies', () => {
     expect(projectStatusTone('ready')).toBe('success');
   });
 
-  it('shows an unknown code as itself rather than inventing a label', () => {
-    expect(verificationLabel('Sold')).toBe('Sold');
+  // A code the table does not know is named in Arabic, never printed: an English token in an
+  // Arabic screen is the defect this vocabulary exists to close. The word is still visibly not a
+  // real state, so a missing label shows up as missing rather than as a plausible one.
+  it('names an unknown code in Arabic rather than printing the stored code', () => {
+    expect(verificationLabel('Sold')).toBe('غير معروف');
     expect(verificationTone('Sold')).toBe('neutral');
+    expect(projectStatusLabel('something_new')).toBe('غير معروف');
     expect(verificationLabel(null)).toBe('—');
   });
 });

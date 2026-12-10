@@ -3,14 +3,14 @@ import { RouterLink } from '@angular/router';
 import { I18nService, LanguageService } from '@marseilia/content';
 import { NewsApiService } from '@marseilia/data-access';
 import { NewsSummary } from '@marseilia/models';
-import { EmptyStateComponent, RevealDirective } from '@marseilia/ui';
+import { EmptyStateComponent, IconComponent, RevealDirective } from '@marseilia/ui';
 import { publishedDate } from '../../shared/published-date';
 import { SeoService } from '../../shared/seo.service';
 
 @Component({
   selector: 'marseilia-news',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, EmptyStateComponent, RevealDirective],
+  imports: [RouterLink, EmptyStateComponent, RevealDirective, IconComponent],
   template: `
     <section class="border-b border-ink-200 bg-ink-0">
       <div class="container-page section-tight">
@@ -67,7 +67,7 @@ import { SeoService } from '../../shared/seo.service';
                          page, so the card says so before anyone clicks expecting to read it here. -->
                     <p class="text-xs font-semibold text-brand-700">
                       {{ i18n.t('الخبر على موقع المجموعة') }}
-                      <span aria-hidden="true">↗</span>
+                      <marseilia-icon name="arrow-up-right" size="sm" />
                     </p>
                   }
                 </div>
