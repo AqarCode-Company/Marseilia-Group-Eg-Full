@@ -74,7 +74,7 @@ import { SeoService } from '../../shared/seo.service';
 
     <section class="container-page py-12">
       <div class="border-s-2 border-accent-500 bg-ink-100 p-5 text-sm leading-relaxed text-ink-700">
-        {{ i18n.t('المشروعات والفروع المنشورة على الموقع الرسمي لمجموعة مرسيليا. فرعنا تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.') }}
+        {{ i18n.t('المشروعات والفروع المنشورة على الموقع الرسمي لمجموعة مرسيليا. فرعنا تابع لمرسيليا جروب، ومش واحد من الفروع المذكورة في القائمة.') }}
       </div>
 
       @for (block of sections(); track block.key) {

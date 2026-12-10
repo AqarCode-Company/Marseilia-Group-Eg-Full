@@ -309,12 +309,12 @@ export const ENGLISH: Record<string, string> = {
     "The financial statements and the governance material are published on the group's official site; this site links to them and keeps no copy of them.",
   'الحوكمة والقوائم المالية على موقع المجموعة': 'Governance and financial statements on the group site',
   'علاقات المستثمرين على موقع المجموعة': 'Investor relations on the group site',
-  'المشروعات المنشورة على الموقع الرسمي لمجموعة مرسيليا. دي مشروعات المجموعة، ومكتبنا فرع تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.':
-    "The projects published on the group's own site. These are the group's projects; our office is a branch of the group and is not one of the branches listed there.",
+  'المشروعات المنشورة على الموقع الرسمي لمجموعة مرسيليا. دي مشروعات المجموعة، ومكتبنا فرع تابع لمرسيليا جروب، ومش واحد من الفروع المذكورة في القائمة.':
+    "The projects published on the group's own site. These are the group's projects; our office is a branch of Marseilia Group and is not one of the branches listed there.",
   'قائمة المشروعات الكاملة تحت التأكيد': 'The full project list is still being confirmed',
   'أسماء المشروعات وأسعارها على صفحات المجموعة بتتحدث من عندهم. اللي فوق صور منشورة على موقع المجموعة، والتفاصيل الرسمية بنرجعها لموقعهم.':
     'Project names and prices on the group pages are updated by the group itself. The pictures above are published on the group site; the official details link back to it.',
-  'المشروعات والفروع المنشورة على الموقع الرسمي لمجموعة مرسيليا. فرعنا تابع للمجموعة، ومش واحد من الفروع المذكورة في القائمة.':
+  'المشروعات والفروع المنشورة على الموقع الرسمي لمجموعة مرسيليا. فرعنا تابع لمرسيليا جروب، ومش واحد من الفروع المذكورة في القائمة.':
     "The projects and branches published on the group's own site. Our branch belongs to the group and is not one of the branches listed there.",
   'بيانات المجموعة بتتحدث من لوحة التحكم.': 'Group details are updated from the dashboard.',
   'كلم الفرع': 'Call the branch',
@@ -349,7 +349,7 @@ export const ENGLISH: Record<string, string> = {
     'Send us the project name and we will come back with the units available and prices from the office.',
   'اطلب تفاصيل المشروع': 'Request project details',
   'قبل ما تسأل': 'Before you ask',
-  'المشروع ده من مشروعات المجموعة المنشورة على موقعها، ومكتبنا فرع تابع للمجموعة.':
+  'المشروع ده من مشروعات المجموعة المنشورة على موقعها، ومكتبنا فرع تابع لمرسيليا جروب.':
     "This project is one of the group's projects published on its site, and this office is a branch of the group.",
   'الأسعار والوحدات المتاحة بتتأكد من المكتب قبل أي حجز.':
     'Prices and available units are confirmed by the office before any reservation.',
