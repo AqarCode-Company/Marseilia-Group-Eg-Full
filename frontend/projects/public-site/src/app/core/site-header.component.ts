@@ -2,7 +2,7 @@
 import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { I18nService, LanguageService, SiteBootstrapStore, ThemeService } from '@marseilia/content';
-import { TooltipDirective } from '@marseilia/ui';
+import { DialogComponent, TooltipDirective } from '@marseilia/ui';
 import { AuthModalComponent } from './auth-modal.component';
 import { AccountService } from './account.service';
 import { formatEgyptianPhone } from '@marseilia/util';
@@ -11,7 +11,7 @@ import { BrandMarkComponent } from './brand-mark.component';
 @Component({
   selector: 'marseilia-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, TooltipDirective, AuthModalComponent, BrandMarkComponent],
+  imports: [RouterLink, RouterLinkActive, TooltipDirective, DialogComponent, AuthModalComponent, BrandMarkComponent],
   template: `
     <div class="bg-brand-900 text-white/70">
       <div class="container-page flex h-9 items-center justify-between gap-4 text-xs">
@@ -165,14 +165,15 @@ import { BrandMarkComponent } from './brand-mark.component';
         </nav>
       }
       @if (searchOpen()) {
-        <div
-          class="fixed inset-0 z-50 flex items-start justify-center p-4 pt-24 sm:pt-32"
-          role="dialog"
-          aria-modal="true"
-          [attr.aria-label]="i18n.t('البحث في العقارات')"
+        @defer {
+        <marseilia-dialog
+          [open]="true"
+          [ariaLabel]="i18n.t('البحث في العقارات')"
+          backdropClass="modal-backdrop bg-brand-950/60 backdrop-blur-sm"
+          panelClass="modal-panel max-w-xl rounded-lg bg-white p-4 shadow-xl ring-1 ring-line sm:p-6"
+          overlayClass="items-start justify-center p-4 pt-24 sm:pt-32"
+          (closed)="closeSearch()"
         >
-          <div class="modal-backdrop absolute inset-0 bg-brand-950/60 backdrop-blur-sm" (click)="closeSearch()"></div>
-          <div class="modal-panel relative w-full max-w-xl rounded-lg bg-white p-4 shadow-xl ring-1 ring-line sm:p-6">
             <button
               type="button"
               class="btn-ghost absolute end-2 top-2 px-2"
@@ -216,11 +217,13 @@ import { BrandMarkComponent } from './brand-mark.component';
                 </span>
               </div>
             }
-          </div>
-        </div>
+        </marseilia-dialog>
+        }
       }
       @if (authOpen()) {
-        <marseilia-auth-modal (close)="authOpen.set(false)" />
+        @defer {
+          <marseilia-auth-modal (close)="authOpen.set(false)" />
+        }
       }
     </header>
   `,
