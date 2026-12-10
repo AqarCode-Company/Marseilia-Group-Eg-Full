@@ -33,8 +33,16 @@ import { LoadingState } from './loading.interceptor';
       >تخطَّ إلى المحتوى</a
     >
 
-    <div class="flex min-h-dvh flex-col lg:flex-row">
-      <aside class="hidden w-64 shrink-0 border-e border-line bg-white p-4 lg:block">
+    <!-- Below lg the whole page scrolls, because the sidebar is not there. From lg up the frame is
+         one viewport tall and the two columns scroll inside themselves: the sidebar stays put while
+         a long screen scrolls beside it, and a sidebar taller than the viewport scrolls on its own
+         rather than being cut off. -->
+    <div class="flex min-h-dvh flex-col lg:h-dvh lg:flex-row lg:overflow-hidden">
+      <aside
+        class="hidden w-64 shrink-0 border-e border-line bg-white p-4 lg:block lg:h-dvh lg:overflow-y-auto lg:overscroll-contain"
+        tabindex="0"
+        aria-label="الشريط الجانبي"
+      >
         <div class="mb-6 flex items-center gap-2">
           <span
             class="grid size-9 place-items-center rounded-sm bg-brand-900 font-display text-sm font-bold text-white"
@@ -63,7 +71,7 @@ import { LoadingState } from './loading.interceptor';
         </p>
       </aside>
 
-      <div class="flex min-w-0 flex-1 flex-col">
+      <div class="flex min-w-0 flex-1 flex-col lg:h-dvh lg:overflow-y-auto">
         <header class="dash-header sticky top-0 z-30 border-b border-line backdrop-blur">
           <div class="flex h-14 items-center gap-3 px-4">
             <span
