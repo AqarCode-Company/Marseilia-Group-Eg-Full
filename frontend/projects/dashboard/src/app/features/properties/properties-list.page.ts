@@ -8,7 +8,13 @@ import {
   PROPERTY_STATUS_LABELS,
 } from '@marseilia/models';
 import { formatDate, formatNumber, formatPrice, formatPriceShort } from '@marseilia/util';
-import { NoticeComponent, PageHeaderComponent, PageHeaderNoteDirective } from '@marseilia/ui';
+import {
+  NoticeComponent,
+  PageHeaderComponent,
+  PageHeaderNoteDirective,
+  SearchFieldComponent,
+  SelectFieldComponent,
+} from '@marseilia/ui';
 import { AuthStore } from '../../core/auth.store';
 
 /**
@@ -22,7 +28,14 @@ import { AuthStore } from '../../core/auth.store';
 @Component({
   selector: 'marseilia-properties-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PageHeaderComponent, PageHeaderNoteDirective, NoticeComponent],
+  imports: [
+    RouterLink,
+    PageHeaderComponent,
+    PageHeaderNoteDirective,
+    NoticeComponent,
+    SelectFieldComponent,
+    SearchFieldComponent,
+  ],
   template: `
     <section class="space-y-4">
       <marseilia-page-header title="العقارات">
@@ -49,50 +62,33 @@ import { AuthStore } from '../../core/auth.store';
       }
 
       <div class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <label class="label" for="q">بحث</label>
-          <input
-            id="q"
-            class="field"
-            type="search"
-            placeholder="كود، عنوان، وصف"
-            [value]="query()"
-            (input)="onQuery($event)"
-          />
-        </div>
-        <div>
-          <label class="label" for="status">الحالة</label>
-          <select id="status" class="field" [value]="status()" (change)="onStatus($event)">
-            <option value="">كل الحالات</option>
-            @for (entry of statusEntries; track entry[0]) {
-              <option [value]="entry[0]">{{ entry[1] }}</option>
-            }
-          </select>
-        </div>
-        <div>
-          <label class="label" for="listingType">العرض</label>
-          <select
-            id="listingType"
-            class="field"
-            [value]="listingType()"
-            (change)="onListingType($event)"
-          >
-            <option value="">بيع وإيجار</option>
-            @for (entry of listingEntries; track entry[0]) {
-              <option [value]="entry[0]">{{ entry[1] }}</option>
-            }
-          </select>
-        </div>
-        <div>
-          <label class="label" for="sort">الترتيب</label>
-          <select id="sort" class="field" [value]="sort()" (change)="onSort($event)">
-            <option value="updated">آخر تعديل</option>
-            <option value="newest">الأحدث</option>
-            <option value="price_desc">السعر من الأعلى</option>
-            <option value="price_asc">السعر من الأقل</option>
-            <option value="reference">الكود المرجعي</option>
-          </select>
-        </div>
+        <marseilia-search
+          label="بحث"
+          placeholder="كود، عنوان، وصف"
+          clearLabel="مسح البحث"
+          [value]="query()"
+          (valueChange)="onQuery($event)"
+        />
+        <marseilia-select
+          label="الحالة"
+          emptyLabel="كل الحالات"
+          [options]="statusOptions"
+          [value]="status()"
+          (valueChange)="onStatus($event)"
+        />
+        <marseilia-select
+          label="العرض"
+          emptyLabel="بيع وإيجار"
+          [options]="listingOptions"
+          [value]="listingType()"
+          (valueChange)="onListingType($event)"
+        />
+        <marseilia-select
+          label="الترتيب"
+          [options]="sortOptions"
+          [value]="sort()"
+          (valueChange)="onSort($event)"
+        />
       </div>
 
       @if (loading() && !page()) {
@@ -388,8 +384,21 @@ export class PropertiesListPage {
   readonly canWrite = computed(() => this.store.can('properties.write'));
   readonly canPublish = computed(() => this.store.can('properties.publish'));
 
-  readonly statusEntries = Object.entries(PROPERTY_STATUS_LABELS);
-  readonly listingEntries = Object.entries(LISTING_TYPE_LABELS);
+  readonly statusOptions = Object.entries(PROPERTY_STATUS_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  }));
+  readonly listingOptions = Object.entries(LISTING_TYPE_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  }));
+  readonly sortOptions = [
+    { value: 'updated', label: 'آخر تعديل' },
+    { value: 'newest', label: 'الأحدث' },
+    { value: 'price_desc', label: 'السعر من الأعلى' },
+    { value: 'price_asc', label: 'السعر من الأقل' },
+    { value: 'reference', label: 'الكود المرجعي' },
+  ];
   readonly skeleton = [1, 2, 3, 4, 5];
 
   readonly n = (value: number) => formatNumber(value);
@@ -435,8 +444,7 @@ export class PropertiesListPage {
     });
   }
 
-  onQuery(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
+  onQuery(value: string): void {
     this.query.set(value);
     if (this.searchTimer) clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => {
@@ -445,20 +453,20 @@ export class PropertiesListPage {
     }, 300);
   }
 
-  onStatus(event: Event): void {
-    this.status.set((event.target as HTMLSelectElement).value);
+  onStatus(value: string): void {
+    this.status.set(value);
     this.currentPage = 1;
     this.load();
   }
 
-  onListingType(event: Event): void {
-    this.listingType.set((event.target as HTMLSelectElement).value);
+  onListingType(value: string): void {
+    this.listingType.set(value);
     this.currentPage = 1;
     this.load();
   }
 
-  onSort(event: Event): void {
-    this.sort.set((event.target as HTMLSelectElement).value);
+  onSort(value: string): void {
+    this.sort.set(value);
     this.currentPage = 1;
     this.load();
   }

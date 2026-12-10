@@ -11,3 +11,5 @@ export * from './tooltip.directive';
 export * from './status-badge.component';
 export * from './page-header.component';
 export * from './notice.component';
+export * from './select-field.component';
+export * from './search-field.component';

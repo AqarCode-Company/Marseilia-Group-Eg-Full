@@ -10,7 +10,7 @@ import {
   STAGE_LABELS,
 } from '@marseilia/models';
 import { formatDate, formatEgyptianPhone, formatNumber, relativeArabic } from '@marseilia/util';
-import { NoticeComponent } from '@marseilia/ui';
+import { NoticeComponent, SearchFieldComponent, SelectFieldComponent } from '@marseilia/ui';
 
 /**
  * Every lead in one table, with the filters the office actually uses: stage, source,
@@ -20,7 +20,7 @@ import { NoticeComponent } from '@marseilia/ui';
 @Component({
   selector: 'marseilia-leads-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, NoticeComponent],
+  imports: [ReactiveFormsModule, RouterLink, NoticeComponent, SelectFieldComponent, SearchFieldComponent],
   template: `
     <section class="space-y-4">
       <header class="flex flex-wrap items-end justify-between gap-3">
@@ -185,43 +185,33 @@ import { NoticeComponent } from '@marseilia/ui';
       }
 
       <div class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <label class="label" for="q">بحث</label>
-          <input
-            id="q"
-            class="field"
-            type="search"
-            placeholder="اسم، رقم، مرجع"
-            [value]="query()"
-            (input)="onQuery($event)"
-          />
-        </div>
-        <div>
-          <label class="label" for="stage">المرحلة</label>
-          <select id="stage" class="field" [value]="stage()" (change)="onStage($event)">
-            <option value="">كل المراحل</option>
-            @for (option of stages; track option) {
-              <option [value]="option">{{ label(option) }}</option>
-            }
-          </select>
-        </div>
-        <div>
-          <label class="label" for="filterSource">المصدر</label>
-          <select id="filterSource" class="field" [value]="source()" (change)="onSource($event)">
-            <option value="">كل المصادر</option>
-            @for (option of sources; track option.code) {
-              <option [value]="option.code">{{ option.label }}</option>
-            }
-          </select>
-        </div>
-        <div>
-          <label class="label" for="sort">الترتيب</label>
-          <select id="sort" class="field" [value]="sort()" (change)="onSort($event)">
-            <option value="newest">الأحدث</option>
-            <option value="next_action">الإجراء التالي</option>
-            <option value="updated">آخر تعديل</option>
-          </select>
-        </div>
+        <marseilia-search
+          label="بحث"
+          placeholder="اسم، رقم، مرجع"
+          clearLabel="مسح البحث"
+          [value]="query()"
+          (valueChange)="onQuery($event)"
+        />
+        <marseilia-select
+          label="المرحلة"
+          emptyLabel="كل المراحل"
+          [options]="stageOptions"
+          [value]="stage()"
+          (valueChange)="onStage($event)"
+        />
+        <marseilia-select
+          label="المصدر"
+          emptyLabel="كل المصادر"
+          [options]="sourceOptions"
+          [value]="source()"
+          (valueChange)="onSource($event)"
+        />
+        <marseilia-select
+          label="الترتيب"
+          [options]="sortOptions"
+          [value]="sort()"
+          (valueChange)="onSort($event)"
+        />
         <label class="flex items-center gap-2 text-sm text-ink-700 sm:col-span-2 lg:col-span-4">
           <input
             type="checkbox"
@@ -417,6 +407,17 @@ export class LeadsListPage {
 
   readonly stages = Object.keys(STAGE_LABELS) as (keyof typeof STAGE_LABELS)[];
 
+  readonly stageOptions = this.stages.map((stage) => ({ value: stage, label: STAGE_LABELS[stage] }));
+  readonly sourceOptions = this.sources.map((source) => ({
+    value: source.code,
+    label: source.label,
+  }));
+  readonly sortOptions = [
+    { value: 'newest', label: 'الأحدث' },
+    { value: 'next_action', label: 'الإجراء التالي' },
+    { value: 'updated', label: 'آخر تعديل' },
+  ];
+
   readonly label = (stage: string) => STAGE_LABELS[stage as keyof typeof STAGE_LABELS] ?? 'مرحلة غير معروفة';
   readonly phone = (value: string) => formatEgyptianPhone(value);
   readonly next = (value: string) => `${relativeArabic(value)} (${formatDate(value)})`;
@@ -501,8 +502,8 @@ export class LeadsListPage {
       });
   }
 
-  onQuery(event: Event): void {
-    this.query.set((event.target as HTMLInputElement).value);
+  onQuery(value: string): void {
+    this.query.set(value);
     if (this.searchTimer) clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => {
       this.currentPage = 1;
@@ -510,20 +511,20 @@ export class LeadsListPage {
     }, 300);
   }
 
-  onStage(event: Event): void {
-    this.stage.set((event.target as HTMLSelectElement).value);
+  onStage(value: string): void {
+    this.stage.set(value);
     this.currentPage = 1;
     this.load();
   }
 
-  onSource(event: Event): void {
-    this.source.set((event.target as HTMLSelectElement).value);
+  onSource(value: string): void {
+    this.source.set(value);
     this.currentPage = 1;
     this.load();
   }
 
-  onSort(event: Event): void {
-    this.sort.set((event.target as HTMLSelectElement).value);
+  onSort(value: string): void {
+    this.sort.set(value);
     this.currentPage = 1;
     this.load();
   }
