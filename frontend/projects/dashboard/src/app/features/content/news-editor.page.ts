@@ -54,12 +54,12 @@ const VERIFICATION_CODES = ['Unverified', 'Confirmed', 'Probable', 'Possible', '
             </label>
 
             <label class="space-y-1">
-              <span class="text-sm text-ink-700">عنوان الرابط (slug)</span>
+              <span class="text-sm text-ink-700">عنوان الرابط في العنوان (بحروف لاتينية)</span>
               <input
                 class="input w-full"
                 name="slug"
                 dir="ltr"
-                placeholder="marseilia-news"
+                placeholder="مثال: marseilia-news"
                 [(ngModel)]="draft.slug"
               />
               <span class="text-xs text-ink-500">حروف إنجليزي صغيرة وأرقام وشرطات بس.</span>
