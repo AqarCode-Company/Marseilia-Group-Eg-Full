@@ -63,7 +63,7 @@ import { formatNumber } from '@marseilia/util';
         <div class="card p-8 text-center text-sm text-ink-600">مفيش إعدادات في المجموعة دي.</div>
       } @else {
         <div class="space-y-2">
-          @for (row of visible(); track row.key) {
+          @for (row of visible(); track row.key + ':' + row.locale) {
             <div class="card p-3">
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -163,6 +163,7 @@ export class SettingsPage {
     const drafts = this.drafts();
     return Object.entries(drafts).map(([key, draft]) => ({
       key,
+      locale: this.rows().find((row) => row.key === key)?.locale,
       value: draft.value,
       verificationStatus: draft.verificationStatus,
     }));
@@ -177,7 +178,10 @@ export class SettingsPage {
     this.error.set(null);
     this.api.list().subscribe({
       next: (rows) => {
-        this.rows.set(rows);
+        // The API returns the same key once per locale. The dashboard reads and writes in
+        // Arabic, so only the Arabic rows belong on this screen; the English rows would
+        // otherwise sit under the same key and fight the template track and the drafts.
+        this.rows.set(rows.filter((row) => row.locale !== 'en'));
         this.drafts.set({});
         this.loading.set(false);
       },

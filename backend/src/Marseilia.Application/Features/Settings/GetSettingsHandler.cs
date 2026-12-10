@@ -37,7 +37,8 @@ public sealed class GetSettingsHandler(ISiteSettingsRepository settings, ICurren
                 s.ValueType,
                 s.IsPublic,
                 s.VerificationStatus.ToCode(),
-                s.DescriptionAr))
+                s.DescriptionAr,
+                s.Locale))
             .ToList();
 
         return Result<IReadOnlyList<SettingResponse>>.Success(response);

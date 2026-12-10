@@ -18,10 +18,12 @@ export interface SettingRow {
   isPublic: boolean;
   verificationStatus: string;
   descriptionAr: string | null;
+  locale: string;
 }
 
 export interface SettingUpdate {
   key: string;
+  locale?: string;
   value: string | null;
   verificationStatus: string;
 }

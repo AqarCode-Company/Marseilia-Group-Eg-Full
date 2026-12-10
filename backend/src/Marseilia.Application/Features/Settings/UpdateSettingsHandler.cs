@@ -6,7 +6,11 @@ using Marseilia.Domain.Identity;
 
 namespace Marseilia.Application.Features.Settings;
 
-public sealed record SettingItem(string Key, string? Value, string? VerificationStatus);
+public sealed record SettingItem(
+    string Key,
+    string? Value,
+    string? VerificationStatus,
+    string? Locale = null);
 
 public sealed record UpdateSettingsRequest(IReadOnlyList<SettingItem> Items);
 
@@ -17,7 +21,8 @@ public sealed record SettingResponse(
     string ValueType,
     bool IsPublic,
     string VerificationStatus,
-    string? DescriptionAr);
+    string? DescriptionAr,
+    string Locale);
 
 /// <summary>
 /// Settings are admin work because they are how an unconfirmed identity gets
@@ -46,13 +51,14 @@ public sealed class UpdateSettingsHandler(
         }
 
         var existing = await settings.GetAsync(publicOnly: false, cancellationToken);
-        var byKey = existing.ToDictionary(s => s.SettingKey, StringComparer.OrdinalIgnoreCase);
+        // The same key exists once per locale, so the key alone is not unique here.
+        var byKey = existing.ToDictionary(s => RowKey(s.SettingKey, s.Locale), StringComparer.Ordinal);
         var now = clock.UtcNow;
         var updated = new List<SiteSetting>();
 
         foreach (var item in request.Items)
         {
-            if (!byKey.TryGetValue(item.Key, out var row))
+            if (!byKey.TryGetValue(RowKey(item.Key, item.Locale), out var row))
             {
                 return Result<IReadOnlyList<SettingResponse>>.Failure(
                     Error.Validation("key", $"الإعداد {item.Key} غير معروف"));
@@ -86,9 +92,14 @@ public sealed class UpdateSettingsHandler(
                 s.ValueType,
                 s.IsPublic,
                 s.VerificationStatus.ToCode(),
-                s.DescriptionAr))
+                s.DescriptionAr,
+                s.Locale))
             .ToList();
 
         return Result<IReadOnlyList<SettingResponse>>.Success(response);
     }
+
+    /// <summary>A setting is identified by its key and its locale, never by the key alone.</summary>
+    private static string RowKey(string key, string? locale) =>
+        $"{key.ToUpperInvariant()}\u001f{(string.IsNullOrWhiteSpace(locale) ? "ar" : locale.ToLowerInvariant())}";
 }
