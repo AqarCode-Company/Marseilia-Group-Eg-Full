@@ -49,32 +49,32 @@ type Mode = 'login' | 'register';
               <label class="text-sm text-ink-700">
                 {{ i18n.t('الاسم بالكامل') }}
                 <input formControlName="fullName" class="field mt-1" autocomplete="name" />
-                @if (fieldError('fullName')) { <span class="mt-1 block text-xs text-red-700">{{ fieldError('fullName') }}</span> }
+                @if (fieldError('fullName')) { <span class="mt-1 block text-xs text-danger-700">{{ fieldError('fullName') }}</span> }
               </label>
             }
 
             <label class="text-sm text-ink-700">
               {{ i18n.t('الإيميل') }}
               <input formControlName="email" type="email" dir="ltr" class="field mt-1" autocomplete="email" />
-              @if (fieldError('email')) { <span class="mt-1 block text-xs text-red-700">{{ fieldError('email') }}</span> }
+              @if (fieldError('email')) { <span class="mt-1 block text-xs text-danger-700">{{ fieldError('email') }}</span> }
             </label>
 
             @if (mode() === 'register') {
               <label class="text-sm text-ink-700">
                 {{ i18n.t('الموبايل') }}
                 <input formControlName="phone" type="tel" dir="ltr" inputmode="tel" class="field mt-1" autocomplete="tel" placeholder="01xxxxxxxxx" />
-                @if (fieldError('phone')) { <span class="mt-1 block text-xs text-red-700">{{ fieldError('phone') }}</span> }
+                @if (fieldError('phone')) { <span class="mt-1 block text-xs text-danger-700">{{ fieldError('phone') }}</span> }
               </label>
             }
 
             <label class="text-sm text-ink-700">
               {{ i18n.t('كلمة السر') }}
               <input formControlName="password" type="password" dir="ltr" class="field mt-1" [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'" />
-              @if (fieldError('password')) { <span class="mt-1 block text-xs text-red-700">{{ fieldError('password') }}</span> }
+              @if (fieldError('password')) { <span class="mt-1 block text-xs text-danger-700">{{ fieldError('password') }}</span> }
             </label>
 
             @if (generalError()) {
-              <p class="rounded-sm bg-red-50 px-3 py-2 text-sm text-red-800">{{ generalError() }}</p>
+              <p class="rounded-xl bg-danger-50 px-3 py-2 text-sm text-danger-700">{{ generalError() }}</p>
             }
 
             <button type="submit" class="btn-accent mt-1" [disabled]="account.busy()">

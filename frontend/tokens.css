@@ -454,16 +454,16 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
 :root[data-theme="dark"] .btn-secondary { background-color: var(--color-ink-0); color: var(--color-ink-900); }
 :root[data-theme="dark"] .field { background-color: var(--color-ink-0); }
 :root[data-theme="dark"] .btn-primary,
-:root[data-theme="dark"] .btn-whatsapp { background-color: var(--color-accent-500); color: #141413; }
+:root[data-theme="dark"] .btn-whatsapp { background-color: var(--color-accent-500); color: var(--color-on-accent); }
 :root[data-theme="dark"] .btn-primary:hover,
 :root[data-theme="dark"] .btn-whatsapp:hover { background-color: var(--color-accent-400); }
-:root[data-theme="dark"] .chip-active { background-color: var(--color-accent-500); color: #141413; }
+:root[data-theme="dark"] .chip-active { background-color: var(--color-accent-500); color: var(--color-on-accent); }
 :root[data-theme="dark"] .eyebrow { color: var(--color-accent-300); }
 :root[data-theme="dark"] .brand-pattern-light { background-color: var(--color-ink-100); }
 
 /* Unlayered on purpose: dark luxury header matching marseilia.com so the light brand mark sits
    directly on the surface without a contrasting box. */
-.site-header { background-color: rgba(41, 40, 40, 0.94); }
+.site-header { background-color: color-mix(in srgb, var(--color-brand-900) 94%, transparent); }
 
 /* ---- Scrollbars: one definition, both apps, light and dark ----
    tokens.css is imported by the public site and the dashboard, so this block is the
@@ -474,14 +474,14 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
    dropdown panels - follow it too, not just the page. */
 :root {
   --scrollbar-size: 10px;
-  --scrollbar-track: #F6F8F5;
-  --scrollbar-thumb: #CF9C54;
-  --scrollbar-thumb-hover: #B9873F;
+  --scrollbar-track: var(--color-ink-50);
+  --scrollbar-thumb: var(--color-accent-500);
+  --scrollbar-thumb-hover: var(--color-accent-600);
 }
 :root[data-theme="dark"] {
-  --scrollbar-track: #1B1A19;
-  --scrollbar-thumb: #CF9C54;
-  --scrollbar-thumb-hover: #E0B36C;
+  --scrollbar-track: var(--color-ink-50);
+  --scrollbar-thumb: var(--color-accent-500);
+  --scrollbar-thumb-hover: var(--color-accent-400);
 }
 
 * {

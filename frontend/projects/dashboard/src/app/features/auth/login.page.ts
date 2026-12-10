@@ -8,23 +8,29 @@ import { AuthStore } from '../../core/auth.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule],
   template: `
-    <main class="grid min-h-dvh place-items-center bg-ink-50 p-4">
-      <div class="card w-full max-w-sm space-y-5 p-6">
-        <div class="space-y-1">
-          <h1 class="font-display text-xl font-bold text-ink-900">دخول اللوحة</h1>
-          <p class="text-sm text-ink-600">للموظفين فقط. البيانات كلها مسجلة في سجل التغييرات.</p>
+    <main class="grid min-h-dvh place-items-center bg-brand-950 p-4">
+      <div class="w-full max-w-sm space-y-5 rounded-3xl border border-white/10 bg-brand-900 p-7 text-white shadow-2xl">
+        <div class="flex items-center gap-3">
+          <span
+            class="grid size-10 place-items-center rounded-xl border border-accent-500/40 bg-brand-950 font-display text-sm font-bold text-accent-400"
+            >M</span
+          >
+          <div>
+            <h1 class="font-display text-xl font-bold text-white">دخول اللوحة</h1>
+            <p class="text-xs text-white/65">للموظفين فقط. البيانات مسجلة في سجل التغييرات.</p>
+          </div>
         </div>
 
         <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
           <div>
-            <label class="label" for="email">البريد الإلكتروني</label>
-            <input id="email" class="field" type="email" formControlName="email" autocomplete="username" dir="ltr" />
+            <label class="mb-1.5 block text-sm font-medium text-white/85" for="email">البريد الإلكتروني</label>
+            <input id="email" class="field-dark" type="email" formControlName="email" autocomplete="username" dir="ltr" />
           </div>
           <div>
-            <label class="label" for="password">كلمة المرور</label>
+            <label class="mb-1.5 block text-sm font-medium text-white/85" for="password">كلمة المرور</label>
             <input
               id="password"
-              class="field"
+              class="field-dark"
               type="password"
               formControlName="password"
               autocomplete="current-password"
@@ -33,10 +39,10 @@ import { AuthStore } from '../../core/auth.store';
           </div>
 
           @if (failure()) {
-            <p class="rounded-sm bg-danger-50 px-3 py-2 text-sm text-danger-700">{{ failure() }}</p>
+            <p class="rounded-xl bg-danger-50 px-3 py-2 text-sm text-danger-700">{{ failure() }}</p>
           }
 
-          <button type="submit" class="btn-primary w-full" [disabled]="busy()">
+          <button type="submit" class="btn-accent w-full rounded-full" [disabled]="busy()">
             {{ busy() ? 'بندخل...' : 'دخول' }}
           </button>
         </form>

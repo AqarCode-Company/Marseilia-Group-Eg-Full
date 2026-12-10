@@ -29,7 +29,7 @@ import { LoadingState } from './loading.interceptor';
 
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-2 focus:z-50 focus:rounded-sm focus:bg-brand-solid focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+      class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-2 focus:z-50 focus:rounded-xl focus:bg-brand-solid focus:px-4 focus:py-2 focus:text-sm focus:text-white"
       >تخطَّ إلى المحتوى</a
     >
 
@@ -39,43 +39,43 @@ import { LoadingState } from './loading.interceptor';
          rather than being cut off. -->
     <div class="flex min-h-dvh flex-col lg:h-dvh lg:flex-row lg:overflow-hidden">
       <aside
-        class="hidden w-64 shrink-0 border-e border-line bg-white p-4 lg:block lg:h-dvh lg:overflow-y-auto lg:overscroll-contain"
+        class="hidden w-64 shrink-0 border-e border-white/10 bg-brand-900 p-4 text-white lg:block lg:h-dvh lg:overflow-y-auto lg:overscroll-contain"
         tabindex="0"
         aria-label="الشريط الجانبي"
       >
-        <div class="mb-6 flex items-center gap-2">
+        <div class="mb-6 flex items-center gap-3 border-b border-white/10 pb-4">
           <span
-            class="grid size-9 place-items-center rounded-sm bg-brand-solid font-display text-sm font-bold text-white"
+            class="grid size-10 place-items-center rounded-xl border border-accent-500/40 bg-brand-950 font-display text-sm font-bold text-accent-400"
             >M</span
           >
           <div>
-            <p class="font-display text-base font-bold text-ink-900">مرسيليا</p>
-            <p class="text-xs text-ink-500">لوحة التحكم</p>
+            <p class="font-display text-base font-bold text-white">مرسيليا</p>
+            <p class="text-xs text-accent-400">لوحة التحكم</p>
           </div>
         </div>
         <nav class="space-y-1" aria-label="التنقل الرئيسي">
           @for (item of visibleNav(); track item.path) {
             <a
               [routerLink]="item.path"
-              routerLinkActive="bg-ink-100 font-semibold"
+              routerLinkActive="bg-accent-500 text-on-accent font-semibold"
               [routerLinkActiveOptions]="{ exact: item.exact }"
-              class="flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-100"
+              class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
             >
               <marseilia-icon [name]="item.icon" size="md" />
               {{ item.label }}
             </a>
           }
         </nav>
-        <p class="mt-8 text-xs leading-relaxed text-ink-500">
+        <p class="mt-8 text-xs leading-relaxed text-white/55">
           كل تعديل بيتسجل باسم اللي عمله ووقته، والتقارير بتتحسب من نفس الداتا.
         </p>
       </aside>
 
       <div class="flex min-w-0 flex-1 flex-col lg:h-dvh lg:overflow-y-auto">
-        <header class="dash-header sticky top-0 z-30 border-b border-line backdrop-blur">
+        <header class="dash-header sticky top-0 z-30 border-b border-line backdrop-blur-md">
           <div class="flex h-14 items-center gap-3 px-4">
             <span
-              class="grid size-8 place-items-center rounded-sm bg-brand-solid font-display text-xs font-bold text-white lg:hidden"
+              class="grid size-8 place-items-center rounded-xl border border-accent-500/40 bg-brand-900 font-display text-xs font-bold text-accent-400 lg:hidden"
               >M</span
             >
             <p class="min-w-0 truncate text-sm font-semibold text-ink-900">
