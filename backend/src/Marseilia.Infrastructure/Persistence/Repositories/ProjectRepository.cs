@@ -18,7 +18,10 @@ public sealed class ProjectRepository(MarseiliaDbContext db) : IProjectRepositor
         await Project(Published().OrderBy(p => p.NameAr).ThenBy(p => p.Id)).ToListAsync(cancellationToken);
 
     public Task<ProjectListRow?> GetPublishedBySlugAsync(string slug, CancellationToken cancellationToken) =>
-        Project(Published()).FirstOrDefaultAsync(p => p.Slug == slug, cancellationToken);
+        // The slug is matched on the entity, before the projection. Filtering on a row that holds
+        // the location and developer subqueries is the same untranslatable shape the ordering above
+        // used to have, and it took the project page down with a 500 on every slug.
+        Project(Published().Where(p => p.Slug == slug)).FirstOrDefaultAsync(cancellationToken);
 
     public async Task<IReadOnlyList<Project>> ListAllAsync(CancellationToken cancellationToken) =>
         await db.Projects.AsNoTracking()
