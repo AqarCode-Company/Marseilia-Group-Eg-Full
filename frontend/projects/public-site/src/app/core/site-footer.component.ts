@@ -27,9 +27,9 @@ import { BrandMarkComponent } from './brand-mark.component';
         </div>
 
         <nav [attr.aria-label]="i18n.t('روابط الموقع')" class="space-y-2 text-sm">
-          <p class="font-semibold text-white">{{ i18n.t('الموقع') }}</p>
+          <p class="font-semibold text-white">{{ i18n.t('صفحات الموقع') }}</p>
           <a routerLink="/properties" class="block text-white/75 hover:text-accent-300">{{ i18n.t('العقارات') }}</a>
-          <a routerLink="/projects" class="block text-white/75 hover:text-accent-300">{{ i18n.t('المشاريع') }}</a>
+          <a routerLink="/projects" class="block text-white/75 hover:text-accent-300">{{ i18n.t('المشروعات') }}</a>
           <a routerLink="/services" class="block text-white/75 hover:text-accent-300">{{ i18n.t('خدماتنا') }}</a>
           <a routerLink="/sell-or-rent" class="block text-white/75 hover:text-accent-300">{{ i18n.t('اعرض عقارك') }}</a>
           <a routerLink="/about" class="block text-white/75 hover:text-accent-300">{{ i18n.t('عن مرسيليا') }}</a>

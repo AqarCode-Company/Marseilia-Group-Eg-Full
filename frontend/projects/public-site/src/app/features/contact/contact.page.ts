@@ -91,14 +91,14 @@ import { BranchListComponent } from './branch-list.component';
               }
               @if (plusCode()) {
                 <p class="text-xs text-white/75">
-                  {{ i18n.t('بلك كود') }} <bdi class="numeric">{{ plusCode() }}</bdi>
+                  {{ i18n.t('بلس كود') }} <bdi class="numeric">{{ plusCode() }}</bdi>
                 </p>
               }
             </div>
           </div>
           <div class="flex flex-wrap gap-2 border-t border-ink-200 bg-white p-4">
             <a [href]="mapsUrl()" target="_blank" rel="noopener" class="btn-primary">{{ i18n.t('افتح في خرائط جوجل') }}</a>
-            <a [href]="osmUrl()" target="_blank" rel="noopener" class="btn-secondary">{{ i18n.t('خريطة مفتوحة') }}</a>
+            <a [href]="osmUrl()" target="_blank" rel="noopener" class="btn-secondary">{{ i18n.t('افتح الخريطة') }}</a>
           </div>
         </div>
 

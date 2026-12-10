@@ -11,6 +11,18 @@ export const VERIFICATION_LABELS: Record<VerificationStatus, string> = {
   Unverified: 'غير مؤكد',
 };
 
+/**
+ * The same states, written to follow «البيانات»: the badge says «البيانات مؤكدة», not «بيانات
+ * مؤكد». Keeping the phrases whole also keeps the English natural instead of glued together from
+ * two translated fragments.
+ */
+export const VERIFICATION_PHRASES: Record<VerificationStatus, string> = {
+  Confirmed: 'البيانات مؤكدة',
+  Probable: 'البيانات مرجحة',
+  Observed: 'البيانات مرصودة',
+  Unverified: 'البيانات غير مؤكدة',
+};
+
 export function isPublishable(status: VerificationStatus | null | undefined): boolean {
   return status === 'Confirmed' || status === 'Probable';
 }

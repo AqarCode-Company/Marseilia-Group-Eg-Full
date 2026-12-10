@@ -17,7 +17,7 @@ import { SeoService } from '../../shared/seo.service';
         <nav class="mb-4 text-sm text-ink-600" [attr.aria-label]="i18n.t('مسار التنقل')">
           <a routerLink="/" class="hover:underline">{{ i18n.t('الرئيسية') }}</a>
           <span aria-hidden="true"> / </span>
-          <a routerLink="/projects" class="hover:underline">{{ i18n.t('المشاريع') }}</a>
+          <a routerLink="/projects" class="hover:underline">{{ i18n.t('المشروعات') }}</a>
           <span aria-hidden="true"> / </span>
           <span class="text-ink-800">{{ name() }}</span>
         </nav>
@@ -75,7 +75,7 @@ import { SeoService } from '../../shared/seo.service';
               >
                 {{ i18n.t('اطلب تفاصيل المشروع') }}
               </a>
-              <a routerLink="/projects" class="btn-secondary w-full">{{ i18n.t('كل المشاريع') }}</a>
+              <a routerLink="/projects" class="btn-secondary w-full">{{ i18n.t('كل المشروعات') }}</a>
             </div>
 
             <div class="card space-y-2 p-5 text-sm text-ink-600">
@@ -94,7 +94,7 @@ import { SeoService } from '../../shared/seo.service';
         </p>
         <div class="mt-6 flex flex-wrap gap-3">
           <a routerLink="/request-property" class="btn-primary">{{ i18n.t('اطلب تفاصيل مشروع') }}</a>
-          <a routerLink="/projects" class="btn-secondary">{{ i18n.t('كل المشاريع') }}</a>
+          <a routerLink="/projects" class="btn-secondary">{{ i18n.t('كل المشروعات') }}</a>
         </div>
       </section>
     } @else {

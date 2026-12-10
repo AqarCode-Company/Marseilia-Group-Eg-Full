@@ -199,7 +199,7 @@ export class ShellComponent {
     },
     {
       path: '/directory/projects',
-      label: 'المشاريع',
+      label: 'المشروعات',
       icon: 'layers',
       permission: 'settings.manage',
       exact: false,

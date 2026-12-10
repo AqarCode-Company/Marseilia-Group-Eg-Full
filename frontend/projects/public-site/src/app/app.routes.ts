@@ -38,7 +38,7 @@ export const routes: Routes = [
     path: 'group',
     loadComponent: () => import('./features/group/group.page').then((m) => m.GroupPage),
     title: 'مرسيليا جروب',
-    data: { description: 'مشاريع وشركات وفروع مرسيليا جروب كما هي منشورة.' },
+    data: { description: 'مشروعات وشركات وفروع مرسيليا جروب كما هي منشورة.' },
   },
   {
     path: 'services',
@@ -84,6 +84,6 @@ export const routes: Routes = [
   {
     path: '**',
     loadComponent: () => import('./core/not-found.page').then((m) => m.NotFoundPage),
-    title: 'الصفحة غير موجودة',
+    title: 'الصفحة مش موجودة',
   },
 ];

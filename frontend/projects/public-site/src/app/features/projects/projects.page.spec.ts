@@ -19,6 +19,13 @@ const project: ProjectSummary = {
   status: 'under_construction',
 };
 
+/** The catalogue's own heading, so a substring of the empty state's title cannot stand in for it. */
+function catalogueHeadings(element: HTMLElement): string[] {
+  return [...element.querySelectorAll('h2')]
+    .map((heading) => heading.textContent?.trim() ?? '')
+    .filter((text) => text === 'قائمة المشروعات');
+}
+
 async function render(result: 'rows' | 'empty' | 'error') {
   TestBed.configureTestingModule({
     imports: [ProjectsPage],
@@ -53,12 +60,14 @@ describe('ProjectsPage catalogue', () => {
 
   it('renders no catalogue section when nothing is published', async () => {
     const element = await render('empty');
-    expect(element.textContent).not.toContain('قائمة المشروعات');
+    expect(catalogueHeadings(element)).toEqual([]);
+    expect(element.querySelectorAll('a[href^="/projects/"]')).toHaveLength(0);
+    expect(element.textContent).toContain('قائمة المشروعات الكاملة تحت التأكيد');
   });
 
   it('keeps the page when the catalogue call fails', async () => {
     const element = await render('error');
     expect(element.textContent).toContain('مشروعات المجموعة');
-    expect(element.textContent).not.toContain('قائمة المشروعات');
+    expect(catalogueHeadings(element)).toEqual([]);
   });
 });

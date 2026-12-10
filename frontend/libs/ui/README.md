@@ -39,7 +39,7 @@ import { EmptyStateComponent } from '@marseilia/ui';
 @Component({
   imports: [EmptyStateComponent],
   template: `
-    <marseilia-empty-state title="لا توجد نتائج" message="جرّب فلاتر تانية">
+    <marseilia-empty-state title="مفيش نتائج" message="جرّب فلاتر تانية">
       <a routerLink="/properties" class="btn-primary">كل العقارات</a>
     </marseilia-empty-state>
   `,
