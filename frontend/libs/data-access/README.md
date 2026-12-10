@@ -4,10 +4,13 @@ Every HTTP call the frontend makes, and nothing else.
 
 ## What belongs here
 
-One service per API area: `PropertiesApiService`, `InquiriesApiService`, `SettingsApiService`,
-`AdminApiService`, `AuthApiService`, `SiteApiService`. Each one builds its URLs from
-`API_BASE_URL`, returns a typed `Observable`, and maps errors through `api-error.mapper.ts` so a
-screen never parses a status code itself.
+One service per API area (`PropertiesApiService`, `ProjectsApiService`, `NewsApiService`,
+`AchievementsApiService`, `BranchesApiService`, `InquiriesApiService`, `SettingsApiService`,
+`ContentApiService`, `AdminApiService`, `AdminBranchesApiService`, `AdminProjectsApiService`,
+`AuthApiService`, `SiteApiService`). Each one builds its URLs from `API_BASE_URL`, returns a typed
+`Observable`, and maps errors through `api-error.mapper.ts` so a screen never parses a status code
+itself. All DTOs and request/response interfaces live in `@marseilia/models` rather than inline in
+service files.
 
 ## Rules
 

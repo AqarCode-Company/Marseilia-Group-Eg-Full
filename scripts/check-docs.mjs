@@ -42,7 +42,7 @@ for (const file of files) {
 
 const index = readFileSync(join(root, 'docs', 'README.md'), 'utf8');
 const docs = readdirSync(join(root, 'docs'), { recursive: true })
-  .map((entry) => String(entry))
+  .map((entry) => String(entry).replaceAll('\\', '/'))
   .filter((entry) => entry.endsWith('.md') && entry !== 'README.md');
 
 for (const doc of docs) {

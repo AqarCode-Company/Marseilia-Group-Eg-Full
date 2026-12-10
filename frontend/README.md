@@ -88,11 +88,13 @@ are in `e2e/`.
 
 | You are adding | Put it in |
 | --- | --- |
-| A route | `projects/<app>/src/app/features/<feature>/<name>.page.ts`, registered in that app's routes |
-| A feature-only component | Beside the page that uses it |
+| A route | `projects/<app>/src/app/features/<feature>/<name>.page.ts` + `<name>.page.html`, registered in that app's routes |
+| A page section | `projects/<app>/src/app/features/<feature>/sections/<name>.section.ts` + `<name>.section.html` |
+| A feature-only component | Beside the page that uses it (`.ts` + `.html`) |
 | A component both apps need | `libs/ui`, exported from `libs/ui/src/public-api.ts` |
-| An HTTP call | A service in `libs/data-access` returning a typed `Observable` |
-| A shared type | `libs/models` |
+| An HTTP call | A service in `libs/data-access` returning a typed `Observable` (no inline interfaces) |
+| A shared type | `libs/models`, exported from `libs/models/src/lib/models.ts` |
+| UI translations | `libs/content/src/lib/i18n/ar/` and `libs/content/src/lib/i18n/en/` by domain (`common`, `home`, `properties`, `pages`) |
 | A pure helper | `libs/util`, with a spec beside it |
 | A test | Beside the file it tests, as `<name>.spec.ts` |
 

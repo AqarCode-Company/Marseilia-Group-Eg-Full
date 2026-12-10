@@ -22,8 +22,9 @@ The contracts the frontend shares: what the API returns and what a screen render
 
 ## Public API
 
-`libs/models/src/public-api.ts` re-exports the modules: `property`, `crm`, `auth`, `admin`,
-`site` and `api-error`.
+`libs/models/src/public-api.ts` re-exports all domain contract modules: `property`, `project`,
+`site`, `crm`, `auth`, `api-error`, `admin`, `news`, `achievement`, `branch`, `admin-project`,
+`content-block`, and `setting`.
 
 ```ts
 import { PagedResult, PropertyFilters, PropertySummary } from '@marseilia/models';

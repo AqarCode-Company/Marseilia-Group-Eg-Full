@@ -18,13 +18,19 @@ here it is not maintained.
 | [`frontend-guidelines.md`](frontend-guidelines.md) | frontend developers | Folder conventions, component standards, tokens, RTL | Matches the enforced lint rules |
 | [`backend-guidelines.md`](backend-guidelines.md) | backend developers | Layer responsibilities, handlers, validation, errors, authorization | Matches the projects |
 | [`palette.md`](palette.md) | designers, developers | The palette, both themes, every contrast pair | Sampled from marseilia.com on 2026-12-09 |
+| [`design-system.md`](design-system.md) | designers, developers | Tokens, radii, motion, dark luxury surfaces and shared UI classes | Current |
 | [`assets.md`](assets.md) | designers, developers | Every image asset, its source and its usage rule | Includes the logo rights record |
 | [`typography.md`](typography.md) | designers, developers | The font files, where they are referenced, the licence position | Lists the two unreferenced files |
+| [`ui-inventory.md`](ui-inventory.md) | designers, developers | Inventory of shared UI primitives and where each is used | Current |
 | [`group-content-inventory.md`](group-content-inventory.md) | product, content | What the group's own sites say, and where each fact went | Read from the official sites on 2026-12-09 |
 | [`content-parity.md`](content-parity.md) | product, content | Every official section, project and branch, what it maps to here, and what is missing | Read from marseilia.com on 2026-12-09 |
 | [`corporate-profile.md`](corporate-profile.md) | product, content | Every claim the site makes about the group, its source, its verdict and the copy to use | Read from marseilia.com on 2026-12-09 |
+| [`news-inventory.md`](news-inventory.md) | product, content | News stories collected from marseilia.com and their archive mapping | Read from marseilia.com |
+| [`project-descriptions.md`](project-descriptions.md) | product, content | Project descriptions and amenities sourced from marseilia.com | Current |
+| [`properties-source-check.md`](properties-source-check.md) | product, content | Verification of property listings against public sources | Current |
 | [`governance-scope.md`](governance-scope.md) | product, owner | Whether governance and investor relations belong on this site, and the recommendation | Waiting on the owner's decision |
 | [`seed-audit-2026-12-09.md`](seed-audit-2026-12-09.md) | product, content | Every seeded setting and block against the official sources | One-off audit, dated |
+| [`issue-status.md`](issue-status.md) | developers, product | Open gaps and tracked issue status across the workspace | Current |
 | [`adr/0001-one-solution-two-apps.md`](adr/0001-one-solution-two-apps.md) | developers | Why one solution holds two Angular apps and five libraries | Accepted |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | contributors | Branch, commit, review and documentation expectations | Current |
 | [`../frontend/README.md`](../frontend/README.md) | frontend developers | The workspace, its commands and where new code goes | Current |
