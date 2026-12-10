@@ -20,7 +20,7 @@ import { SeoService } from '../../shared/seo.service';
          burned-in counter, their Arabic headline and a QR mark, so no caption, scrim, search field
          or text of ours sits over it. It runs at the clip's own aspect ratio, full width, so it is
          never cropped either. The film appears once on the page: there is no second film strip. -->
-    <section class="bg-brand-950">
+    <section class="bg-brand-solid-active">
       <!-- The film is decorative and carries no text of ours, so the page keeps its one heading
            here: the home page's own title, read by crawlers and screen readers, never drawn. -->
       <h1 class="sr-only">{{ i18n.t('عقارات للبيع والإيجار') }}</h1>
@@ -225,7 +225,7 @@ import { SeoService } from '../../shared/seo.service';
       } @else {
         <div class="card overflow-hidden">
           <div class="brand-pattern-light flex flex-col items-center gap-3 px-6 py-14 text-center">
-            <p class="font-display text-xl font-bold text-brand-900">{{ i18n.t('القائمة بتتحدث كل أسبوع') }}</p>
+            <p class="font-display text-xl font-bold text-brand-800">{{ i18n.t('القائمة بتتحدث كل أسبوع') }}</p>
             <p class="max-w-prose text-sm text-ink-700">
               {{ i18n.t('مفيش عقارات منشورة على الموقع في اللحظة دي. سيب طلبك بالتفاصيل اللي بتدور عليها، وهنكلمك أول ما ينزل المناسب بدل ما تلف على إعلانات قديمة.') }}
             </p>
@@ -242,7 +242,7 @@ import { SeoService } from '../../shared/seo.service';
       }
     </section>
     <!-- The group's own contact film, the second background video their home page carries. -->
-    <section class="relative isolate overflow-hidden bg-brand-950">
+    <section class="relative isolate overflow-hidden bg-brand-solid-active">
       @if (contactVideo() && !reduceMotion()) {
         <video
           class="absolute inset-0 -z-10 h-full w-full object-cover"
@@ -260,7 +260,7 @@ import { SeoService } from '../../shared/seo.service';
       } @else {
         <img [src]="contactPoster()" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover" />
       }
-      <div class="absolute inset-0 -z-10 bg-brand-950/70"></div>
+      <div class="absolute inset-0 -z-10 bg-brand-solid-active/70"></div>
       <div class="container-page py-14 text-center">
         <h2 class="font-display text-2xl font-bold text-white sm:text-3xl">{{ i18n.t('كلمنا') }}</h2>
         <p class="mx-auto mt-2 max-w-xl text-white/75">{{ i18n.t('فريق الفرع بيرد على أسئلتك عن أي عقار، من أول سؤال لحد المعاينة.') }}</p>

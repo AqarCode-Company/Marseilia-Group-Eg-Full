@@ -42,13 +42,13 @@ import { FormatLanguage, formatArea, formatBedrooms, formatPriceShort } from '@m
             class="h-full w-full object-cover"
             aria-hidden="true"
           />
-          <div class="absolute inset-0 bg-brand-950/55"></div>
+          <div class="absolute inset-0 bg-brand-solid-active/55"></div>
           <span class="absolute inset-3 rounded-xs border border-accent-500/40" aria-hidden="true"></span>
           <div class="absolute inset-x-0 bottom-0 p-4">
             <p class="font-display text-2xl font-bold text-white">{{ typeLabel() }}</p>
             <p class="text-xs text-white/75">{{ i18n.t('كود') }} <bdi class="numeric">{{ property().referenceCode }}</bdi></p>
           </div>
-          <p class="absolute end-4 top-4 rounded-pill bg-brand-950/70 px-2 py-0.5 text-[0.6875rem] text-white/85">{{ i18n.t('صورة توضيحية') }}</p>
+          <p class="absolute end-4 top-4 rounded-pill bg-brand-solid-active/70 px-2 py-0.5 text-[0.6875rem] text-white/85">{{ i18n.t('صورة توضيحية') }}</p>
         }
         <span class="badge absolute end-3 top-3 bg-white/95 text-ink-800 shadow-xs">
           {{ listingLabel() }}

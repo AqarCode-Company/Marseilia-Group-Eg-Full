@@ -95,10 +95,15 @@
   --color-brand-800: #333231;
   --color-brand-900: #292828;
   --color-brand-950: #161615;
-  /* The primary button's hover surface. Its own token because brand-800 is also brand *text*,
-     and in the dark theme those two roles need opposite values: text has to get lighter, a
-     hover surface has to stay dark. In the light theme both resolve to #333231, so nothing moves. */
-  --color-brand-hover: #333231;
+  /* Roles, not shades. A shade dark enough to fill a button is too dark to be text on a dark
+     surface, so fills and text get their own tokens and each theme can move them apart. */
+  --color-brand-solid: #292828;
+  --color-brand-solid-hover: #333231;
+  --color-brand-solid-active: #161615;
+  --color-brand-tint: #EFEFED;
+  --color-brand-tint-soft: #F7F7F6;
+  /* Text on the gold accent. Same value brand-900 rendered there before, so nothing moves. */
+  --color-on-accent: #292828;
 
   /* ---------- accent: gold, 500 is the sampled #CF9C54, 700 is the accessible text shade ---------- */
   --color-accent-50: #FBF6EC;
@@ -232,7 +237,16 @@
      vanish. This value measures 10.0:1 on the page, 8.39:1 on the striped row (#262422) and 6.41:1
      on the border grey, so it clears 4.5:1 on every surface the theme uses. */
   --color-brand-800: #C4BEB6;
-  --color-brand-hover: #333231;
+  /* The softer brand text: the light value (#3F3D3C) reaches 1.71:1 on the dark page and 1.43:1 on the
+     striped row. This value measures 7.43:1 on the page, 6.78:1 on a card and 6.24:1 on the row. */
+  --color-brand-700: #A8A49E;
+  --color-brand-solid: #101010;
+  --color-brand-solid-hover: #333231;
+  --color-brand-solid-active: #0A0A0A;
+  /* Chips stop being light rectangles on a dark page, and the text on them flips with them. */
+  --color-brand-tint: #262422;
+  --color-brand-tint-soft: #1F1D1B;
+  --color-on-accent: #101010;
   --color-line: #3A3735;
   --color-line-strong: #6E6A66;
   /* gold text on a dark surface: the light-theme 700 shade only reaches 3.16:1 here */
@@ -269,7 +283,7 @@
 
 /* ---------- brand surfaces ---------- */
 @utility brand-pattern {
-  background-color: var(--color-brand-900);
+  background-color: var(--color-brand-solid);
   background-image:
     radial-gradient(circle at 1px 1px, rgba(207,156,84,.22) 1.1px, transparent 1.1px),
     linear-gradient(160deg, rgba(207,156,84,.07), rgba(41,40,40,0) 60%);
@@ -312,12 +326,12 @@
 
 @layer components {
   /* near-black on white: 14.7:1 */
-  .btn-primary { @apply btn bg-brand-900 text-white hover:bg-brand-hover active:bg-brand-950 disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-brand-solid text-white hover:bg-brand-solid-hover active:bg-brand-solid-active disabled:opacity-50 disabled:pointer-events-none; }
   /* gold with near-black text: 5.98:1 */
-  .btn-accent { @apply btn bg-accent-500 text-brand-900 hover:bg-accent-400 active:bg-accent-600 disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-accent { @apply btn bg-accent-500 text-on-accent hover:bg-accent-400 active:bg-accent-600 disabled:opacity-50 disabled:pointer-events-none; }
   .btn-secondary { @apply btn bg-white text-ink-900 ring-1 ring-inset ring-line-strong hover:bg-ink-100 disabled:opacity-50; }
   .btn-ghost { @apply btn text-ink-700 hover:bg-ink-100; }
-  .btn-whatsapp { @apply btn bg-brand-900 text-white hover:bg-brand-hover active:bg-brand-950; }
+  .btn-whatsapp { @apply btn bg-brand-solid text-white hover:bg-brand-solid-hover active:bg-brand-solid-active; }
   .field { @apply w-full rounded-sm bg-white px-4 py-3 text-base text-ink-900 ring-1 ring-inset ring-line-strong placeholder:text-ink-500 focus:ring-2 focus:ring-accent-600 focus:outline-none; }
   .label { @apply mb-2 block text-sm font-medium text-ink-700; }
   /* The search field carries the product's own clear button, so the browser's is not drawn twice. */
@@ -335,7 +349,7 @@
   .card-media img { transition: transform var(--motion-slow) var(--ease-standard); }
   .card-hover:hover .card-media img { transform: scale(1.03); }
   .chip { @apply inline-flex items-center gap-1.5 rounded-pill bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700; }
-  .chip-active { @apply bg-brand-900 text-white; }
+  .chip-active { @apply bg-brand-solid text-white; }
   .badge { @apply inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-semibold; }
   .eyebrow { @apply text-xs font-semibold tracking-[0.18em] text-accent-700; }
   .container-page { @apply mx-auto w-full max-w-[78rem] px-4 sm:px-6 lg:px-8; }

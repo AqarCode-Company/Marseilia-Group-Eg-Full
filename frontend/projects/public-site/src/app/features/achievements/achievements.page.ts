@@ -34,7 +34,7 @@ const KIND_LABELS: Record<string, string> = {
           <ul class="grid grid-gap sm:grid-cols-2 lg:grid-cols-3" role="list">
             @for (item of items(); track item.slug; let i = $index) {
               <li appReveal [appReveal]="i" class="card flex flex-col gap-2 p-5">
-                <span class="w-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">
+                <span class="w-fit rounded-full bg-brand-tint-soft px-3 py-1 text-xs font-semibold text-brand-800">
                   {{ kind(item) }}
                 </span>
                 <h2 class="font-display text-lg font-bold text-ink-900">{{ name(item) }}</h2>

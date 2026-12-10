@@ -42,7 +42,7 @@ import { projectStatusLabel } from '../../shared/project-status';
                   <span class="text-sm text-ink-600">{{ place(project) }}</span>
                 }
                 @if (status(project)) {
-                  <span class="mt-1 w-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">
+                  <span class="mt-1 w-fit rounded-full bg-brand-tint-soft px-3 py-1 text-xs font-semibold text-brand-800">
                     {{ status(project) }}
                   </span>
                 }

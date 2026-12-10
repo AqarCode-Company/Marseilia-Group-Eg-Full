@@ -144,7 +144,7 @@ interface UploadJob {
                 <img [src]="media.url" [alt]="media.altAr ?? 'صورة العقار'" loading="lazy" class="aspect-[4/3] w-full object-cover" />
                 <span
                   class="badge absolute start-2 top-2"
-                  [class]="media.isPrimary ? 'bg-accent-500 text-brand-900' : 'bg-brand-900/80 text-white'"
+                  [class]="media.isPrimary ? 'bg-accent-500 text-on-accent' : 'bg-brand-solid/80 text-white'"
                 >
                   {{ media.isPrimary ? 'الغلاف' : 'صورة ' + n(index + 1) }}
                 </span>

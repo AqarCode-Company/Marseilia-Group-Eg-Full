@@ -29,7 +29,7 @@ import { LoadingState } from './loading.interceptor';
 
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-2 focus:z-50 focus:rounded-sm focus:bg-brand-900 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+      class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-2 focus:z-50 focus:rounded-sm focus:bg-brand-solid focus:px-4 focus:py-2 focus:text-sm focus:text-white"
       >تخطَّ إلى المحتوى</a
     >
 
@@ -45,7 +45,7 @@ import { LoadingState } from './loading.interceptor';
       >
         <div class="mb-6 flex items-center gap-2">
           <span
-            class="grid size-9 place-items-center rounded-sm bg-brand-900 font-display text-sm font-bold text-white"
+            class="grid size-9 place-items-center rounded-sm bg-brand-solid font-display text-sm font-bold text-white"
             >M</span
           >
           <div>
@@ -75,7 +75,7 @@ import { LoadingState } from './loading.interceptor';
         <header class="dash-header sticky top-0 z-30 border-b border-line backdrop-blur">
           <div class="flex h-14 items-center gap-3 px-4">
             <span
-              class="grid size-8 place-items-center rounded-sm bg-brand-900 font-display text-xs font-bold text-white lg:hidden"
+              class="grid size-8 place-items-center rounded-sm bg-brand-solid font-display text-xs font-bold text-white lg:hidden"
               >M</span
             >
             <p class="min-w-0 truncate text-sm font-semibold text-ink-900">
@@ -115,7 +115,7 @@ import { LoadingState } from './loading.interceptor';
               @for (item of visibleNav(); track item.path) {
                 <a
                   [routerLink]="item.path"
-                  routerLinkActive="bg-brand-900 text-white"
+                  routerLinkActive="bg-brand-solid text-white"
                   ariaCurrentWhenActive="page"
                   class="whitespace-nowrap rounded-pill px-3 py-1.5 text-xs font-medium text-ink-700 hover:bg-ink-100"
                   >{{ item.label }}</a
