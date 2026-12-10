@@ -12,7 +12,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '@marseilia/data-access';
 import { DateTimeFieldComponent } from '../../shared/date-time-field.component';
 import { AdminPropertyListItem, AgentOption, LeadDetail, STAGE_LABELS, taskKindLabel } from '@marseilia/models';
-import { formatDateTime, formatEgyptianPhone, formatPrice, relativeArabic } from '@marseilia/util';
+import {
+  formatDateTime,
+  formatEgyptianPhone,
+  formatPrice,
+  relativeArabic,
+  relativePastArabic,
+} from '@marseilia/util';
 import { NoticeComponent, SelectFieldComponent } from '@marseilia/ui';
 
 /**
@@ -69,7 +75,7 @@ import { NoticeComponent, SelectFieldComponent } from '@marseilia/ui';
                 @for (activity of l.activities; track activity.id) {
                   <li class="border-s-2 border-line ps-3">
                     <p class="text-xs text-ink-500">
-                      {{ when(activity.occurredAtUtc) }} · {{ kindLabel(activity.kind) }}
+                      {{ whenPast(activity.occurredAtUtc) }} · {{ kindLabel(activity.kind) }}
                       @if (activity.direction) {
                         · {{ activity.direction === 'inbound' ? 'وارد' : 'صادر' }}
                       }
@@ -341,7 +347,7 @@ import { NoticeComponent, SelectFieldComponent } from '@marseilia/ui';
                 الموافقة على التواصل: {{ l.consentRecorded ? 'مسجلة' : 'غير مسجلة' }}
               </p>
               <p class="text-ink-600">
-                أول رد: {{ l.firstResponseAtUtc ? when(l.firstResponseAtUtc) : 'لسه' }}
+                أول رد: {{ l.firstResponseAtUtc ? whenPast(l.firstResponseAtUtc) : 'لسه' }}
               </p>
               @if (l.requirements) {
                 <p class="whitespace-pre-line text-ink-800">{{ l.requirements }}</p>
@@ -441,6 +447,8 @@ export class LeadDetailPage implements OnInit {
   readonly phone = (value: string) => formatEgyptianPhone(value);
   readonly whatsapp = (phone: string) => `https://wa.me/${phone.replace(/[^\d]/g, '')}`;
   readonly when = (value: string) => `${relativeArabic(value)} · ${formatDateTime(value)}`;
+  /** Something that already happened: «قبل ٤ أيام», not «متأخر». */
+  readonly whenPast = (value: string) => `${relativePastArabic(value)} · ${formatDateTime(value)}`;
   readonly stageLabel = (value: string) =>
     STAGE_LABELS[value as keyof typeof STAGE_LABELS] ?? 'مرحلة غير معروفة';
   readonly kindLabel = (value: string) => taskKindLabel(value);
