@@ -391,7 +391,7 @@ export class PropertiesListPage {
         return 'bg-warning-50 text-warning-700';
       case 'sold':
       case 'rented':
-        return 'bg-brand-100 text-brand-900';
+        return 'bg-brand-tint text-ink-900';
       case 'withdrawn':
         return 'bg-danger-50 text-danger-700';
       default:

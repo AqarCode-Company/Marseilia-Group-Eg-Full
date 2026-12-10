@@ -29,7 +29,7 @@ import { SeoService } from '../../shared/seo.service';
               <h1 class="mt-2 font-display text-3xl font-bold text-ink-900">{{ name() }}</h1>
               <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-ink-600">
                 @if (statusLabel()) {
-                  <span class="rounded-full bg-brand-50 px-3 py-1 font-semibold text-brand-800">{{ statusLabel() }}</span>
+                  <span class="rounded-full bg-brand-tint-soft px-3 py-1 font-semibold text-brand-800">{{ statusLabel() }}</span>
                 }
                 @if (place()) {
                   <span>{{ place() }}</span>

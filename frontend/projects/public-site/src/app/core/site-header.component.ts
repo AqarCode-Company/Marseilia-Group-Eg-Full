@@ -13,7 +13,7 @@ import { BrandMarkComponent } from './brand-mark.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, TooltipDirective, DialogComponent, AuthModalComponent, BrandMarkComponent],
   template: `
-    <div class="bg-brand-900 text-white/70">
+    <div class="bg-brand-solid text-white/70">
       <div class="container-page flex h-9 items-center justify-between gap-4 text-xs">
         <div class="flex items-center gap-4">
           @if (hotline()) {
@@ -169,7 +169,7 @@ import { BrandMarkComponent } from './brand-mark.component';
         <marseilia-dialog
           [open]="true"
           [ariaLabel]="i18n.t('البحث في العقارات')"
-          backdropClass="modal-backdrop bg-brand-950/60 backdrop-blur-sm"
+          backdropClass="modal-backdrop bg-brand-solid-active/60 backdrop-blur-sm"
           panelClass="modal-panel max-w-xl rounded-lg bg-white p-4 shadow-xl ring-1 ring-line sm:p-6"
           overlayClass="items-start justify-center p-4 pt-24 sm:pt-32"
           (closed)="closeSearch()"

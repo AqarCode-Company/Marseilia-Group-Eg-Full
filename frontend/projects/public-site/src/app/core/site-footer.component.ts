@@ -10,7 +10,7 @@ import { BrandMarkComponent } from './brand-mark.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, BrandMarkComponent],
   template: `
-    <footer class="mt-16 border-t border-ink-200 bg-brand-900 text-white/85">
+    <footer class="mt-16 border-t border-ink-200 bg-brand-solid text-white/85">
       <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div class="space-y-3">
           <div class="flex items-center gap-2.5">

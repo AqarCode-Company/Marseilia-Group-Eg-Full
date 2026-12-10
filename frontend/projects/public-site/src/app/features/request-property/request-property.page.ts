@@ -45,7 +45,7 @@ import { CONSENT_VERSION, requestKind } from '../../shared/inquiry-payload';
         } @else {
           <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
             @if (reference()) {
-              <p class="rounded-sm bg-brand-50 px-3 py-2 text-sm text-brand-800">
+              <p class="rounded-sm bg-brand-tint-soft px-3 py-2 text-sm text-brand-800">
                 {{ i18n.t('بخصوص العقار كود') }} <bdi class="numeric">{{ reference() }}</bdi>
               </p>
             }

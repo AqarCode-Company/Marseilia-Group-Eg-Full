@@ -19,7 +19,7 @@ type Mode = 'login' | 'register';
     <marseilia-dialog
       [open]="true"
       [ariaLabel]="mode() === 'login' ? i18n.t('تسجيل الدخول') : i18n.t('حساب جديد')"
-      backdropClass="modal-backdrop bg-brand-950/60 backdrop-blur-sm"
+      backdropClass="modal-backdrop bg-brand-solid-active/60 backdrop-blur-sm"
       panelClass="modal-panel max-w-md rounded-lg bg-white p-5 shadow-xl ring-1 ring-line sm:p-6"
       (closed)="close.emit()"
     >
