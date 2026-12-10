@@ -113,7 +113,8 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "baseHref": "/dashboard/"
             },
             "development": {
               "optimization": false,
