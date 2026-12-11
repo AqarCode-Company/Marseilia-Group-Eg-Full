@@ -3,18 +3,70 @@
     <a routerLink="/" class="flex shrink-0 items-center gap-3" [attr.aria-label]="siteName() + ' - ' + i18n.t('الصفحة الرئيسية')">
       <app-brand-mark size="header" [plate]="false" priority="eager" />
       @if (branchName()) {
-        <span class="hidden whitespace-nowrap border-s border-white/15 ps-3 text-xs text-white/65 lg:block">{{ branchName() }}</span>
+        <span class="hidden whitespace-nowrap border-s border-white/15 ps-3 text-xs text-white/65 2xl:block">{{ branchName() }}</span>
       }
     </a>
 
-    <nav class="hidden items-center gap-1 xl:flex" [attr.aria-label]="i18n.t('التنقل الرئيسي')">
-      @for (item of nav; track item.path) {
-        <a
-          [routerLink]="item.path"
-          routerLinkActive="text-accent-400 after:scale-x-100"
-          class="relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-white/85 transition-colors hover:text-accent-400 after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:origin-center after:scale-x-0 after:bg-accent-500 after:transition-transform"
-          >{{ i18n.t(item.label) }}</a
-        >
+    <nav class="hidden items-center gap-0.5 xl:flex" [attr.aria-label]="i18n.t('التنقل الرئيسي')">
+      @for (item of nav; track item.label) {
+        @if (item.children?.length) {
+          <div class="relative">
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-white/85 transition-colors hover:text-accent-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+              [class.text-accent-400]="openDropdown() === item.label"
+              [attr.aria-expanded]="openDropdown() === item.label"
+              aria-haspopup="true"
+              (click)="toggleDropdown(item.label)"
+            >
+              <span>{{ i18n.t(item.label) }}</span>
+              <svg
+                viewBox="0 0 24 24"
+                class="size-3.5 text-accent-400 transition-transform duration-200"
+                [class.rotate-180]="openDropdown() === item.label"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            @if (openDropdown() === item.label) {
+              <div
+                class="modal-panel absolute start-0 z-50 mt-2 min-w-52 rounded-2xl border border-white/10 bg-brand-900 p-1.5 shadow-2xl backdrop-blur-md"
+                role="menu"
+              >
+                @for (child of item.children!; track child.path + child.label) {
+                  <a
+                    [routerLink]="child.path"
+                    routerLinkActive="bg-accent-500/15 text-accent-400 font-semibold"
+                    class="block rounded-xl px-3.5 py-2 text-sm text-white/85 transition hover:bg-white/10 hover:text-accent-400"
+                    role="menuitem"
+                    (click)="closeDropdown()"
+                    >{{ i18n.t(child.label) }}</a
+                  >
+                }
+              </div>
+            }
+          </div>
+        } @else if (item.external) {
+          <a
+            [href]="item.path!"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-white/85 transition-colors hover:text-accent-400"
+            >{{ i18n.t(item.label) }}</a
+          >
+        } @else {
+          <a
+            [routerLink]="item.path!"
+            routerLinkActive="text-accent-400 after:scale-x-100"
+            class="relative whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-white/85 transition-colors hover:text-accent-400 after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:origin-center after:scale-x-0 after:bg-accent-500 after:transition-transform"
+            >{{ i18n.t(item.label) }}</a
+          >
+        }
       }
     </nav>
 
@@ -106,17 +158,42 @@
   </div>
 
   @if (menuOpen()) {
-    <nav id="mobile-nav" class="border-t border-white/10 bg-brand-900 xl:hidden" [attr.aria-label]="i18n.t('التنقل على الموبايل')">
+    <nav id="mobile-nav" class="max-h-[75dvh] overflow-y-auto border-t border-white/10 bg-brand-900 xl:hidden" [attr.aria-label]="i18n.t('التنقل على الموبايل')">
       <ul class="container-page flex flex-col gap-1 py-3">
-        @for (item of nav; track item.path) {
-          <li>
-            <a
-              [routerLink]="item.path"
-              class="block rounded-xl px-3 py-2.5 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-accent-400"
-              (click)="close()"
-              >{{ i18n.t(item.label) }}</a
-            >
-          </li>
+        @for (item of nav; track item.label) {
+          @if (item.children?.length) {
+            <li class="space-y-1 py-1">
+              <p class="px-3 text-xs font-semibold uppercase tracking-wider text-accent-400">{{ i18n.t(item.label) }}</p>
+              @for (child of item.children!; track child.path + child.label) {
+                <a
+                  [routerLink]="child.path"
+                  class="block rounded-xl px-4 py-2 text-sm text-white/85 transition hover:bg-white/10 hover:text-accent-400"
+                  (click)="close()"
+                  >{{ i18n.t(child.label) }}</a
+                >
+              }
+            </li>
+          } @else if (item.external) {
+            <li>
+              <a
+                [href]="item.path!"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="block rounded-xl px-3 py-2.5 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-accent-400"
+                (click)="close()"
+                >{{ i18n.t(item.label) }}</a
+              >
+            </li>
+          } @else {
+            <li>
+              <a
+                [routerLink]="item.path!"
+                class="block rounded-xl px-3 py-2.5 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-accent-400"
+                (click)="close()"
+                >{{ i18n.t(item.label) }}</a
+              >
+            </li>
+          }
         }
         <li class="mt-2 flex flex-col gap-2 border-t border-white/10 pt-3">
           <a routerLink="/request-property" class="btn-accent w-full rounded-full" (click)="close()">{{ i18n.t('اطلب عقار') }}</a>
