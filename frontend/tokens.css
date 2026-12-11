@@ -560,24 +560,3 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
 @media (max-width: 767px) {
   .has-tip::after { display: none; }
 }
-
-/* ---------- dropdown items: the panel itself is utility classes in the component ---------- */
-.dropdown-item {
-  display: block;
-  width: 100%;
-  text-align: start;
-  padding: 0.5rem 0.6rem;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  font: inherit;
-  font-size: 0.875rem;
-  color: var(--color-ink-700);
-  transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
-}
-.dropdown-item:hover,
-.dropdown-item:focus-visible { background: var(--color-ink-50); color: var(--color-ink-900); }
-.dropdown-item.is-active { color: var(--color-accent-700); font-weight: 600; }
-@media (prefers-reduced-motion: reduce) {
-  .dropdown-item { transition: none; }
-}

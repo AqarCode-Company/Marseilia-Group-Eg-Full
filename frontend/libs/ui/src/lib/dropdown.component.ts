@@ -25,7 +25,7 @@ import { IconComponent } from './icon.component';
     <div class="relative inline-block">
       <button
         type="button"
-        class="inline-flex items-center gap-2 rounded-sm border border-line bg-white px-3 py-2 text-sm text-ink-800 transition-colors hover:border-accent-400"
+        class="inline-flex items-center gap-2 rounded-xl border border-line bg-ink-0 px-3.5 py-2 text-sm text-ink-800 transition-colors hover:border-accent-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
         [attr.aria-expanded]="open()"
         aria-haspopup="true"
         (click)="toggle()"
@@ -41,7 +41,7 @@ import { IconComponent } from './icon.component';
 
       @if (open()) {
         <div
-          class="modal-panel absolute end-0 z-40 mt-2 min-w-48 rounded-md border border-line bg-white p-1.5 shadow-xl"
+          class="modal-panel absolute end-0 z-40 mt-2 max-h-64 min-w-48 overflow-y-auto rounded-2xl border border-line bg-ink-0 p-1.5 shadow-xl"
           role="menu"
           [attr.aria-label]="label()"
           (click)="onPanelClick()"

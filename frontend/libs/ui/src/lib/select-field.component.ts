@@ -1,8 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  HostListener,
   computed,
   forwardRef,
+  inject,
   input,
   model,
   signal,
@@ -12,7 +15,6 @@ import { IconComponent } from './icon.component';
 
 /** One row of a select: the value the API wants, and the word the office reads. */
 export interface SelectOption {
-  /** A code the screen filters by, or a row id it points at. The element renders it as text. */
   readonly value: string | number;
   readonly label: string;
 }
@@ -20,18 +22,8 @@ export interface SelectOption {
 let nextId = 0;
 
 /**
- * The product's select: a labelled `<select>` in the shared field shell.
- *
- * The native element is deliberate. On a 320px phone it opens the operating system's own picker,
- * which is the only picker that behaves there, and it brings its keyboard, screen-reader and
- * autofill behaviour with it. What the screens were hand-writing was everything around it: the
- * label bound to the control, the chevron from the icon set, the same border and focus ring as
- * every other field, and the same empty option. That is what this component owns.
- *
- * If the product ever needs a listbox instead, it is this file that changes, not forty templates.
- *
- * Two ways in, and a screen picks one: `[(value)]` for a signal on the page, or `formControlName`
- * for a reactive form, which is what the value accessor below is for.
+ * Custom Tailwind-styled accessible select/listbox shared across both apps, matching
+ * DropdownComponent so native OS blue highlights and flat browser popups never appear.
  */
 @Component({
   selector: 'marseilia-select',
@@ -45,83 +37,143 @@ let nextId = 0;
     },
   ],
   template: `
-    <div class="min-w-0">
+    <div class="relative min-w-0">
       @if (label()) {
         <label class="label" [for]="controlId()">{{ label() }}</label>
       }
       <div class="relative">
-        <select
-          class="field appearance-none pe-10"
-          [class.text-sm]="size() === 'sm'"
+        <button
+          type="button"
+          role="combobox"
           [id]="controlId()"
           [disabled]="isDisabled()"
+          [attr.aria-expanded]="open()"
+          aria-haspopup="listbox"
           [attr.aria-label]="label() ? null : ariaLabel()"
-          (change)="onSelect($event)"
-          (blur)="onTouchedFn()"
+          class="flex w-full items-center justify-between gap-2 rounded-xl bg-ink-0 px-4 text-start text-ink-900 ring-1 ring-inset ring-line-strong transition-colors hover:ring-accent-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 disabled:cursor-not-allowed disabled:opacity-50"
+          [class]="size() === 'sm' ? 'py-2 text-sm' : 'py-3 text-base'"
+          (click)="toggle()"
+          (blur)="onBlur()"
         >
-          @if (emptyLabel()) {
-            <option value="" [selected]="value() === ''">{{ emptyLabel() }}</option>
-          }
-          @for (option of options(); track option.value) {
-            <option [value]="option.value" [selected]="asText(option.value) === value()">
-              {{ option.label }}
-            </option>
-          }
-        </select>
-        <marseilia-icon
-          name="chevron-down"
-          size="sm"
-          class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-ink-500"
-        />
+          <span class="truncate">{{ selectedLabel() }}</span>
+          <marseilia-icon
+            name="chevron-down"
+            size="sm"
+            class="pointer-events-none shrink-0 text-accent-600 transition-transform duration-200"
+            [class.rotate-180]="open()"
+          />
+        </button>
+
+        @if (open()) {
+          <div
+            role="listbox"
+            [attr.aria-label]="label() ?? ariaLabel()"
+            class="modal-panel absolute inset-x-0 z-50 mt-1.5 max-h-64 overflow-y-auto rounded-2xl border border-line bg-ink-0 p-1.5 shadow-xl"
+          >
+            @if (emptyLabel()) {
+              <button
+                type="button"
+                role="option"
+                [attr.aria-selected]="value() === ''"
+                class="block w-full rounded-xl px-3 py-2 text-start text-sm transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:bg-ink-100 focus-visible:text-ink-900 focus-visible:outline-none"
+                [class]="value() === '' ? 'bg-accent-500/15 font-semibold text-accent-700' : 'text-ink-700'"
+                (click)="pickEmpty()"
+              >
+                {{ emptyLabel() }}
+              </button>
+            }
+            @for (option of options(); track option.value) {
+              <button
+                type="button"
+                role="option"
+                [attr.aria-selected]="asText(option.value) === value()"
+                class="block w-full rounded-xl px-3 py-2 text-start text-sm transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:bg-ink-100 focus-visible:text-ink-900 focus-visible:outline-none"
+                [class]="asText(option.value) === value() ? 'bg-accent-500/15 font-semibold text-accent-700' : 'text-ink-700'"
+                (click)="pick(option)"
+              >
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        }
       </div>
     </div>
   `,
 })
 export class SelectFieldComponent implements ControlValueAccessor {
-  /** The visible label. Omit it only when the screen has no room for one, and pass `ariaLabel`. */
   readonly label = input<string | null>(null);
-  /** The accessible name for a select that carries no visible label. */
   readonly ariaLabel = input<string | null>(null);
   readonly options = input.required<readonly SelectOption[]>();
-  /** The option that means "no filter", shown first. Its value is always the empty string. */
   readonly emptyLabel = input<string | null>(null);
-  /**
-   * What the empty option hands to the form. A screen that points at a row id treats "no choice"
-   * as 0 or null, not as the empty string, so the blank row can carry that value.
-   */
   readonly emptyValue = input<string | number | null>('');
   readonly size = input<'sm' | 'md'>('md');
   readonly disabled = input(false);
   readonly id = input<string | null>(null);
 
   readonly value = model<string>('');
+  readonly open = signal(false);
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly formDisabled = signal(false);
   private readonly generatedId = `marseilia-select-${nextId++}`;
 
   readonly controlId = computed(() => this.id() ?? this.generatedId);
-  /** The element reports a value as text; an option's value may be a row id. */
   readonly asText = (value: string | number) => String(value);
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+
+  readonly selectedLabel = computed(() => {
+    const current = this.value();
+    if (current === '') {
+      return this.emptyLabel() ?? '';
+    }
+    const found = this.options().find((row) => String(row.value) === current);
+    return found ? found.label : current;
+  });
 
   onTouchedFn: () => void = () => {};
   private onChangeFn: (value: string | number | null) => void = () => {};
 
-  onSelect(event: Event): void {
-    const raw = (event.target as HTMLSelectElement).value;
-    if (raw === '') {
-      this.value.set('');
-      this.onChangeFn(this.emptyValue());
-      return;
-    }
-    const option = this.options().find((row) => String(row.value) === raw);
-    const value = option ? option.value : raw;
-    this.value.set(String(value));
-    this.onChangeFn(value);
+  toggle(): void {
+    if (this.isDisabled()) return;
+    this.open.update((v) => !v);
   }
 
-  writeValue(value: string | number | null): void {
-    this.value.set(value === null || value === undefined ? '' : String(value));
+  close(): void {
+    this.open.set(false);
+  }
+
+  onBlur(): void {
+    this.onTouchedFn();
+  }
+
+  pickEmpty(): void {
+    this.value.set('');
+    this.onChangeFn(this.emptyValue());
+    this.close();
+  }
+
+  pick(option: SelectOption): void {
+    this.value.set(String(option.value));
+    this.onChangeFn(option.value);
+    this.close();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.open()) return;
+    if (!this.host.nativeElement.contains(event.target as Node)) this.close();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.close();
+  }
+
+  writeValue(value: unknown): void {
+    const empty = this.emptyValue();
+    const isEmpty =
+      value === null || value === undefined || value === '' || (empty !== '' && value === empty);
+    this.value.set(isEmpty ? '' : String(value));
   }
 
   registerOnChange(fn: (value: string | number | null) => void): void {

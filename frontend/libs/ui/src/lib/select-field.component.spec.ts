@@ -13,11 +13,7 @@ function render(inputs: {
   emptyLabel?: string;
   value?: string;
   disabled?: boolean;
-}): {
-  fixture: ReturnType<typeof TestBed.createComponent<SelectFieldComponent>>;
-  host: HTMLElement;
-  select: HTMLSelectElement;
-} {
+}) {
   const fixture = TestBed.createComponent(SelectFieldComponent);
   fixture.componentRef.setInput('options', options);
   if (inputs.label) fixture.componentRef.setInput('label', inputs.label);
@@ -27,65 +23,74 @@ function render(inputs: {
   if (inputs.disabled !== undefined) fixture.componentRef.setInput('disabled', inputs.disabled);
   fixture.detectChanges();
   const host = fixture.nativeElement as HTMLElement;
-  return { fixture, host, select: host.querySelector('select') as HTMLSelectElement };
+  const trigger = host.querySelector('[role="combobox"]') as HTMLButtonElement;
+  return { fixture, host, trigger };
+}
+
+function openOptions(fixture: ReturnType<typeof TestBed.createComponent<SelectFieldComponent>>, trigger: HTMLButtonElement) {
+  trigger.click();
+  fixture.detectChanges();
+  return [...(fixture.nativeElement as HTMLElement).querySelectorAll('[role="option"]')] as HTMLButtonElement[];
 }
 
 describe('the select', () => {
   it('binds its label to the control, so the label is a name and not decoration', () => {
-    const { host, select } = render({ label: 'الحالة' });
+    const { host, trigger } = render({ label: 'الحالة' });
     const label = host.querySelector('label') as HTMLLabelElement;
     expect(label.textContent?.trim()).toBe('الحالة');
-    expect(label.getAttribute('for')).toBe(select.id);
-    expect(select.id).not.toBe('');
+    expect(label.getAttribute('for')).toBe(trigger.id);
+    expect(trigger.id).not.toBe('');
   });
 
   it('falls back to an accessible name when the screen has no room for a visible label', () => {
-    const { host, select } = render({ ariaLabel: 'حالة التحقق' });
+    const { host, trigger } = render({ ariaLabel: 'حالة التحقق' });
     expect(host.querySelector('label')).toBeNull();
-    expect(select.getAttribute('aria-label')).toBe('حالة التحقق');
+    expect(trigger.getAttribute('aria-label')).toBe('حالة التحقق');
   });
 
   it('puts the "all" option first and selects it while nothing is filtered', () => {
-    const { select } = render({ label: 'الحالة', emptyLabel: 'كل الحالات' });
-    expect(select.options[0].textContent?.trim()).toBe('كل الحالات');
-    expect(select.value).toBe('');
+    const { fixture, trigger } = render({ label: 'الحالة', emptyLabel: 'كل الحالات' });
+    expect(trigger.textContent?.trim()).toBe('كل الحالات');
+    const items = openOptions(fixture, trigger);
+    expect(items[0].textContent?.trim()).toBe('كل الحالات');
+    expect(items[0].getAttribute('aria-selected')).toBe('true');
   });
 
   it('marks the current value, not the first option', () => {
-    const { select } = render({ label: 'الحالة', value: 'sold' });
-    expect(select.value).toBe('sold');
+    const { trigger } = render({ label: 'الحالة', value: 'sold' });
+    expect(trigger.textContent?.trim()).toBe('مباع');
   });
 
   it('tells the page which value was picked', () => {
-    const { fixture, select } = render({ label: 'الحالة' });
-    select.value = 'sold';
-    select.dispatchEvent(new Event('change'));
+    const { fixture, trigger } = render({ label: 'الحالة' });
+    const items = openOptions(fixture, trigger);
+    items[1].click();
     fixture.detectChanges();
     expect(fixture.componentInstance.value()).toBe('sold');
   });
 
   it('takes a value from a form and reports changes back to it', () => {
-    const { fixture, select } = render({ label: 'الحالة' });
+    const { fixture, trigger } = render({ label: 'الحالة' });
     const seen: (string | number | null)[] = [];
 
     fixture.componentInstance.writeValue('available');
     fixture.componentInstance.registerOnChange((value) => seen.push(value));
     fixture.detectChanges();
-    expect(select.value).toBe('available');
+    expect(trigger.textContent?.trim()).toBe('متاح');
 
-    select.value = 'sold';
-    select.dispatchEvent(new Event('change'));
+    const items = openOptions(fixture, trigger);
+    items[1].click();
     expect(seen).toEqual(['sold']);
   });
 
   it('disables itself when the input says so and when the form does', () => {
     const byInput = render({ label: 'الحالة', disabled: true });
-    expect(byInput.select.disabled).toBe(true);
+    expect(byInput.trigger.disabled).toBe(true);
 
     const byForm = render({ label: 'الحالة' });
     byForm.fixture.componentInstance.setDisabledState(true);
     byForm.fixture.detectChanges();
-    expect(byForm.select.disabled).toBe(true);
+    expect(byForm.trigger.disabled).toBe(true);
   });
 
   it('draws the set own chevron and keeps it out of the click path', () => {
@@ -94,6 +99,7 @@ describe('the select', () => {
     expect(icon).not.toBeNull();
     expect(icon.className).toContain('pointer-events-none');
   });
+
   it('points at a row id: the element shows it as text and the form gets the number back', () => {
     const fixture = TestBed.createComponent(SelectFieldComponent);
     fixture.componentRef.setInput('options', [
@@ -105,11 +111,11 @@ describe('the select', () => {
     fixture.componentInstance.registerOnChange((value) => seen.push(value));
     fixture.componentInstance.writeValue(13);
     fixture.detectChanges();
-    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-    expect(select.value).toBe('13');
+    const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLButtonElement;
+    expect(trigger.textContent?.trim()).toBe('MLH-000143 · فيلا');
 
-    select.value = '12';
-    select.dispatchEvent(new Event('change'));
+    const items = openOptions(fixture, trigger);
+    items[0].click();
     expect(seen).toEqual([12]);
   });
 
@@ -122,11 +128,11 @@ describe('the select', () => {
     fixture.componentInstance.registerOnChange((value) => seen.push(value));
     fixture.componentInstance.writeValue(7);
     fixture.detectChanges();
-    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
-    expect(select.value).toBe('7');
+    const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLButtonElement;
+    expect(trigger.textContent?.trim()).toBe('مشروع حياة');
 
-    select.value = '';
-    select.dispatchEvent(new Event('change'));
+    const items = openOptions(fixture, trigger);
+    items[0].click();
     expect(seen).toEqual([null]);
   });
 });
