@@ -95,6 +95,9 @@
   --color-brand-800: #333231;
   --color-brand-900: #292828;
   --color-brand-950: #161615;
+  /* Theme-invariant charcoal surfaces matching marseilia.com for header, footer, and dark sections */
+  --color-luxury-900: #292828;
+  --color-luxury-950: #1B1A19;
   /* Roles, not shades. A shade dark enough to fill a button is too dark to be text on a dark
      surface, so fills and text get their own tokens and each theme can move them apart. */
   --color-brand-solid: #292828;
@@ -218,20 +221,20 @@
    dark text on gold fills 7.49:1. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-ink-0: #1F1D1B;   /* raised surface: cards, header */
-  --color-ink-50: #141413;  /* page background */
-  --color-ink-100: #262422;
-  --color-ink-200: #3A3735;  /* borders */
-  --color-ink-300: #4A4744;
-  --color-ink-400: #6E6A66;
+  --color-ink-0: #22201F;   /* raised surface: cards */
+  --color-ink-50: #161615;  /* page background */
+  --color-ink-100: #2B2927;
+  --color-ink-200: #3D3A37;  /* borders */
+  --color-ink-300: #4F4B47;
+  --color-ink-400: #8A8680;
   --color-ink-500: #A39E97;  /* muted text */
   --color-ink-600: #C4BEB6;
   --color-ink-700: #DAD5CD;
   --color-ink-800: #EDE9E3;
   --color-ink-900: #F3F1EE;  /* body text */
   --color-ink-950: #FBFAF8;
-  --color-brand-900: #101010;
-  --color-brand-950: #0A0A0A;
+  --color-brand-900: #292828;
+  --color-brand-950: #1B1A19;
   /* brand-800 is brand text on a surface. The light value (#333231) reaches 1.44:1 on the dark page
      (#141413), which made every `text-brand-800` - a lead's name in the CRM table, among others -
      vanish. This value measures 10.0:1 on the page, 8.39:1 on the striped row (#262422) and 6.41:1
@@ -462,8 +465,8 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
 :root[data-theme="dark"] .brand-pattern-light { background-color: var(--color-ink-100); }
 
 /* Unlayered on purpose: dark luxury header matching marseilia.com so the light brand mark sits
-   directly on the surface without a contrasting box. */
-.site-header { background-color: color-mix(in srgb, var(--color-brand-900) 94%, transparent); }
+   directly on the surface without a contrasting box, consistent in both light and dark modes. */
+.site-header { background-color: color-mix(in srgb, var(--color-luxury-900) 94%, transparent); }
 
 /* ---- Scrollbars: one definition, both apps, light and dark ----
    tokens.css is imported by the public site and the dashboard, so this block is the
