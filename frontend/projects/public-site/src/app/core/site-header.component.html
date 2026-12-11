@@ -1,9 +1,9 @@
-<header class="sticky top-0 z-40 border-b border-white/10 site-header text-white backdrop-blur-md">
+<header class="sticky top-0 z-40 border-b border-ink-200 site-header text-ink-900 backdrop-blur-md">
   <div class="container-page flex h-20 items-center justify-between gap-4">
     <a routerLink="/" class="flex shrink-0 items-center gap-3" [attr.aria-label]="siteName() + ' - ' + i18n.t('الصفحة الرئيسية')">
-      <app-brand-mark size="header" [plate]="false" priority="eager" />
+      <app-brand-mark size="header" [plate]="!isDark()" priority="eager" />
       @if (branchName()) {
-        <span class="hidden whitespace-nowrap border-s border-white/15 ps-3 text-xs text-white/65 2xl:block">{{ branchName() }}</span>
+        <span class="hidden whitespace-nowrap border-s border-ink-200 ps-3 text-xs text-ink-600 2xl:block">{{ branchName() }}</span>
       }
     </a>
 
@@ -13,8 +13,8 @@
           <div class="relative">
             <button
               type="button"
-              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-white/85 transition-colors hover:text-accent-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
-              [class.text-accent-400]="openDropdown() === item.label"
+              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-ink-700 transition-colors hover:text-accent-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+              [class.text-accent-700]="openDropdown() === item.label"
               [attr.aria-expanded]="openDropdown() === item.label"
               aria-haspopup="true"
               (click)="toggleDropdown(item.label)"
@@ -22,7 +22,7 @@
               <span>{{ i18n.t(item.label) }}</span>
               <svg
                 viewBox="0 0 24 24"
-                class="size-3.5 text-accent-400 transition-transform duration-200"
+                class="size-3.5 text-accent-600 transition-transform duration-200"
                 [class.rotate-180]="openDropdown() === item.label"
                 fill="none"
                 stroke="currentColor"
@@ -35,14 +35,14 @@
 
             @if (openDropdown() === item.label) {
               <div
-                class="modal-panel absolute start-0 z-50 mt-2 min-w-52 rounded-2xl border border-white/10 bg-brand-900 p-1.5 shadow-2xl backdrop-blur-md"
+                class="modal-panel absolute start-0 z-50 mt-2 min-w-52 rounded-2xl border border-ink-200 bg-ink-0 p-1.5 shadow-xl"
                 role="menu"
               >
                 @for (child of item.children!; track child.path + child.label) {
                   <a
                     [routerLink]="child.path"
-                    routerLinkActive="bg-accent-500/15 text-accent-400 font-semibold"
-                    class="block rounded-xl px-3.5 py-2 text-sm text-white/85 transition hover:bg-white/10 hover:text-accent-400"
+                    routerLinkActive="bg-accent-500/15 text-accent-700 font-semibold"
+                    class="block rounded-xl px-3.5 py-2 text-sm text-ink-700 transition hover:bg-ink-100 hover:text-ink-900"
                     role="menuitem"
                     (click)="closeDropdown()"
                     >{{ i18n.t(child.label) }}</a
@@ -56,14 +56,14 @@
             [href]="item.path!"
             target="_blank"
             rel="noopener noreferrer"
-            class="whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-white/85 transition-colors hover:text-accent-400"
+            class="whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-ink-700 transition-colors hover:text-accent-700"
             >{{ i18n.t(item.label) }}</a
           >
         } @else {
           <a
             [routerLink]="item.path!"
-            routerLinkActive="text-accent-400 after:scale-x-100"
-            class="relative whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-white/85 transition-colors hover:text-accent-400 after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:origin-center after:scale-x-0 after:bg-accent-500 after:transition-transform"
+            routerLinkActive="text-accent-700 after:scale-x-100"
+            class="relative whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-ink-700 transition-colors hover:text-accent-700 after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:origin-center after:scale-x-0 after:bg-accent-500 after:transition-transform"
             >{{ i18n.t(item.label) }}</a
           >
         }
@@ -73,7 +73,7 @@
     <div class="flex items-center gap-1.5 sm:gap-2">
       <button
         type="button"
-        class="inline-flex size-9 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white"
+        class="inline-flex size-9 items-center justify-center rounded-full text-ink-700 transition hover:bg-ink-100 hover:text-ink-900"
         (click)="openSearch()"
         [attr.aria-label]="i18n.t('ابحث في العقارات')"
         [appTooltip]="i18n.t('ابحث في العقارات')"
@@ -86,7 +86,7 @@
       @if (store.canSwitchLanguage()) {
         <button
           type="button"
-          class="inline-flex h-9 items-center justify-center rounded-full px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-accent-400"
+          class="inline-flex h-9 items-center justify-center rounded-full px-2.5 text-sm font-semibold text-ink-700 transition hover:bg-ink-100 hover:text-accent-700"
           (click)="switchLanguage()"
           [attr.aria-label]="language.isArabic() ? 'English version' : 'النسخة العربية'"
           [appTooltip]="language.isArabic() ? 'English version' : 'النسخة العربية'"
@@ -96,7 +96,7 @@
       }
       <button
         type="button"
-        class="inline-flex size-9 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white"
+        class="inline-flex size-9 items-center justify-center rounded-full text-ink-700 transition hover:bg-ink-100 hover:text-ink-900"
         (click)="authOpen.set(true)"
         [attr.aria-label]="account.isSignedIn() ? i18n.t('حسابي') : i18n.t('تسجيل الدخول أو حساب جديد')"
         [appTooltip]="account.isSignedIn() ? i18n.t('حسابي') : i18n.t('تسجيل الدخول')"
@@ -108,7 +108,7 @@
       </button>
       <button
         type="button"
-        class="inline-flex size-9 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white"
+        class="inline-flex size-9 items-center justify-center rounded-full text-ink-700 transition hover:bg-ink-100 hover:text-ink-900"
         (click)="theme.toggle()"
         [attr.aria-label]="isDark() ? i18n.t('الوضع الفاتح') : i18n.t('الوضع الداكن')"
         [attr.aria-pressed]="isDark()"
@@ -128,7 +128,7 @@
       @if (hotline()) {
         <a
           [href]="'tel:' + hotline()"
-          class="hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-base font-bold text-accent-400 transition hover:bg-white/10 hover:text-accent-300 sm:inline-flex"
+          class="hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-base font-bold text-accent-700 transition hover:bg-ink-100 sm:inline-flex"
           [attr.aria-label]="i18n.t('الخط الساخن') + ' ' + hotline()"
         >
           <svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -144,7 +144,7 @@
       >
       <button
         type="button"
-        class="inline-flex size-9 items-center justify-center rounded-full text-white/85 transition hover:bg-white/10 xl:hidden"
+        class="inline-flex size-9 items-center justify-center rounded-full text-ink-700 transition hover:bg-ink-100 xl:hidden"
         [attr.aria-expanded]="menuOpen()"
         aria-controls="mobile-nav"
         [attr.aria-label]="i18n.t('القائمة')"
@@ -158,16 +158,16 @@
   </div>
 
   @if (menuOpen()) {
-    <nav id="mobile-nav" class="max-h-[75dvh] overflow-y-auto border-t border-white/10 bg-brand-900 xl:hidden" [attr.aria-label]="i18n.t('التنقل على الموبايل')">
+    <nav id="mobile-nav" class="max-h-[75dvh] overflow-y-auto border-t border-ink-200 bg-ink-0 xl:hidden" [attr.aria-label]="i18n.t('التنقل على الموبايل')">
       <ul class="container-page flex flex-col gap-1 py-3">
         @for (item of nav; track item.label) {
           @if (item.children?.length) {
             <li class="space-y-1 py-1">
-              <p class="px-3 text-xs font-semibold uppercase tracking-wider text-accent-400">{{ i18n.t(item.label) }}</p>
+              <p class="px-3 text-xs font-semibold uppercase tracking-wider text-accent-700">{{ i18n.t(item.label) }}</p>
               @for (child of item.children!; track child.path + child.label) {
                 <a
                   [routerLink]="child.path"
-                  class="block rounded-xl px-4 py-2 text-sm text-white/85 transition hover:bg-white/10 hover:text-accent-400"
+                  class="block rounded-xl px-4 py-2 text-sm text-ink-700 transition hover:bg-ink-100 hover:text-ink-900"
                   (click)="close()"
                   >{{ i18n.t(child.label) }}</a
                 >
@@ -179,7 +179,7 @@
                 [href]="item.path!"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="block rounded-xl px-3 py-2.5 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-accent-400"
+                class="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink-700 transition hover:bg-ink-100 hover:text-ink-900"
                 (click)="close()"
                 >{{ i18n.t(item.label) }}</a
               >
@@ -188,22 +188,22 @@
             <li>
               <a
                 [routerLink]="item.path!"
-                class="block rounded-xl px-3 py-2.5 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-accent-400"
+                class="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink-700 transition hover:bg-ink-100 hover:text-ink-900"
                 (click)="close()"
                 >{{ i18n.t(item.label) }}</a
               >
             </li>
           }
         }
-        <li class="mt-2 flex flex-col gap-2 border-t border-white/10 pt-3">
+        <li class="mt-2 flex flex-col gap-2 border-t border-ink-200 pt-3">
           <a routerLink="/request-property" class="btn-accent w-full rounded-full" (click)="close()">{{ i18n.t('اطلب عقار') }}</a>
           @if (hotline()) {
-            <a [href]="'tel:' + hotline()" class="btn w-full rounded-full border border-white/20 text-accent-400 hover:bg-white/10">
+            <a [href]="'tel:' + hotline()" class="btn-secondary w-full rounded-full">
               {{ i18n.t('الخط الساخن') }} <bdi class="numeric">{{ hotline() }}</bdi>
             </a>
           }
           @if (phone()) {
-            <a [href]="'tel:' + phone()" class="btn w-full rounded-full border border-white/15 text-white/85 hover:bg-white/10">
+            <a [href]="'tel:' + phone()" class="btn-secondary w-full rounded-full">
               <bdi class="numeric">{{ phoneLabel() }}</bdi>
             </a>
           }

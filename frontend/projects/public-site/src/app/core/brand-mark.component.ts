@@ -20,7 +20,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     @if (plate()) {
       <!-- The mark is light grey on transparency, so the header gives it a dark plate. The plate is
            ours; the mark inside it is theirs, untouched. -->
-      <span class="grid shrink-0 place-items-center rounded-lg bg-ink-950 p-1.5">
+      <span class="grid shrink-0 place-items-center rounded-lg bg-[#1C1B1A] p-1.5 ring-1 ring-white/10">
         <img
           [src]="source"
           [width]="width()"

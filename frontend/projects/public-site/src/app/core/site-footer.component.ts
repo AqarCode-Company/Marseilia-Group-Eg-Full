@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { I18nService, SiteBootstrapStore } from '@marseilia/content';
+import { I18nService, SiteBootstrapStore, ThemeService } from '@marseilia/content';
 import { formatEgyptianPhone } from '@marseilia/util';
 import { BrandMarkComponent } from './brand-mark.component';
 import { NewsletterBannerComponent } from './newsletter-banner.component';
@@ -13,6 +13,8 @@ import { NewsletterBannerComponent } from './newsletter-banner.component';
 })
 export class SiteFooterComponent {
   private readonly store = inject(SiteBootstrapStore);
+  private readonly theme = inject(ThemeService);
+  readonly isDark = this.theme.isDark;
   readonly i18n = inject(I18nService);
   readonly year = new Date().getFullYear();
   readonly siteName = this.store.siteName;
