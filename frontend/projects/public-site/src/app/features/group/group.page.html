@@ -21,19 +21,19 @@
   <div class="card mt-6 max-w-prose p-6 text-sm text-ink-700">
     <p class="font-semibold text-ink-900">{{ i18n.t('الحوكمة وعلاقات المستثمرين') }}</p>
     <p class="mt-1 text-xs text-ink-600">
-      {{ i18n.t('القوائم المالية والحوكمة بتتنشر على موقع المجموعة الرسمي، والموقع ده بيلينك ليها وبيحفظش نسخة منها.') }}
+      {{ i18n.t('اطلع على تقارير الحوكمة وإفصاحات علاقات المستثمرين الخاصة بمجموعة مرسيليا.') }}
     </p>
     <ul class="mt-3 space-y-2">
       <li>
-        <a [href]="governanceUrl()" target="_blank" rel="noopener noreferrer" class="font-semibold text-accent-700 hover:underline">
-          {{ i18n.t('الحوكمة والقوائم المالية على موقع المجموعة') }}
-          <marseilia-icon name="arrow-up-right" size="sm" />
+        <a routerLink="/governance" class="inline-flex items-center gap-1.5 font-semibold text-accent-700 hover:underline">
+          {{ i18n.t('تقرير الحوكمة') }}
+          <marseilia-icon name="arrow-left" size="sm" />
         </a>
       </li>
       <li>
-        <a [href]="investorRelationsUrl()" target="_blank" rel="noopener noreferrer" class="font-semibold text-accent-700 hover:underline">
-          {{ i18n.t('علاقات المستثمرين على موقع المجموعة') }}
-          <marseilia-icon name="arrow-up-right" size="sm" />
+        <a routerLink="/investor-relations" class="inline-flex items-center gap-1.5 font-semibold text-accent-700 hover:underline">
+          {{ i18n.t('تقرير علاقات المستثمرين') }}
+          <marseilia-icon name="arrow-left" size="sm" />
         </a>
       </li>
     </ul>

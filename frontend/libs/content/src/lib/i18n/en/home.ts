@@ -99,4 +99,18 @@ export const EN_HOME: Record<string, string> = {
   'مرسيليا بيتش ٥، من صور المجموعة': "Marseilia Beach 5, from the group's photographs",
   'حياة مرسيليا، من صور المجموعة': "Hayat Marseilia, from the group's photographs",
   'حياة مرسيليا': 'Hayat Marseilia',
+
+  // ---- fallback news ----
+  'قفزة استثمارية في مشروع مرسيليا بيتش ٥ برأس الحكمة': 'Marseilia Beach 5 Investment Leap in Ras El Hekma',
+  'قفزة كبيرة في القيمة الاستثمارية لمشروع مرسيليا بيتش ٥ مع خطط الدولة لتطوير منطقة رأس الحكمة كوجهة استثمارية عالمية.':
+    'A major leap in the investment value of Marseilia Beach 5 alongside state plans to develop Ras El Hekma as a global investment destination.',
+  'مرسيليا تمتلك أكبر محفظة مشروعات في الساحل الشمالي': 'Marseilia Owns the Largest Projects Portfolio on the North Coast',
+  'تجاوزت مبيعات مشروع مرسيليا بيتش ٥ حاجز ٢ مليار جنيه مع استمرار الإقبال على مشروعات المجموعة.':
+    'Marseilia Beach 5 sales surpassed 2 billion EGP amid continued strong demand for the group’s projects.',
+  'مجموعة مرسيليا تتألق في المعرض العقاري بأبوظبي': 'Marseilia Group Shines at the Abu Dhabi Real Estate Exhibition',
+  'مشاركة فعالة لمجموعة شركات مرسيليا في معرض الأهرام العقاري بأبوظبي لاستعراض أحدث مشروعاتها.':
+    'Active participation by Marseilia Group at the Al-Ahram Real Estate Exhibition in Abu Dhabi to showcase its latest projects.',
+  'احتفالية نجم مرسيليا السنوية لتكريم الكوادر المتميزة': 'Annual Najm Marseilia Ceremony Honoring Top Talent',
+  'في احتفالية سنوية متميزة، كرمت مجموعة مرسيليا موظفيها المتميزين تقديراً لالتزامهم وإنجازاتهم.':
+    'At its distinguished annual ceremony, Marseilia Group honored its outstanding employees for their commitment and achievements.',
 };

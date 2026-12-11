@@ -79,4 +79,11 @@ export const EN_COMMON: Record<string, string> = {
   'حصل خطأ عندنا. جرّب تاني، ولو تكرر ابعتلنا رقم التتبع.':
     'Something failed on our side. Try again, and if it repeats send us the tracking number.',
   'حصل خطأ غير متوقع.': 'Something unexpected went wrong.',
+  'السيرفر اتأخر في الرد. جرّب تحديث الصفحة.': 'The server took too long to respond. Try refreshing the page.',
+
+  // ---- language & greetings ----
+  'تبديل اللغة': 'النسخة العربية',
+  كود: 'Code',
+  'السلام عليكم.': 'Hello.',
+  'السلام عليكم، مهتم بالعقار كود': 'Hello, I am interested in property code',
 };

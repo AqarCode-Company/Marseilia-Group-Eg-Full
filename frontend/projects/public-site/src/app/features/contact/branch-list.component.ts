@@ -52,11 +52,11 @@ export class BranchListComponent {
   readonly count = computed(() => this.branches().length);
 
   name(branch: BranchRow): string {
-    return this.i18n.isArabic() ? branch.nameAr : (branch.nameEn ?? branch.nameAr);
+    return this.i18n.pick(branch.nameAr, branch.nameEn);
   }
 
   address(branch: BranchRow): string | null {
-    return this.i18n.isArabic() ? branch.addressAr : (branch.addressEn ?? branch.addressAr);
+    return this.i18n.pick(branch.addressAr, branch.addressEn) || null;
   }
 
   /** Published numbers only, in the order the group prints them. */

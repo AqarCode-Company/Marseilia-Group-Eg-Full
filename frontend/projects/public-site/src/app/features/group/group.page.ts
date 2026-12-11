@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '@marseilia/ui';
-import { SiteBootstrapStore, I18nService, LanguageService } from '@marseilia/content';
+import { SiteBootstrapStore, I18nService } from '@marseilia/content';
 import { GROUP_PROJECT_SHOTS } from '../../shared/group-projects';
 import { PublicPageHeaderComponent } from '../../shared/public-page-header.component';
 import { SeoService } from '../../shared/seo.service';
@@ -14,7 +14,6 @@ import { SeoService } from '../../shared/seo.service';
 })
 export class GroupPage {
   readonly i18n = inject(I18nService);
-  private readonly language = inject(LanguageService);
   private readonly store = inject(SiteBootstrapStore);
   private readonly seo = inject(SeoService);
 
@@ -25,17 +24,6 @@ export class GroupPage {
   readonly relation = this.store.relation;
   readonly groupWebsite = this.store.groupWebsite;
 
-  readonly governanceUrl = computed(() =>
-    this.language.isArabic()
-      ? 'https://marseilia.com/ar/marseilia-governance/'
-      : 'https://marseilia.com/marseilia-governance/',
-  );
-
-  readonly investorRelationsUrl = computed(() =>
-    this.language.isArabic()
-      ? 'https://marseilia.com/ar/investor-relations/'
-      : 'https://marseilia.com/investor-relations/',
-  );
   readonly groupWebsiteLabel = this.store.groupWebsiteLabel;
 
   readonly sections = computed(() => {
@@ -47,8 +35,8 @@ export class GroupPage {
 
   constructor() {
     this.seo.set({
-      title: 'مرسيليا جروب',
-      description: 'مشروعات وشركات وفروع مرسيليا جروب كما هي منشورة على موقعها الرسمي.',
+      title: this.i18n.t('مرسيليا جروب'),
+      description: this.i18n.t('مشروعات وشركات وفروع مرسيليا جروب كما هي منشورة على موقعها الرسمي.'),
       canonicalPath: '/group',
     });
   }

@@ -78,13 +78,11 @@ export class SiteHeaderComponent {
     },
     {
       label: 'علاقات المستثمرين',
-      path: 'https://marseilia.com/investor-relations/',
-      external: true,
+      path: '/investor-relations',
     },
     {
       label: 'الحوكمة',
-      path: 'https://marseilia.com/marseilia-governance/',
-      external: true,
+      path: '/governance',
     },
     { label: 'تواصل معنا', path: '/contact' },
   ];

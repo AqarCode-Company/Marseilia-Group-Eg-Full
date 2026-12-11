@@ -158,6 +158,53 @@ export const EN_PAGES: Record<string, string> = {
   'على موقع المجموعة': 'On the group site',
   مشروع: 'Project',
   مول: 'Mall',
+  'السلام عليكم، بدور على عقار.': 'Hello, I am looking for a property.',
+  'السلام عليكم، عندي عقار أعرضه.': 'Hello, I have a property to list.',
+  'مشروعات وشركات وفروع مرسيليا جروب كما هي منشورة على موقعها الرسمي.':
+    'Marseilia Group projects, companies, and branches as published on its official website.',
+  'اطلع على تقارير الحوكمة وإفصاحات علاقات المستثمرين الخاصة بمجموعة مرسيليا.':
+    'Explore Marseilia Group governance reports and investor relations disclosures.',
+  'تقرير الحوكمة': 'Governance Report',
+  'تقرير علاقات المستثمرين': 'Investor Relations Report',
+
+  // ---- investor relations & governance ----
+  '«نشيد لنبني حياة»': '“We build to create life.”',
+  'تحتل شركة مرسيليا مكانة قيادية مرموقة في الاستثمار والتطوير العقاري، وتواصل تقديم الحداثة والخبرة والتميّز لعملائها، انطلاقًا من رؤية عصرية ترى في البناء أساسًا للحياة.':
+    'Marseilia Group holds a distinguished leadership position in real estate investment and development, consistently delivering modernity, expertise, and excellence guided by a contemporary vision rooted in construction as the foundation of life.',
+  'منذ إدراجها في البورصة المصرية في أغسطس ٢٠١١، تتمتع مرسيليا بقاعدة مالية قوية، وتشمل محفظة المجموعة شركات تابعة مثل مرسيليا لإدارة الأصول ومرسيليا بيتش للسياحة والاستثمار، بما يعكس نهجها المتنوع في النمو.':
+    'Listed on the Egyptian Stock Exchange since August 2011, Marseilia maintains a strong financial base with subsidiaries including Marseilia Asset Management and Marseilia Beach for Tourism Investment, reflecting its diversified approach to growth.',
+  'الإدراج في البورصة المصرية': 'EGX Listing',
+  'أغسطس ٢٠١١': 'August 2011',
+  'رأس المال المُصرَّح به': 'Authorized Capital',
+  '٥٠٠ مليون جنيه مصري': 'EGP 500 Million',
+  'رأس المال المُصدَر والمدفوع': 'Issued & Paid-Up Capital',
+  '١٠٣.٨ مليون جنيه مصري': 'EGP 103.8 Million',
+  'مراقب الحسابات وإدارة علاقات المستثمرين': 'Audit & Investor Relations Leadership',
+  'مراقب الحسابات': 'External Auditor',
+  'أ. طارق عبد الوكيل أحمد': 'Mr. Tarek Abdel Wakil Ahmed',
+  'إدارة علاقات المستثمرين': 'Investor Relations Manager',
+  'أ. هاني محمد بشير': 'Mr. Hany Mohamed Bashir',
+  'إفصاحات وتقارير علاقات المستثمرين': 'Investor Relations Disclosures & Reports',
+  'علاقات المستثمرين ٢٠٢٤': 'Investor Relations 2024',
+  'علاقات المستثمرين ٢٠٢٥': 'Investor Relations 2025',
+  'علاقات المستثمرين ٢٠٢٦': 'Investor Relations 2026',
+  'إطار الحوكمة الرشيدة': 'Corporate Governance Framework',
+  'تلتزم مجموعة مرسيليا بأعلى معايير الشفافية والإفصاح والحوكمة الرشيدة، وفقًا لقواعد القيد بالبورصة المصرية والهيئة العامة للرقابة المالية، بما يضمن حقوق المساهمين واستدامة الأداء المؤسسي.':
+    'Marseilia Group is committed to the highest standards of transparency, disclosure, and sound corporate governance in accordance with EGX listing rules and Financial Regulatory Authority guidelines.',
+  'تقارير الحوكمة السنوية': 'Annual Governance Reports',
+  'الحوكمة ٢٠٢٤': 'Governance 2024',
+  'الحوكمة ٢٠٢٥': 'Governance 2025',
+  'الحوكمة ٢٠٢٦': 'Governance 2026',
+  'هيكل الحوكمة والرقابة': 'Governance & Oversight Structure',
+  'الشفافية والإفصاح الدوري': 'Transparency & Periodic Disclosure',
+  'تُراجع الحسابات وتُعتمد الإفصاحات الدورية وفق المعايير المحاسبية المصرية وقواعد البورصة المصرية.':
+    'Financial statements and periodic disclosures are audited and published in accordance with Egyptian accounting standards and EGX rules.',
+  'ميثاق مجلس الإدارة ولجان المراجعة': 'Board Charter & Audit Committees',
+  'رقابة مؤسسية مستقلة تدعم كفاءة القرارات الاستثمارية وحماية مصالح المساهمين.':
+    'Independent institutional oversight supporting investment decision-making and shareholder protection.',
+  'الاستدامة وإدارة المخاطر': 'Sustainability & Risk Management',
+  'تطبيق سياسات إدارة المخاطر والامتثال لضمان نمو متوازن ومستدام عبر مشروعات المجموعة.':
+    'Applying risk management and compliance policies to ensure balanced, sustainable growth across group projects.',
   علامة: 'Brand',
   'غير مصنف': 'Unclassified',
 };

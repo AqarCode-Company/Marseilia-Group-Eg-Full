@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { I18nService, LanguageService } from '@marseilia/content';
+import { I18nService } from '@marseilia/content';
 import { NewsApiService } from '@marseilia/data-access';
 import { NewsSummary } from '@marseilia/models';
 import { EmptyStateComponent, IconComponent, RevealDirective } from '@marseilia/ui';
@@ -16,14 +16,12 @@ import { SeoService } from '../../shared/seo.service';
 })
 export class NewsPage {
   readonly i18n = inject(I18nService);
-  private readonly language = inject(LanguageService);
   private readonly api = inject(NewsApiService);
   private readonly seo = inject(SeoService);
 
   readonly stories = signal<NewsSummary[]>([]);
 
-  readonly title = (story: NewsSummary): string =>
-    this.language.isArabic() ? story.titleAr : (story.titleEn ?? story.titleAr);
+  readonly title = (story: NewsSummary): string => this.i18n.pick(story.titleAr, story.titleEn);
 
   readonly date = (story: NewsSummary): string => publishedDate(story.publishedAtUtc);
 

@@ -88,8 +88,8 @@
           type="button"
           class="inline-flex h-9 items-center justify-center rounded-full px-2.5 text-sm font-semibold text-ink-700 transition hover:bg-ink-100 hover:text-accent-700"
           (click)="switchLanguage()"
-          [attr.aria-label]="language.isArabic() ? 'English version' : 'النسخة العربية'"
-          [appTooltip]="language.isArabic() ? 'English version' : 'النسخة العربية'"
+          [attr.aria-label]="i18n.t('تبديل اللغة')"
+          [appTooltip]="i18n.t('تبديل اللغة')"
         >
           {{ language.otherLabel() }}
         </button>

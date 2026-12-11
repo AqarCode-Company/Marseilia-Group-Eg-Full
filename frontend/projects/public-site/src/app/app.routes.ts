@@ -41,6 +41,19 @@ export const routes: Routes = [
     data: { description: 'مشروعات وشركات وفروع مرسيليا جروب كما هي منشورة.' },
   },
   {
+    path: 'investor-relations',
+    loadComponent: () =>
+      import('./features/investor-relations/investor-relations.page').then((m) => m.InvestorRelationsPage),
+    title: 'علاقات المستثمرين',
+    data: { description: 'إفصاحات وتقارير علاقات المستثمرين لمجموعة مرسيليا.' },
+  },
+  {
+    path: 'governance',
+    loadComponent: () => import('./features/governance/governance.page').then((m) => m.GovernancePage),
+    title: 'الحوكمة',
+    data: { description: 'إطار الحوكمة الرشيدة وتقارير الحوكمة لمجموعة مرسيليا.' },
+  },
+  {
     path: 'services',
     loadComponent: () => import('./features/services/services.page').then((m) => m.ServicesPage),
     title: 'خدماتنا',

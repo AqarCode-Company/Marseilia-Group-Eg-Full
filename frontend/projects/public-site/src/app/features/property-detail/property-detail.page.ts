@@ -41,15 +41,16 @@ export class PropertyDetailPage {
   readonly whatsapp = computed(() => this.store.contact()?.whatsApp ?? this.store.phone());
   readonly whatsappMessage = computed(() => {
     const p = this.property();
-    return p ? `السلام عليكم، مهتم بالعقار كود ${p.referenceCode} (${p.titleAr}).` : 'السلام عليكم.';
+    if (!p) return this.i18n.t('السلام عليكم.');
+    return `${this.i18n.t('السلام عليكم، مهتم بالعقار كود')} ${p.referenceCode} (${p.titleAr}).`;
   });
 
   constructor() {
     const p = this.property();
     if (p) {
       this.seo.set({
-        title: `${p.titleAr} - كود ${p.referenceCode}`,
-        description: p.descriptionAr?.slice(0, 155) ?? `${p.titleAr}${p.location?.nameAr ? ' في ' + p.location.nameAr : ''}.`,
+        title: `${p.titleAr} - ${this.i18n.t('كود')} ${p.referenceCode}`,
+        description: p.descriptionAr?.slice(0, 155) ?? `${p.titleAr}${p.location?.nameAr ? ' - ' + p.location.nameAr : ''}.`,
         image: p.media[0]?.url,
         canonicalPath: `/property/${p.slug}`,
         noIndex: p.status === 'withdrawn',

@@ -29,9 +29,18 @@ export class HomeNewsSection {
   readonly featuredNews = computed(() => this.newsItems()[0] ?? null);
   readonly secondaryNews = computed(() => this.newsItems().slice(1, 5));
 
+  title(story: NewsSummary): string {
+    return this.i18n.pick(story.titleAr, story.titleEn ?? this.i18n.t(story.titleAr));
+  }
+
+  excerpt(story: NewsSummary): string {
+    return story.excerptAr ? this.i18n.t(story.excerptAr) : '';
+  }
+
   formatNewsDate(iso: string): string {
     try {
-      return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      const locale = this.i18n.isArabic() ? 'ar-EG' : 'en-US';
+      return new Date(iso).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
     } catch {
       return iso;
     }

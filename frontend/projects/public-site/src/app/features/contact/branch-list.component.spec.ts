@@ -45,7 +45,16 @@ const JEDDAH = branch({
 function render(branches: BranchRow[], arabic = true) {
   TestBed.configureTestingModule({
     imports: [BranchListComponent],
-    providers: [{ provide: I18nService, useValue: { isArabic: () => arabic, t: (value: string) => value } }],
+    providers: [
+      {
+        provide: I18nService,
+        useValue: {
+          isArabic: () => arabic,
+          t: (value: string) => value,
+          pick: (ar: string | null | undefined, en?: string | null) => (arabic ? ar : (en ?? ar)) ?? '',
+        },
+      },
+    ],
   });
   const fixture = TestBed.createComponent(BranchListComponent);
   fixture.componentRef.setInput('branches', branches);

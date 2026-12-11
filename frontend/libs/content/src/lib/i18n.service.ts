@@ -25,4 +25,9 @@ export class I18nService {
   all(sources: readonly string[]): string[] {
     return sources.map((source) => this.t(source));
   }
+
+  /** Pick the localized field from an API object (`ar` when Arabic, `en ?? ar` when English). */
+  pick(ar: string | null | undefined, en?: string | null): string {
+    return (this.language.isArabic() ? ar : (en ?? ar)) ?? '';
+  }
 }

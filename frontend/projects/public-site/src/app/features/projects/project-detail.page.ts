@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { I18nService, LanguageService } from '@marseilia/content';
+import { I18nService } from '@marseilia/content';
 import { ProjectsApiService } from '@marseilia/data-access';
 import { ProjectDetail } from '@marseilia/models';
 import { projectStatusLabel } from '../../shared/project-status';
@@ -16,7 +16,6 @@ import { SeoService } from '../../shared/seo.service';
 })
 export class ProjectDetailPage {
   readonly i18n = inject(I18nService);
-  private readonly language = inject(LanguageService);
   private readonly api = inject(ProjectsApiService);
   private readonly seo = inject(SeoService);
   private readonly route = inject(ActivatedRoute);
@@ -26,26 +25,22 @@ export class ProjectDetailPage {
 
   readonly name = computed(() => {
     const p = this.project();
-    if (!p) return '';
-    return this.language.isArabic() ? p.nameAr : (p.nameEn ?? p.nameAr);
+    return p ? this.i18n.pick(p.nameAr, p.nameEn) : '';
   });
 
   readonly place = computed(() => {
     const p = this.project();
-    if (!p) return '';
-    return (this.language.isArabic() ? p.locationNameAr : (p.locationNameEn ?? p.locationNameAr)) ?? '';
+    return p ? this.i18n.pick(p.locationNameAr, p.locationNameEn) : '';
   });
 
   readonly developer = computed(() => {
     const p = this.project();
-    if (!p) return '';
-    return (this.language.isArabic() ? p.developerNameAr : (p.developerNameEn ?? p.developerNameAr)) ?? '';
+    return p ? this.i18n.pick(p.developerNameAr, p.developerNameEn) : '';
   });
 
   readonly description = computed(() => {
     const p = this.project();
-    if (!p) return '';
-    return (this.language.isArabic() ? p.descriptionAr : (p.descriptionEn ?? p.descriptionAr)) ?? '';
+    return p ? this.i18n.pick(p.descriptionAr, p.descriptionEn) : '';
   });
 
   readonly statusLabel = computed(() => projectStatusLabel(this.project()?.status, this.i18n.t.bind(this.i18n)));
@@ -77,13 +72,10 @@ export class ProjectDetailPage {
         next: (project) => {
           this.project.set(project);
           this.seo.set({
-            title: this.language.isArabic() ? project.nameAr : (project.nameEn ?? project.nameAr),
+            title: this.i18n.pick(project.nameAr, project.nameEn),
             description:
-              (this.language.isArabic()
-                ? project.descriptionAr
-                : (project.descriptionEn ?? project.descriptionAr)
-              )?.slice(0, 155) ??
-              `${project.nameAr}${project.locationNameAr ? ' - ' + project.locationNameAr : ''}`,
+              this.i18n.pick(project.descriptionAr, project.descriptionEn).slice(0, 155) ||
+              `${this.i18n.pick(project.nameAr, project.nameEn)}${project.locationNameAr ? ' - ' + this.i18n.pick(project.locationNameAr, project.locationNameEn) : ''}`,
             canonicalPath: `/projects/${project.slug}`,
           });
         },

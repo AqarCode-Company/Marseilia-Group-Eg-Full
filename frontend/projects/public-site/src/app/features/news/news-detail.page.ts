@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { I18nService, LanguageService } from '@marseilia/content';
+import { I18nService } from '@marseilia/content';
 import { NewsApiService } from '@marseilia/data-access';
 import { NewsDetail } from '@marseilia/models';
 import { IconComponent } from '@marseilia/ui';
@@ -17,7 +17,6 @@ import { SeoService } from '../../shared/seo.service';
 })
 export class NewsDetailPage {
   readonly i18n = inject(I18nService);
-  private readonly language = inject(LanguageService);
   private readonly api = inject(NewsApiService);
   private readonly seo = inject(SeoService);
   private readonly route = inject(ActivatedRoute);
@@ -27,8 +26,7 @@ export class NewsDetailPage {
 
   readonly title = computed(() => {
     const s = this.story();
-    if (!s) return '';
-    return this.language.isArabic() ? s.titleAr : (s.titleEn ?? s.titleAr);
+    return s ? this.i18n.pick(s.titleAr, s.titleEn) : '';
   });
 
   readonly date = computed(() => publishedDate(this.story()?.publishedAtUtc));
@@ -53,7 +51,7 @@ export class NewsDetailPage {
         next: (story) => {
           this.story.set(story);
           this.seo.set({
-            title: this.language.isArabic() ? story.titleAr : (story.titleEn ?? story.titleAr),
+            title: this.i18n.pick(story.titleAr, story.titleEn),
             description: story.excerptAr?.slice(0, 155) ?? story.titleAr,
             canonicalPath: `/news/${story.slug}`,
           });

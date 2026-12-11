@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SiteBootstrapStore, I18nService, LanguageService } from '@marseilia/content';
+import { SiteBootstrapStore, I18nService } from '@marseilia/content';
 import { ProjectsApiService } from '@marseilia/data-access';
 import { ProjectSummary } from '@marseilia/models';
 import { EmptyStateComponent, IconComponent, RevealDirective } from '@marseilia/ui';
@@ -16,7 +16,6 @@ import { PublicPageHeaderComponent } from '../../shared/public-page-header.compo
 })
 export class ProjectsPage {
   readonly i18n = inject(I18nService);
-  private readonly language = inject(LanguageService);
   private readonly store = inject(SiteBootstrapStore);
   private readonly api = inject(ProjectsApiService);
 
@@ -24,17 +23,15 @@ export class ProjectsPage {
   readonly shots = GROUP_PROJECT_SHOTS;
   readonly projects = signal<ProjectSummary[]>([]);
 
-  readonly name = (project: ProjectSummary): string =>
-    this.language.isArabic() ? project.nameAr : (project.nameEn ?? project.nameAr);
+  readonly name = (project: ProjectSummary): string => this.i18n.pick(project.nameAr, project.nameEn);
 
-  readonly excerpt = (project: ProjectSummary): string =>
-    (this.language.isArabic() ? project.excerptAr : (project.excerptEn ?? project.excerptAr)) ?? '';
+  readonly excerpt = (project: ProjectSummary): string => this.i18n.pick(project.excerptAr, project.excerptEn);
 
   readonly place = (project: ProjectSummary): string =>
-    (this.language.isArabic() ? project.locationNameAr : (project.locationNameEn ?? project.locationNameAr)) ?? '';
+    this.i18n.pick(project.locationNameAr, project.locationNameEn);
 
   readonly developer = (project: ProjectSummary): string =>
-    (this.language.isArabic() ? project.developerNameAr : (project.developerNameEn ?? project.developerNameAr)) ?? '';
+    this.i18n.pick(project.developerNameAr, project.developerNameEn);
 
   readonly status = (project: ProjectSummary): string =>
     projectStatusLabel(project.status, this.i18n.t.bind(this.i18n));

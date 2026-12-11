@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { I18nService, LanguageService } from '@marseilia/content';
+import { I18nService } from '@marseilia/content';
 import { AchievementsApiService } from '@marseilia/data-access';
 import { Achievement } from '@marseilia/models';
 import { EmptyStateComponent, RevealDirective } from '@marseilia/ui';
@@ -22,14 +22,12 @@ const KIND_LABELS: Record<string, string> = {
 })
 export class AchievementsPage {
   readonly i18n = inject(I18nService);
-  private readonly language = inject(LanguageService);
   private readonly api = inject(AchievementsApiService);
   private readonly seo = inject(SeoService);
 
   readonly items = signal<Achievement[]>([]);
 
-  readonly name = (item: Achievement): string =>
-    this.language.isArabic() ? item.nameAr : (item.nameEn ?? item.nameAr);
+  readonly name = (item: Achievement): string => this.i18n.pick(item.nameAr, item.nameEn);
 
   readonly kind = (item: Achievement): string => {
     const label = KIND_LABELS[item.kind];
