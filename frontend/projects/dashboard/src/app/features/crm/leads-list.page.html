@@ -77,25 +77,19 @@
           autocomplete="off"
         />
       </div>
-      <div>
-        <label class="label" for="intent">الطلب</label>
-        <select id="intent" class="field" formControlName="intent">
-          <option value="buy">شراء</option>
-          <option value="rent">إيجار</option>
-          <option value="sell">بيع وحدة</option>
-          <option value="invest">استثمار</option>
-          <option value="other">أخرى</option>
-        </select>
-      </div>
-      <div>
-        <label class="label" for="source">المصدر</label>
-        <select id="source" class="field" formControlName="source">
-          <option value="">بدون</option>
-          @for (source of sources; track source.code) {
-            <option [value]="source.code">{{ source.label }}</option>
-          }
-        </select>
-      </div>
+      <marseilia-select
+        id="intent"
+        label="الطلب"
+        formControlName="intent"
+        [options]="intentOptions"
+      />
+      <marseilia-select
+        id="source"
+        label="المصدر"
+        formControlName="source"
+        emptyLabel="بدون"
+        [options]="sourceOptions"
+      />
       <div>
         <label class="label" for="budgetMin">الميزانية من</label>
         <input

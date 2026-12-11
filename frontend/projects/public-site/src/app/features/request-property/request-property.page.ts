@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { InquiriesApiService } from '@marseilia/data-access';
 import { SiteBootstrapStore, I18nService } from '@marseilia/content';
 import { CreateInquiryResponse, ListingType } from '@marseilia/models';
-import { WhatsAppButtonComponent } from '@marseilia/ui';
+import { SelectFieldComponent, SelectOption, WhatsAppButtonComponent } from '@marseilia/ui';
 import { arabicError, egyptianMobileValidator, trueValidator } from '@marseilia/util';
 import { CONSENT_VERSION, requestKind } from '../../shared/inquiry-payload';
 import { PublicPageHeaderComponent } from '../../shared/public-page-header.component';
@@ -12,7 +12,7 @@ import { newRequestId } from '../../shared/request-id';
 @Component({
   selector: 'marseilia-request-property',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, WhatsAppButtonComponent, PublicPageHeaderComponent],
+  imports: [ReactiveFormsModule, SelectFieldComponent, WhatsAppButtonComponent, PublicPageHeaderComponent],
   templateUrl: './request-property.page.html',
 })
 export class RequestPropertyPage {
@@ -26,6 +26,10 @@ export class RequestPropertyPage {
   readonly sent = signal<CreateInquiryResponse | null>(null);
   readonly failure = signal<string | null>(null);
   readonly busy = signal(false);
+  readonly listingOptions: readonly SelectOption[] = [
+    { value: 'sale', label: this.i18n.t('شراء') },
+    { value: 'rent', label: this.i18n.t('إيجار') },
+  ];
 
   readonly form = this.fb.nonNullable.group({
     phone: ['', [Validators.required, egyptianMobileValidator()]],

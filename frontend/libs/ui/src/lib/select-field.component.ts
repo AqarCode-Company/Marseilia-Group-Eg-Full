@@ -68,8 +68,9 @@ let nextId = 0;
           <div
             role="listbox"
             [attr.aria-label]="label() ?? ariaLabel()"
-            class="modal-panel absolute inset-x-0 z-50 mt-1.5 max-h-64 overflow-y-auto rounded-2xl border border-line bg-ink-0 p-1.5 shadow-xl"
+            class="modal-panel absolute inset-x-0 z-50 mt-1.5 overflow-hidden rounded-2xl border border-line bg-ink-0 shadow-xl"
           >
+            <div class="max-h-64 overflow-y-auto p-1.5">
             @if (emptyLabel()) {
               <button
                 type="button"
@@ -94,6 +95,7 @@ let nextId = 0;
                 {{ option.label }}
               </button>
             }
+            </div>
           </div>
         }
       </div>

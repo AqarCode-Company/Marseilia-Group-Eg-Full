@@ -155,28 +155,22 @@
                 (ngModelChange)="setDraft(row, { descriptionEn: $event })"
                 [attr.aria-label]="'الوصف الإنجليزي لـ ' + row.nameAr"
               ></textarea>
-              <select
-                class="field text-sm"
-                [ngModel]="draftOf(row).locationId"
-                (ngModelChange)="setDraft(row, { locationId: $event })"
-                [attr.aria-label]="'منطقة ' + row.nameAr"
-              >
-                <option value="">من غير منطقة</option>
-                @for (location of options().locations; track location.id) {
-                  <option [value]="location.id">{{ locationLabel(location) }}</option>
-                }
-              </select>
-              <select
-                class="field text-sm"
-                [ngModel]="draftOf(row).developerId"
-                (ngModelChange)="setDraft(row, { developerId: $event })"
-                [attr.aria-label]="'مطور ' + row.nameAr"
-              >
-                <option value="">من غير مطور</option>
-                @for (developer of options().developers; track developer.id) {
-                  <option [value]="developer.id">{{ locationLabel(developer) }}</option>
-                }
-              </select>
+              <marseilia-select
+                size="sm"
+                emptyLabel="من غير منطقة"
+                [options]="locationOptions()"
+                [value]="draftOf(row).locationId"
+                (valueChange)="setDraft(row, { locationId: $event })"
+                [ariaLabel]="'منطقة ' + row.nameAr"
+              />
+              <marseilia-select
+                size="sm"
+                emptyLabel="من غير مطور"
+                [options]="developerOptions()"
+                [value]="draftOf(row).developerId"
+                (valueChange)="setDraft(row, { developerId: $event })"
+                [ariaLabel]="'مطور ' + row.nameAr"
+              />
               <input
                 class="field text-sm"
                 dir="ltr"

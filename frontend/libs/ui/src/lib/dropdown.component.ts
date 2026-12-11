@@ -41,12 +41,14 @@ import { IconComponent } from './icon.component';
 
       @if (open()) {
         <div
-          class="modal-panel absolute end-0 z-40 mt-2 max-h-64 min-w-48 overflow-y-auto rounded-2xl border border-line bg-ink-0 p-1.5 shadow-xl"
+          class="modal-panel absolute end-0 z-40 mt-2 min-w-48 overflow-hidden rounded-2xl border border-line bg-ink-0 shadow-xl"
           role="menu"
           [attr.aria-label]="label()"
           (click)="onPanelClick()"
         >
-          <ng-content />
+          <div class="max-h-64 overflow-y-auto p-1.5">
+            <ng-content />
+          </div>
         </div>
       }
     </div>

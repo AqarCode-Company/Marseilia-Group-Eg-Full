@@ -77,6 +77,13 @@ export class LeadsListPage {
   readonly stages = Object.keys(STAGE_LABELS) as (keyof typeof STAGE_LABELS)[];
 
   readonly stageOptions = this.stages.map((stage) => ({ value: stage, label: STAGE_LABELS[stage] }));
+  readonly intentOptions = [
+    { value: 'buy', label: 'شراء' },
+    { value: 'rent', label: 'إيجار' },
+    { value: 'sell', label: 'بيع وحدة' },
+    { value: 'invest', label: 'استثمار' },
+    { value: 'other', label: 'أخرى' },
+  ];
   readonly sourceOptions = this.sources.map((source) => ({
     value: source.code,
     label: source.label,

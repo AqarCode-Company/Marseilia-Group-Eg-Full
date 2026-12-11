@@ -55,6 +55,12 @@ export class ProjectsAdminPage {
   readonly verificationOptions = computed(() =>
     this.verificationStatuses.map((code) => ({ value: code, label: verificationLabel(code) })),
   );
+  readonly locationOptions = computed(() =>
+    this.options().locations.map((loc) => ({ value: String(loc.id), label: this.locationLabel(loc) })),
+  );
+  readonly developerOptions = computed(() =>
+    this.options().developers.map((dev) => ({ value: String(dev.id), label: this.locationLabel(dev) })),
+  );
 
   readonly projectStatuses = ['planned', 'under_construction', 'ready', 'unverified'];
   readonly verificationStatuses = [

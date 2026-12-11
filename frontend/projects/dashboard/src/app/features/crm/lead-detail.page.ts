@@ -69,6 +69,15 @@ export class LeadDetailPage implements OnInit {
     { value: 'meeting', label: 'مقابلة' },
     { value: 'note', label: 'ملاحظة' },
   ];
+  readonly taskTypeOptions = [
+    { value: 'call', label: 'مكالمة' },
+    { value: 'whatsapp', label: 'واتساب' },
+    { value: 'meeting', label: 'مقابلة' },
+    { value: 'viewing', label: 'معاينة' },
+    { value: 'follow_up', label: 'متابعة' },
+    { value: 'document', label: 'مستند' },
+    { value: 'other', label: 'أخرى' },
+  ];
   readonly lostReasonOptions = computed(() =>
     this.lostReasons.map((reason) => ({ value: reason.code, label: reason.label })),
   );

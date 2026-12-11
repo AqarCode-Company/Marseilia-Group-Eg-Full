@@ -242,18 +242,12 @@
                 placeholder="مثال: أبعت صور الوحدات"
               />
             </div>
-            <div>
-              <label class="label" for="taskType">النوع</label>
-              <select id="taskType" class="field" formControlName="type">
-                <option value="call">مكالمة</option>
-                <option value="whatsapp">واتساب</option>
-                <option value="meeting">مقابلة</option>
-                <option value="viewing">معاينة</option>
-                <option value="follow_up">متابعة</option>
-                <option value="document">مستند</option>
-                <option value="other">أخرى</option>
-              </select>
-            </div>
+            <marseilia-select
+              id="taskType"
+              label="النوع"
+              formControlName="type"
+              [options]="taskTypeOptions"
+            />
             <div>
               <label class="label" for="taskDue">الاستحقاق</label>
               <marseilia-date-time fieldId="taskDue" formControlName="dueAt" />

@@ -30,6 +30,7 @@ export class PageHeaderNoteDirective {}
 @Component({
   selector: 'marseilia-page-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   template: `
     <header class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-ink-0 p-5 shadow-sm sm:p-6">
       <div class="min-w-0 space-y-1">

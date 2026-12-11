@@ -49,13 +49,11 @@
           <input id="fullName" class="field" formControlName="fullName" autocomplete="name" />
         </div>
 
-        <div>
-          <label class="label" for="listingType">{{ i18n.t('بتبحث عن') }}</label>
-          <select id="listingType" class="field" formControlName="listingType">
-            <option value="sale">{{ i18n.t('شراء') }}</option>
-            <option value="rent">{{ i18n.t('إيجار') }}</option>
-          </select>
-        </div>
+        <marseilia-select
+          [label]="i18n.t('بتبحث عن')"
+          [options]="listingOptions"
+          formControlName="listingType"
+        />
 
         <div class="grid grid-cols-2 gap-3">
           <div>

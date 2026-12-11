@@ -13,6 +13,8 @@ import {
   DropdownComponent,
   EmptyStateComponent,
   PropertyCardComponent,
+  SelectFieldComponent,
+  SelectOption,
   SkeletonComponent,
 } from '@marseilia/ui';
 import { I18nService } from '@marseilia/content';
@@ -36,6 +38,7 @@ const EMPTY_PAGE: PagedResult<PropertySummary> = {
     EmptyStateComponent,
     SkeletonComponent,
     DropdownComponent,
+    SelectFieldComponent,
     PublicPageHeaderComponent,
   ],
   templateUrl: './properties.page.html',
@@ -103,7 +106,15 @@ export class PropertiesPage {
     { value: 'area_desc', label: this.i18n.t('المساحة الأكبر') },
   ];
 
-  readonly bedroomOptions = [1, 2, 3, 4];
+  readonly bedroomOptions: readonly SelectOption[] = [1, 2, 3, 4].map((count) => ({
+    value: count,
+    label: String(count),
+  }));
+
+  setBedrooms(raw: string): void {
+    const value = raw ? Number(raw) : null;
+    this.write({ bedroomsMin: value !== null && Number.isFinite(value) ? value : null, page: null });
+  }
 
   /** How many filters a visitor would have to clear to get back to the whole list. */
   readonly activeFilterCount = computed(() => {

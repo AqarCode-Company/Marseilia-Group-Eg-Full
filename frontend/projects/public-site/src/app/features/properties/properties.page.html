@@ -81,17 +81,13 @@
         </div>
       </div>
 
-      <div>
-        <label class="label" for="bedrooms">{{ i18n.t('الغرف') }}</label>
-        <select id="bedrooms" class="field" (change)="setNumber('bedroomsMin', $event)">
-          <option value="">{{ i18n.t('الكل') }}</option>
-          @for (count of bedroomOptions; track count) {
-            <option [value]="count" [selected]="filters().bedroomsMin === count">
-              {{ count }}
-            </option>
-          }
-        </select>
-      </div>
+      <marseilia-select
+        [label]="i18n.t('الغرف')"
+        [options]="bedroomOptions"
+        [emptyLabel]="i18n.t('الكل')"
+        [value]="filters().bedroomsMin !== null ? '' + filters().bedroomsMin : ''"
+        (valueChange)="setBedrooms($event)"
+      />
 
       <button type="button" class="btn-ghost w-full rounded-full" (click)="reset()">
         {{ i18n.t('امسح الفلاتر') }}
