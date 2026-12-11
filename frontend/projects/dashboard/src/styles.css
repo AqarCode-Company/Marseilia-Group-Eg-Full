@@ -14,10 +14,3 @@
 .table-dense tbody tr:nth-child(even) {
   background: var(--color-ink-50);
 }
-
-/* The dashboard header is a translucent surface over the page. It cannot be `bg-white/95`:
-   that resolves to a literal white at build time and stays white in the dark theme, which
-   is exactly the kind of half-themed screen that makes an internal tool feel broken. */
-.dash-header {
-  background-color: color-mix(in srgb, var(--color-ink-0) 95%, transparent);
-}

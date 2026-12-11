@@ -31,16 +31,16 @@ export class PageHeaderNoteDirective {}
   selector: 'marseilia-page-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="flex flex-wrap items-end justify-between gap-3">
-      <div class="min-w-0">
-        <h1 class="font-display text-2xl font-bold text-ink-900">{{ title() }}</h1>
+    <header class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-ink-0 p-5 shadow-sm sm:p-6">
+      <div class="min-w-0 space-y-1">
+        <h1 class="font-display text-2xl font-bold tracking-tight text-ink-900">{{ title() }}</h1>
         @if (description()) {
-          <p class="text-sm text-ink-600">{{ description() }}</p>
+          <p class="text-sm leading-relaxed text-ink-600">{{ description() }}</p>
         } @else if (hasNote()) {
-          <p class="text-sm text-ink-600"><ng-content select="[marseiliaPageHeaderNote]" /></p>
+          <p class="text-sm leading-relaxed text-ink-600"><ng-content select="[marseiliaPageHeaderNote]" /></p>
         }
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <ng-content />
       </div>
     </header>
