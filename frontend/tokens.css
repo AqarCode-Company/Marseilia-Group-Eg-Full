@@ -476,20 +476,28 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
    written on the universal selector so inner scroll areas - dashboard tables, modals,
    dropdown panels - follow it too, not just the page. */
 :root {
-  --scrollbar-size: 10px;
-  --scrollbar-track: var(--color-ink-50);
-  --scrollbar-thumb: var(--color-accent-500);
-  --scrollbar-thumb-hover: var(--color-accent-600);
+  --scrollbar-size: 6px;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: color-mix(in srgb, var(--color-accent-500) 65%, transparent);
+  --scrollbar-thumb-hover: var(--color-accent-500);
 }
 :root[data-theme="dark"] {
-  --scrollbar-track: var(--color-ink-50);
-  --scrollbar-thumb: var(--color-accent-500);
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: color-mix(in srgb, var(--color-accent-500) 70%, transparent);
   --scrollbar-thumb-hover: var(--color-accent-400);
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Standard scrollbar-width/color overrides ::-webkit-scrollbar in Chromium 121+, which brings back
+   native Windows arrow buttons. Scope it to browsers without ::-webkit-scrollbar (Firefox). */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
 }
 
 ::-webkit-scrollbar {
@@ -501,7 +509,10 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
 ::-webkit-scrollbar-button:single-button,
 ::-webkit-scrollbar-button:double-button,
 ::-webkit-scrollbar-button:start,
-::-webkit-scrollbar-button:end {
+::-webkit-scrollbar-button:end,
+::-webkit-scrollbar-button:decrement,
+::-webkit-scrollbar-button:increment,
+::-webkit-resizer {
   display: none;
   width: 0;
   height: 0;
@@ -515,7 +526,6 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
 
 ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
-  border: 2px solid var(--scrollbar-track);
   border-radius: 999px;
 }
 
@@ -525,7 +535,7 @@ body { transition: background-color var(--motion-base) var(--ease-standard), col
 }
 
 ::-webkit-scrollbar-corner {
-  background: var(--scrollbar-track);
+  background: transparent;
 }
 
 /* ---------- tooltip: one bubble for any icon or terse label ---------- */
